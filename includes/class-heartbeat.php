@@ -2,10 +2,10 @@
 /**
  * WordPress Heartbeat API frequency and disable controller.
  *
- * @package GPageSpeed
+ * @package Ultimate_SEO_Assistant
  */
 
-namespace GPageSpeed;
+namespace Ultimate_SEO_Assistant;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -18,8 +18,7 @@ class Heartbeat {
 	 * Register Heartbeat control hooks.
 	 */
 	public function register_hooks() {
-		$uri = isset( $_SERVER['REQUEST_URI'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REQUEST_URI'] ) ) : '';
-		if ( false !== strpos( $uri, '/wp-admin/admin-ajax.php' ) ) {
+		if ( wp_doing_ajax() ) {
 			return;
 		}
 

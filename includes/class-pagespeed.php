@@ -1,18 +1,18 @@
 <?php
 /**
- * Performance Analyzer, GTmetrix API v2.0 & Google PageSpeed Insights v5 Engine,
- * Real User CrUX Field Data, GTmetrix Recommendations Matrix, Scheduled Monitoring,
+ * Performance Analyzer: Google PageSpeed Insights v5 & GTmetrix REST API v2.0,
+ * Real User CrUX Field Data, Performance Recommendations Matrix, Scheduled Monitoring,
  * Regression Alerts, Weekly Digest, Historical SVG Graph, and CSV Export.
  *
- * @package GPageSpeed
+ * @package Ultimate_SEO_Assistant
  */
 
-namespace GPageSpeed;
+namespace Ultimate_SEO_Assistant;
 
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Handles PageSpeed / GTmetrix analysis, scheduled monitoring, alerts, and reporting.
+ * Handles PageSpeed Insights and GTmetrix performance testing, monitoring, alerts, and reporting.
  */
 class Pagespeed {
 
@@ -41,8 +41,8 @@ class Pagespeed {
 	 */
 	public function register_hooks() {
 		add_filter( 'cron_schedules', array( $this, 'register_cron_schedules' ) );
-		add_action( 'gpagespeed_monitor_cron', array( __CLASS__, 'run_scheduled_monitoring' ) );
-		add_action( 'gpagespeed_weekly_digest_cron', array( __CLASS__, 'send_weekly_digest' ) );
+		add_action( 'ultimate_seo_assistant_monitor_cron', array( __CLASS__, 'run_scheduled_monitoring' ) );
+		add_action( 'ultimate_seo_assistant_weekly_digest_cron', array( __CLASS__, 'send_weekly_digest' ) );
 	}
 
 	/**
@@ -56,10 +56,10 @@ class Pagespeed {
 			$schedules = array();
 		}
 
-		if ( ! isset( $schedules['gpagespeed_monthly'] ) ) {
-			$schedules['gpagespeed_monthly'] = array(
+		if ( ! isset( $schedules['ultimate_seo_assistant_monthly'] ) ) {
+			$schedules['ultimate_seo_assistant_monthly'] = array(
 				'interval' => 30 * DAY_IN_SECONDS,
-				'display'  => __( 'Once Monthly (GPageSpeed)', 'gpagespeed' ),
+				'display'  => __( 'Once Monthly (Ultimate SEO Assistant)', 'ultimate-seo-assistant' ),
 			);
 		}
 
@@ -73,13 +73,13 @@ class Pagespeed {
 	 */
 	public static function get_gtmetrix_locations() {
 		return array(
-			'1' => __( 'Vancouver, Canada (North America)', 'gpagespeed' ),
-			'2' => __( 'London, UK (Europe)', 'gpagespeed' ),
-			'3' => __( 'Sydney, Australia (Asia-Pacific)', 'gpagespeed' ),
-			'4' => __( 'San Antonio, USA (North America)', 'gpagespeed' ),
-			'5' => __( 'Mumbai, India (Asia)', 'gpagespeed' ),
-			'6' => __( 'Hong Kong, China (Asia)', 'gpagespeed' ),
-			'7' => __( 'Sao Paulo, Brazil (South America)', 'gpagespeed' ),
+			'1' => __( 'Vancouver, Canada (North America)', 'ultimate-seo-assistant' ),
+			'2' => __( 'London, UK (Europe)', 'ultimate-seo-assistant' ),
+			'3' => __( 'Sydney, Australia (Asia-Pacific)', 'ultimate-seo-assistant' ),
+			'4' => __( 'San Antonio, USA (North America)', 'ultimate-seo-assistant' ),
+			'5' => __( 'Mumbai, India (Asia)', 'ultimate-seo-assistant' ),
+			'6' => __( 'Hong Kong, China (Asia)', 'ultimate-seo-assistant' ),
+			'7' => __( 'Sao Paulo, Brazil (South America)', 'ultimate-seo-assistant' ),
 		);
 	}
 
@@ -90,16 +90,16 @@ class Pagespeed {
 	 */
 	public static function get_gtmetrix_connections() {
 		return array(
-			'unthrottled' => __( 'Unthrottled (Broadband)', 'gpagespeed' ),
-			'cable'       => __( 'Cable (5/1 Mbps, 28ms)', 'gpagespeed' ),
-			'lte'         => __( 'LTE Mobile (15/10 Mbps, 70ms)', 'gpagespeed' ),
-			'4g'          => __( '4G Mobile (9/9 Mbps, 170ms)', 'gpagespeed' ),
-			'3g'          => __( '3G Mobile (1.6/0.76 Mbps, 300ms)', 'gpagespeed' ),
+			'unthrottled' => __( 'Unthrottled (Broadband)', 'ultimate-seo-assistant' ),
+			'cable'       => __( 'Cable (5/1 Mbps, 28ms)', 'ultimate-seo-assistant' ),
+			'lte'         => __( 'LTE Mobile (15/10 Mbps, 70ms)', 'ultimate-seo-assistant' ),
+			'4g'          => __( '4G Mobile (9/9 Mbps, 170ms)', 'ultimate-seo-assistant' ),
+			'3g'          => __( '3G Mobile (1.6/0.76 Mbps, 300ms)', 'ultimate-seo-assistant' ),
 		);
 	}
 
 	/**
-	 * Convert composite numeric score (0-100) into GTmetrix-style Letter Grade (A-F).
+	 * Convert composite numeric score (0-100) into Letter Grade (A-F).
 	 *
 	 * @param int $score Composite score.
 	 * @return string
@@ -140,7 +140,7 @@ class Pagespeed {
 		$engine   = 'gtmetrix' === strtolower( (string) $engine ) ? 'gtmetrix' : 'psi';
 
 		if ( empty( $target ) || ! wp_http_validate_url( $target ) ) {
-			return new \WP_Error( 'invalid_url', __( 'Please enter a valid public URL to analyze.', 'gpagespeed' ) );
+			return new \WP_Error( 'invalid_url', __( 'Please enter a valid public URL to analyze.', 'ultimate-seo-assistant' ) );
 		}
 
 		if ( 'gtmetrix' === $engine ) {
@@ -197,7 +197,7 @@ class Pagespeed {
 		if ( 200 !== $code || ! is_array( $body ) || empty( $body['lighthouseResult'] ) ) {
 			$api_message = isset( $body['error']['message'] )
 				? sanitize_text_field( (string) $body['error']['message'] )
-				: __( 'Unable to reach Google PageSpeed Insights API. Add a free API key below if rate-limited.', 'gpagespeed' );
+				: __( 'Unable to reach Google PageSpeed Insights API. Add a free API key below if rate-limited.', 'ultimate-seo-assistant' );
 
 			return new \WP_Error( 'pagespeed_api_error', $api_message );
 		}
@@ -208,12 +208,10 @@ class Pagespeed {
 			? (int) round( (float) $lh['categories']['performance']['score'] * 100 )
 			: 0;
 
-		// Compute Structure Score (inspired by GTmetrix Structure from structural/best-practice Lighthouse audits).
 		$structure_score = self::compute_structure_score( $lh, $audits );
 		$composite       = (int) round( ( $score * 0.7 ) + ( $structure_score * 0.3 ) );
 		$grade           = self::score_to_grade( $composite );
 
-		// Extract top failed opportunities ranked by impact.
 		$opportunities = array();
 		foreach ( $audits as $id => $audit ) {
 			if ( ! is_array( $audit ) ) {
@@ -242,17 +240,14 @@ class Pagespeed {
 			? (int) round( (float) $audits['largest-contentful-paint']['numericValue'] )
 			: 0;
 
-		// Extract Real User Experience (CrUX Field Data including real INP!).
-		$crux = self::extract_crux_field_data( $body );
-
-		// Extract Page Weight, Request Count, DOM Nodes, and Waterfall Resource Summary.
+		$crux      = self::extract_crux_field_data( $body );
 		$resources = self::extract_resource_summary( $audits );
 
 		return array(
 			'engine'          => 'psi',
 			'url'             => $target,
 			'strategy'        => $strategy,
-			'location'        => __( 'Google Lighthouse Lab', 'gpagespeed' ),
+			'location'        => __( 'Google Lighthouse Lab', 'ultimate-seo-assistant' ),
 			'tested_at'       => current_time( 'mysql' ),
 			'grade'           => $grade,
 			'score'           => $score,
@@ -274,7 +269,7 @@ class Pagespeed {
 	}
 
 	/**
-	 * Run analysis via Official GTmetrix REST API v2.0 (requires user's GTmetrix API key).
+	 * Run performance analysis via Official GTmetrix REST API v2.0 (requires user's GTmetrix API key).
 	 *
 	 * @param string               $target   Validated public URL.
 	 * @param string               $strategy 'mobile' or 'desktop'.
@@ -284,7 +279,7 @@ class Pagespeed {
 	private static function run_gtmetrix_test( $target, $strategy, $extra ) {
 		$api_key = trim( (string) Options::get( 'gtmetrix_api_key', '' ) );
 		if ( '' === $api_key ) {
-			return new \WP_Error( 'missing_gtmetrix_key', __( 'Please save your GTmetrix API v2.0 key below to run tests via GTmetrix.', 'gpagespeed' ) );
+			return new \WP_Error( 'missing_gtmetrix_key', __( 'Please save your GTmetrix API v2.0 key below to run performance tests via GTmetrix.', 'ultimate-seo-assistant' ) );
 		}
 
 		$location   = sanitize_text_field( (string) ( $extra['location'] ?? Options::get( 'gtmetrix_location', '1' ) ) );
@@ -338,7 +333,7 @@ class Pagespeed {
 		if ( $start_code < 200 || $start_code >= 300 || ! is_array( $start_body ) || empty( $start_body['data']['id'] ) ) {
 			$err_msg = isset( $start_body['errors'][0]['detail'] )
 				? sanitize_text_field( (string) $start_body['errors'][0]['detail'] )
-				: __( 'GTmetrix API rejected the test request. Verify your API key and credits.', 'gpagespeed' );
+				: __( 'GTmetrix API rejected the test request. Verify your API key and credits.', 'ultimate-seo-assistant' );
 			return new \WP_Error( 'gtmetrix_api_error', $err_msg );
 		}
 
@@ -373,7 +368,7 @@ class Pagespeed {
 			}
 
 			if ( 'error' === $state ) {
-				$err = sanitize_text_field( (string) ( $poll_body['data']['attributes']['error'] ?? __( 'GTmetrix test failed.', 'gpagespeed' ) ) );
+				$err = sanitize_text_field( (string) ( $poll_body['data']['attributes']['error'] ?? __( 'GTmetrix test failed.', 'ultimate-seo-assistant' ) ) );
 				return new \WP_Error( 'gtmetrix_test_error', $err );
 			}
 
@@ -400,7 +395,7 @@ class Pagespeed {
 		}
 
 		if ( ! is_array( $report_data ) || empty( $report_data['attributes'] ) ) {
-			return new \WP_Error( 'gtmetrix_timeout', __( 'GTmetrix test is still queued on the remote location. Please try again in a moment.', 'gpagespeed' ) );
+			return new \WP_Error( 'gtmetrix_timeout', __( 'GTmetrix test is still queued on the remote location. Please try again in a moment.', 'ultimate-seo-assistant' ) );
 		}
 
 		$a         = $report_data['attributes'];
@@ -439,11 +434,11 @@ class Pagespeed {
 			),
 			'crux'            => array(),
 			'resources'       => array(
-				'total_bytes'    => (int) ( $a['page_bytes'] ?? 0 ),
-				'total_formatted'=> size_format( (int) ( $a['page_bytes'] ?? 0 ), 1 ),
-				'total_requests' => (int) ( $a['page_requests'] ?? 0 ),
-				'dom_nodes'      => 0,
-				'breakdown'      => array(),
+				'total_bytes'     => (int) ( $a['page_bytes'] ?? 0 ),
+				'total_formatted' => size_format( (int) ( $a['page_bytes'] ?? 0 ), 1 ),
+				'total_requests'  => (int) ( $a['page_requests'] ?? 0 ),
+				'dom_nodes'       => 0,
+				'breakdown'       => array(),
 			),
 			'opportunities'   => array(),
 			'report_url'      => esc_url_raw( (string) ( $report_data['links']['report_url'] ?? 'https://gtmetrix.com/' ) ),
@@ -451,7 +446,7 @@ class Pagespeed {
 	}
 
 	/**
-	 * Compute Structure Score (0-100) from structural Lighthouse audits (GTmetrix-style).
+	 * Compute Structure Score (0-100) from structural Lighthouse audits.
 	 *
 	 * @param array<string, mixed> $lh     Lighthouse result.
 	 * @param array<string, mixed> $audits Lighthouse audits.
@@ -512,8 +507,8 @@ class Pagespeed {
 			return array();
 		}
 
-		$m    = $exp['metrics'];
-		$out  = array(
+		$m   = $exp['metrics'];
+		$out = array(
 			'overall' => sanitize_text_field( (string) ( $exp['overall_category'] ?? '' ) ),
 			'metrics' => array(),
 		);
@@ -606,10 +601,10 @@ class Pagespeed {
 	/**
 	 * Format a millisecond timing metric cleanly.
 	 *
-	 * @param int  $ms       Milliseconds.
-	 * @param int  $good_ms  Good threshold.
-	 * @param int  $warn_ms  Needs-improvement threshold.
-	 * @param bool $keep_ms  Keep as ms instead of seconds.
+	 * @param int  $ms      Milliseconds.
+	 * @param int  $good_ms Good threshold.
+	 * @param int  $warn_ms Needs-improvement threshold.
+	 * @param bool $keep_ms Keep as ms instead of seconds.
 	 * @return array{display:string,score:float,status:string}
 	 */
 	private static function format_ms_metric( $ms, $good_ms, $warn_ms, $keep_ms = false ) {
@@ -652,7 +647,7 @@ class Pagespeed {
 	}
 
 	/**
-	 * Build live 16-point GTmetrix Recommendations Audit Checklist (Lighthouse + PageSpeed + YSlow).
+	 * Build live 16-point Performance Recommendations Audit Checklist (Lighthouse + GTmetrix + Core Web Vitals).
 	 *
 	 * @return array<int, array<string, mixed>>
 	 */
@@ -661,113 +656,113 @@ class Pagespeed {
 
 		return array(
 			array(
-				'audit'    => __( 'Preload Largest Contentful Paint (LCP) Image', 'gpagespeed' ),
+				'audit'    => __( 'Preload Largest Contentful Paint (LCP) Image', 'ultimate-seo-assistant' ),
 				'category' => 'LCP / Lighthouse',
 				'impact'   => 'High',
 				'passed'   => ! empty( $o['preload_lcp_image'] ),
 				'tab'      => 'media',
 			),
 			array(
-				'audit'    => __( 'Do Not Lazy Load Largest Contentful Paint Image', 'gpagespeed' ),
+				'audit'    => __( 'Do Not Lazy Load Largest Contentful Paint Image', 'ultimate-seo-assistant' ),
 				'category' => 'LCP / Lighthouse',
 				'impact'   => 'High',
 				'passed'   => ! empty( $o['lazy_load_enabled'] ) && (int) $o['lazy_load_lcp_skip'] >= 1,
 				'tab'      => 'media',
 			),
 			array(
-				'audit'    => __( 'Use Explicit Width & Height on Image Elements (0.000 CLS)', 'gpagespeed' ),
+				'audit'    => __( 'Use Explicit Width & Height on Image Elements (0.000 CLS)', 'ultimate-seo-assistant' ),
 				'category' => 'CLS / Lighthouse',
 				'impact'   => 'High',
 				'passed'   => ! empty( $o['add_image_dimensions'] ),
 				'tab'      => 'media',
 			),
 			array(
-				'audit'    => __( 'Serve Images in Next-Gen Formats (WebP)', 'gpagespeed' ),
+				'audit'    => __( 'Serve Images in Next-Gen Formats (WebP)', 'ultimate-seo-assistant' ),
 				'category' => 'Media / Lighthouse',
 				'impact'   => 'High',
 				'passed'   => ! empty( $o['webp_enabled'] ) && Media::supports_webp(),
 				'tab'      => 'media',
 			),
 			array(
-				'audit'    => __( 'Defer Offscreen Images & Properly Size / Encode Images', 'gpagespeed' ),
+				'audit'    => __( 'Defer Offscreen Images & Properly Size / Encode Images', 'ultimate-seo-assistant' ),
 				'category' => 'Media / Lighthouse',
 				'impact'   => 'High',
 				'passed'   => ! empty( $o['lazy_load_enabled'] ) && (int) $o['image_compression_level'] > 0,
 				'tab'      => 'media',
 			),
 			array(
-				'audit'    => __( 'Lazy Load Third-Party Resources with Facades (YouTube)', 'gpagespeed' ),
+				'audit'    => __( 'Lazy Load Third-Party Resources with Facades (YouTube)', 'ultimate-seo-assistant' ),
 				'category' => 'TBT / Third-Party',
 				'impact'   => 'High',
 				'passed'   => ! empty( $o['youtube_facade'] ),
 				'tab'      => 'media',
 			),
 			array(
-				'audit'    => __( 'Eliminate Render-Blocking Resources (Defer JS & Inline Small CSS)', 'gpagespeed' ),
+				'audit'    => __( 'Eliminate Render-Blocking Resources (Defer JS & Inline Small CSS)', 'ultimate-seo-assistant' ),
 				'category' => 'FCP / Lighthouse',
 				'impact'   => 'High',
 				'passed'   => ! empty( $o['defer_js'] ) && ( ! empty( $o['inline_small_css'] ) || ! empty( $o['preload_combined_css'] ) ),
 				'tab'      => 'frontend',
 			),
 			array(
-				'audit'    => __( 'Reduce JS Execution Time & Third-Party Impact (Delay Non-Critical JS)', 'gpagespeed' ),
+				'audit'    => __( 'Reduce JS Execution Time & Third-Party Impact (Delay Non-Critical JS)', 'ultimate-seo-assistant' ),
 				'category' => 'TBT / INP',
 				'impact'   => 'High',
 				'passed'   => ! empty( $o['delay_js'] ),
 				'tab'      => 'frontend',
 			),
 			array(
-				'audit'    => __( 'Minify HTML, CSS & JavaScript', 'gpagespeed' ),
+				'audit'    => __( 'Minify HTML & CSS', 'ultimate-seo-assistant' ),
 				'category' => 'Payload / Lighthouse',
 				'impact'   => 'Medium',
-				'passed'   => ! empty( $o['minify_html'] ) && ! empty( $o['minify_css'] ) && ! empty( $o['minify_js'] ),
+				'passed'   => ! empty( $o['minify_html'] ) && ! empty( $o['minify_css'] ),
 				'tab'      => 'frontend',
 			),
 			array(
-				'audit'    => __( 'Ensure Text Remains Visible During Webfont Load (display=swap)', 'gpagespeed' ),
+				'audit'    => __( 'Ensure Text Remains Visible During Webfont Load (display=swap)', 'ultimate-seo-assistant' ),
 				'category' => 'Fonts / Lighthouse',
 				'impact'   => 'Medium',
 				'passed'   => ! empty( $o['optimize_web_fonts'] ),
 				'tab'      => 'frontend',
 			),
 			array(
-				'audit'    => __( 'Preconnect to Required Origins & DNS Prefetch', 'gpagespeed' ),
+				'audit'    => __( 'Preconnect to Required Origins & DNS Prefetch', 'ultimate-seo-assistant' ),
 				'category' => 'Network / Lighthouse',
 				'impact'   => 'Medium',
 				'passed'   => ! empty( $o['preconnect_urls'] ) || ! empty( $o['dns_prefetch_urls'] ),
 				'tab'      => 'frontend',
 			),
 			array(
-				'audit'    => __( 'Keep Request Counts Low (Disable Emojis, Embeds, Dashicons, Head Bloat)', 'gpagespeed' ),
-				'category' => 'Payload / YSlow',
+				'audit'    => __( 'Keep Request Counts Low (Disable Emojis, Embeds, Dashicons, Head Bloat)', 'ultimate-seo-assistant' ),
+				'category' => 'Payload / Performance',
 				'impact'   => 'Medium',
 				'passed'   => ! empty( $o['disable_emojis'] ) && ( ! empty( $o['disable_embeds'] ) || ! empty( $o['disable_dashicons_frontend'] ) || ! empty( $o['clean_head_bloat'] ) ),
 				'tab'      => 'frontend',
 			),
 			array(
-				'audit'    => __( 'Enable Text Compression (GZIP + Vary: Accept-Encoding)', 'gpagespeed' ),
+				'audit'    => __( 'Enable Text Compression (GZIP + Vary: Accept-Encoding)', 'ultimate-seo-assistant' ),
 				'category' => 'Server / Lighthouse',
 				'impact'   => 'High',
 				'passed'   => ! empty( $o['gzip_compression'] ),
 				'tab'      => 'environment',
 			),
 			array(
-				'audit'    => __( 'Serve Static Assets with Efficient Cache Policy (Expires, Immutable, ETag)', 'gpagespeed' ),
-				'category' => 'Server / YSlow',
+				'audit'    => __( 'Serve Static Assets with Efficient Cache Policy (Expires, Immutable, ETag)', 'ultimate-seo-assistant' ),
+				'category' => 'Server / Performance',
 				'impact'   => 'High',
 				'passed'   => ! empty( $o['browser_caching'] ),
 				'tab'      => 'environment',
 			),
 			array(
-				'audit'    => __( 'Enable HTTP Keep-Alive & Reduce Initial Server Response Time', 'gpagespeed' ),
+				'audit'    => __( 'Enable HTTP Keep-Alive & Reduce Initial Server Response Time', 'ultimate-seo-assistant' ),
 				'category' => 'TTFB / Server',
 				'impact'   => 'Medium',
 				'passed'   => ! empty( $o['keep_alive'] ) || ! empty( $o['db_schedule_enabled'] ),
 				'tab'      => 'environment',
 			),
 			array(
-				'audit'    => __( 'Use a Content Delivery Network (CDN) for Static Assets', 'gpagespeed' ),
-				'category' => 'Network / YSlow',
+				'audit'    => __( 'Use a Content Delivery Network (CDN) for Static Assets', 'ultimate-seo-assistant' ),
+				'category' => 'Network / Performance',
 				'impact'   => 'Medium',
 				'passed'   => '' !== trim( (string) $o['cdn_url'] ),
 				'tab'      => 'environment',
@@ -866,7 +861,7 @@ class Pagespeed {
 			$grid .= '<text x="' . ( $pad_l - 8 ) . '" y="' . round( $yg + 3, 1 ) . '" text-anchor="end" font-size="10" fill="#64748b">' . $val . '</text>';
 		}
 
-		return '<svg viewBox="0 0 ' . $w . ' ' . $h . '" class="gps-trend-svg" role="img" aria-label="Historical Performance and Structure Scores">'
+		return '<svg viewBox="0 0 ' . $w . ' ' . $h . '" class="useoa-trend-svg" role="img" aria-label="Historical Performance and Structure Scores">'
 			. $grid
 			. '<polyline fill="none" stroke="#0ea66c" stroke-width="2" stroke-dasharray="4 3" points="' . implode( ' ', $struct_coords ) . '"/>'
 			. '<polyline fill="none" stroke="#0052cc" stroke-width="2.5" points="' . implode( ' ', $perf_coords ) . '"/>'
@@ -903,9 +898,8 @@ class Pagespeed {
 		}
 
 		$url          = (string) ( $result['url'] ?? home_url( '/' ) );
-		$suppress_key = 'gpagespeed_alert_cool_' . substr( md5( $url ), 0, 12 );
+		$suppress_key = 'useoa_alert_cool_' . substr( md5( $url ), 0, 12 );
 
-		// Log the alert entry.
 		$alerts = self::get_alert_log();
 		array_unshift(
 			$alerts,
@@ -926,21 +920,21 @@ class Pagespeed {
 				$to = (string) get_option( 'admin_email', '' );
 			}
 			if ( is_email( $to ) ) {
-				$subject = sprintf( '[GPageSpeed Alert] Performance Regression on %s', wp_parse_url( $url, PHP_URL_HOST ) ?: home_url() );
-				$body    = "GPageSpeed detected a performance regression:\n\n"
+				$subject = sprintf( '[Ultimate SEO Assistant Alert] Performance Regression on %s', wp_parse_url( $url, PHP_URL_HOST ) ?: home_url() );
+				$body    = "Ultimate SEO Assistant detected a performance regression:\n\n"
 					. 'URL: ' . $url . "\n"
 					. 'Grade: ' . (string) ( $result['grade'] ?? self::score_to_grade( $score ) ) . "\n"
 					. 'Performance Score: ' . $score . "/100\n"
 					. 'Trigger: ' . implode( '; ', $reasons ) . "\n"
 					. 'Tested at: ' . (string) ( $result['tested_at'] ?? current_time( 'mysql' ) ) . "\n\n"
-					. 'Review full report in WordPress Admin > GPageSpeed > PageSpeed & GTmetrix.';
+					. 'Review full report in WordPress Admin > SEO Assistant > PageSpeed & GTmetrix.';
 				$sent                 = (bool) wp_mail( $to, $subject, $body );
 				$alerts[0]['emailed'] = $sent;
 				set_transient( $suppress_key, 1, 6 * HOUR_IN_SECONDS );
 			}
 		}
 
-		update_option( GPAGESPEED_ALERTS_KEY, array_slice( $alerts, 0, self::MAX_ALERTS ), false );
+		update_option( ULTIMATE_SEO_ASSISTANT_ALERTS_KEY, array_slice( $alerts, 0, self::MAX_ALERTS ), false );
 	}
 
 	/**
@@ -987,7 +981,7 @@ class Pagespeed {
 
 		$overview = self::get_page_overview( $history );
 		$lines    = array(
-			'GPageSpeed Weekly Performance Digest',
+			'Ultimate SEO Assistant Weekly Performance Digest',
 			'Site: ' . get_bloginfo( 'name' ) . ' (' . home_url( '/' ) . ')',
 			sprintf(
 				'Overview (%d test runs): Typical %s (%d/100) | Best %s (%d) | Worst %s (%d)',
@@ -1019,7 +1013,7 @@ class Pagespeed {
 
 		wp_mail(
 			$to,
-			sprintf( '[GPageSpeed] Weekly Performance Digest - %s', get_bloginfo( 'name' ) ),
+			sprintf( '[Ultimate SEO Assistant] Weekly Performance Digest - %s', get_bloginfo( 'name' ) ),
 			implode( "\n", $lines )
 		);
 	}
@@ -1076,7 +1070,7 @@ class Pagespeed {
 	 * @return array<int, array<string, mixed>>
 	 */
 	public static function get_history() {
-		$history = get_option( GPAGESPEED_HISTORY_KEY, array() );
+		$history = get_option( ULTIMATE_SEO_ASSISTANT_HISTORY_KEY, array() );
 		return is_array( $history ) ? $history : array();
 	}
 
@@ -1086,7 +1080,7 @@ class Pagespeed {
 	 * @return array<int, array<string, mixed>>
 	 */
 	public static function get_alert_log() {
-		$key  = defined( 'GPAGESPEED_ALERTS_KEY' ) ? GPAGESPEED_ALERTS_KEY : 'gpagespeed_alert_log';
+		$key  = defined( 'ULTIMATE_SEO_ASSISTANT_ALERTS_KEY' ) ? ULTIMATE_SEO_ASSISTANT_ALERTS_KEY : 'ultimate_seo_assistant_alert_log';
 		$logs = get_option( $key, array() );
 		return is_array( $logs ) ? $logs : array();
 	}
@@ -1100,6 +1094,6 @@ class Pagespeed {
 		$history = self::get_history();
 		array_unshift( $history, $entry );
 		$history = array_slice( $history, 0, self::MAX_HISTORY );
-		update_option( GPAGESPEED_HISTORY_KEY, $history, false );
+		update_option( ULTIMATE_SEO_ASSISTANT_HISTORY_KEY, $history, false );
 	}
 }

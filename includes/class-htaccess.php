@@ -1,16 +1,16 @@
 <?php
 /**
- * Safe Apache / LiteSpeed .htaccess marker manager for GPageSpeed.
+ * Safe Apache / LiteSpeed .htaccess marker manager for Ultimate SEO Assistant.
  *
- * @package GPageSpeed
+ * @package Ultimate_SEO_Assistant
  */
 
-namespace GPageSpeed;
+namespace Ultimate_SEO_Assistant;
 
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Manages clean, removable .htaccess rule blocks for GZIP, Browser Caching, HTTPS, and WebP.
+ * Manages clean, removable .htaccess rule blocks for GZIP, Browser Caching, Keep-Alive, HTTPS, and WebP.
  */
 class Htaccess {
 
@@ -20,20 +20,20 @@ class Htaccess {
 	 * @var array<string, string>
 	 */
 	private static $markers = array(
-		'gzip'            => 'GPageSpeed GZIP',
-		'browser_caching' => 'GPageSpeed Browser Caching',
-		'keep_alive'      => 'GPageSpeed Keep-Alive',
-		'https'           => 'GPageSpeed HTTPS',
-		'webp'            => 'GPageSpeed WebP',
+		'gzip'            => 'Ultimate SEO Assistant GZIP',
+		'browser_caching' => 'Ultimate SEO Assistant Browser Caching',
+		'keep_alive'      => 'Ultimate SEO Assistant Keep-Alive',
+		'https'           => 'Ultimate SEO Assistant HTTPS',
+		'webp'            => 'Ultimate SEO Assistant WebP',
 	);
 
 	/**
-	 * Locate the WordPress root .htaccess file path safely.
+	 * Locate the WordPress root .htaccess file path safely using get_home_path().
 	 *
-	 * @return string
+	 * @return string Empty string if WordPress home path cannot be resolved.
 	 */
 	public static function path() {
-		$home_path = ABSPATH;
+		$home_path = '';
 
 		try {
 			if ( ! function_exists( 'get_home_path' ) && file_exists( ABSPATH . 'wp-admin/includes/file.php' ) ) {
@@ -47,7 +47,11 @@ class Htaccess {
 				}
 			}
 		} catch ( \Throwable $e ) {
-			$home_path = ABSPATH;
+			$home_path = '';
+		}
+
+		if ( '' === $home_path ) {
+			return '';
 		}
 
 		return trailingslashit( $home_path ) . '.htaccess';
@@ -61,6 +65,9 @@ class Htaccess {
 	public static function is_writable() {
 		try {
 			$path = self::path();
+			if ( '' === $path ) {
+				return false;
+			}
 			if ( @file_exists( $path ) ) {
 				return (bool) wp_is_writable( $path );
 			}
@@ -103,15 +110,16 @@ class Htaccess {
 				return false;
 			}
 
+			$path  = self::path();
 			$lines = $enable ? self::get_rules( $block ) : array();
-			return (bool) insert_with_markers( self::path(), self::$markers[ $block ], $lines );
+			return '' !== $path && (bool) insert_with_markers( $path, self::$markers[ $block ], $lines );
 		} catch ( \Throwable $e ) {
 			return false;
 		}
 	}
 
 	/**
-	 * Remove every GPageSpeed marker block from .htaccess (used during uninstall).
+	 * Remove every Ultimate SEO Assistant marker block from .htaccess (used during uninstall/reset).
 	 */
 	public static function remove_all_blocks() {
 		foreach ( array_keys( self::$markers ) as $block ) {

@@ -1,11 +1,11 @@
 <?php
 /**
- * Main plugin orchestrator wiring all non-cache speed optimization modules.
+ * Main plugin orchestrator wiring all non-cache SEO and speed optimization modules.
  *
- * @package GPageSpeed
+ * @package Ultimate_SEO_Assistant
  */
 
-namespace GPageSpeed;
+namespace Ultimate_SEO_Assistant;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -34,7 +34,7 @@ class Plugin {
 	}
 
 	/**
-	 * Wire up all GPageSpeed modules (strictly zero caching, zero REST API, zero telemetry).
+	 * Wire up all Ultimate SEO Assistant modules (strictly zero page caching, zero REST API, zero telemetry).
 	 */
 	public function init() {
 		// SEO & Search Engine modules.
@@ -46,7 +46,8 @@ class Plugin {
 		( new Heartbeat() )->register_hooks();
 		( new Database() )->register_hooks();
 
-		// Frontend optimization modules.
+		// Frontend & Resource Hints optimization modules.
+		( new Fonts_Dns() )->register_hooks();
 		( new Frontend() )->register_hooks();
 		( new Parser() )->register_hooks();
 

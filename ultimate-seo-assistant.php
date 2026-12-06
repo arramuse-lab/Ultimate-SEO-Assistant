@@ -1,0 +1,86 @@
+<?php
+/**
+ * Plugin Name:       Ultimate SEO Assistant
+ * Plugin URI:        https://github.com/arramuse-lab/ultimate-seo-assistant
+ * Description:       Technical SEO, XML sitemap controls, Core Web Vitals optimization, image compression, WebP conversion, and PageSpeed Insights and GTmetrix performance testing.
+ * Version:           1.0.0
+ * Requires at least: 6.9
+ * Requires PHP:      7.4
+ * Author:            Komara
+ * Author URI:        https://github.com/arramuse-lab
+ * License:           GPLv2 or later
+ * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
+ * Text Domain:       ultimate-seo-assistant
+ * Domain Path:       /languages
+ *
+ * @package Ultimate_SEO_Assistant
+ */
+
+namespace Ultimate_SEO_Assistant;
+
+defined( 'ABSPATH' ) || exit;
+
+define( 'ULTIMATE_SEO_ASSISTANT_VERSION', '1.0.0' );
+define( 'ULTIMATE_SEO_ASSISTANT_FILE', __FILE__ );
+define( 'ULTIMATE_SEO_ASSISTANT_DIR', plugin_dir_path( __FILE__ ) );
+define( 'ULTIMATE_SEO_ASSISTANT_URL', plugin_dir_url( __FILE__ ) );
+define( 'ULTIMATE_SEO_ASSISTANT_BASENAME', plugin_basename( __FILE__ ) );
+define( 'ULTIMATE_SEO_ASSISTANT_OPTION_KEY', 'ultimate_seo_assistant_options' );
+define( 'ULTIMATE_SEO_ASSISTANT_HISTORY_KEY', 'ultimate_seo_assistant_speed_history' );
+define( 'ULTIMATE_SEO_ASSISTANT_ALERTS_KEY', 'ultimate_seo_assistant_alert_log' );
+
+/**
+ * PSR-4 style autoloader for Ultimate_SEO_Assistant\ classes inside includes/.
+ */
+spl_autoload_register(
+	static function ( $class_name ) {
+		if ( ! is_string( $class_name ) ) {
+			return;
+		}
+
+		$prefix = 'Ultimate_SEO_Assistant\\';
+
+		if ( 0 !== strpos( $class_name, $prefix ) ) {
+			return;
+		}
+
+		$relative = substr( $class_name, strlen( $prefix ) );
+		$slug     = strtolower( str_replace( array( '\\', '_' ), array( '/', '-' ), $relative ) );
+		$file     = ULTIMATE_SEO_ASSISTANT_DIR . 'includes/class-' . $slug . '.php';
+
+		if ( is_readable( $file ) ) {
+			require_once $file;
+		}
+	}
+);
+
+/**
+ * Activation routine: seed defaults without overwriting existing settings or performing side effects.
+ */
+function activate() {
+	if ( false === get_option( ULTIMATE_SEO_ASSISTANT_OPTION_KEY, false ) ) {
+		add_option( ULTIMATE_SEO_ASSISTANT_OPTION_KEY, Options::defaults(), '', 'no' );
+	}
+}
+
+/**
+ * Deactivation routine: unschedule plugin cron hooks.
+ */
+function deactivate() {
+	wp_clear_scheduled_hook( 'ultimate_seo_assistant_db_maintenance_cron' );
+	wp_clear_scheduled_hook( 'ultimate_seo_assistant_assets_gc_cron' );
+	wp_clear_scheduled_hook( 'ultimate_seo_assistant_monitor_cron' );
+	wp_clear_scheduled_hook( 'ultimate_seo_assistant_weekly_digest_cron' );
+}
+
+register_activation_hook( __FILE__, __NAMESPACE__ . '\\activate' );
+register_deactivation_hook( __FILE__, __NAMESPACE__ . '\\deactivate' );
+
+/**
+ * Boot the plugin once WordPress plugins are loaded.
+ */
+function boot() {
+	Plugin::instance()->init();
+}
+
+add_action( 'plugins_loaded', __NAMESPACE__ . '\\boot' );

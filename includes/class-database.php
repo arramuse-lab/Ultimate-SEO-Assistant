@@ -2,10 +2,10 @@
 /**
  * Scheduled and on-demand WordPress database maintenance.
  *
- * @package GPageSpeed
+ * @package Ultimate_SEO_Assistant
  */
 
-namespace GPageSpeed;
+namespace Ultimate_SEO_Assistant;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -33,7 +33,7 @@ class Database {
 	 * Register cron hook for scheduled database maintenance.
 	 */
 	public function register_hooks(): void {
-		add_action( 'gpagespeed_db_maintenance_cron', array( $this, 'run_scheduled' ) );
+		add_action( 'ultimate_seo_assistant_db_maintenance_cron', array( $this, 'run_scheduled' ) );
 	}
 
 	/**
@@ -106,7 +106,7 @@ class Database {
 			}
 		}
 
-		update_option( 'gpagespeed_last_db_cleanup', current_time( 'mysql' ), false );
+		update_option( 'ultimate_seo_assistant_last_db_cleanup', current_time( 'mysql' ), false );
 
 		return $results;
 	}
@@ -311,6 +311,10 @@ class Database {
 	private function optimize_tables(): int {
 		global $wpdb;
 
+		if ( ! defined( 'DB_NAME' ) || '' === (string) DB_NAME ) {
+			return 0;
+		}
+
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
 		$tables = $wpdb->get_col(
 			$wpdb->prepare(
@@ -320,7 +324,7 @@ class Database {
 			)
 		);
 
-		$excluded = (array) apply_filters( 'gpagespeed_db_optimize_exclude_tables', array() );
+		$excluded = (array) apply_filters( 'ultimate_seo_assistant_db_optimize_exclude_tables', array() );
 		$count    = 0;
 
 		foreach ( $tables as $table ) {

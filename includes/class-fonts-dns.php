@@ -1,81 +1,99 @@
 <?php
 /**
- * Web Fonts optimizer (Google Fonts combiner + local font preload) and DNS Prefetch.
+ * Web Fonts optimizer (Google Fonts combiner + local font preload), Preconnect, and DNS Prefetch.
  *
- * Emits clean standard HTML resource hints with zero vendor or author stamps.
+ * Uses native WordPress style enqueuing (wp_enqueue_style / wp_dequeue_style) and
+ * the core wp_resource_hints filter with zero raw stylesheet tags.
  *
- * @package GPageSpeed
+ * @package Ultimate_SEO_Assistant
  */
 
-namespace GPageSpeed;
+namespace Ultimate_SEO_Assistant;
 
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Optimizes Google Fonts, preloads local font files, and injects clean DNS prefetch hints.
+ * Optimizes enqueued Google Fonts, preloads local font files, and injects resource hints natively.
  */
 class Fonts_Dns {
 
 	/**
-	 * Apply font optimization and DNS prefetch hints to an HTML document.
+	 * Tracks whether enqueued Google Fonts were detected on the current request.
 	 *
-	 * @param string $html Rendered HTML document.
-	 * @return string
+	 * @var bool
 	 */
-	public static function process( $html ) {
-		if ( ! is_string( $html ) || '' === $html ) {
-			return is_string( $html ) ? $html : '';
+	private $google_fonts_detected = false;
+
+	/**
+	 * Register native WordPress font and resource hint hooks on public views.
+	 */
+	public function register_hooks() {
+		if ( is_admin() || Plugin::is_builder_request() ) {
+			return;
 		}
 
 		if ( Options::is_enabled( 'optimize_web_fonts' ) ) {
-			$html = self::optimize_google_fonts( $html );
+			add_action( 'wp_enqueue_scripts', array( $this, 'combine_enqueued_google_fonts' ), 9999 );
+			add_action( 'wp_print_styles', array( $this, 'combine_enqueued_google_fonts' ), 5 );
 		}
 
-		$html = self::inject_preconnect( $html );
-		$html = self::inject_font_preloads( $html );
-		$html = self::inject_dns_prefetch( $html );
+		if (
+			Options::is_enabled( 'optimize_web_fonts' ) ||
+			! empty( Options::get( 'preconnect_urls', array() ) ) ||
+			! empty( Options::get( 'dns_prefetch_urls', array() ) )
+		) {
+			add_filter( 'wp_resource_hints', array( $this, 'filter_resource_hints' ), 10, 2 );
+		}
 
-		return $html;
+		if ( ! empty( Options::get( 'fonts_preload_urls', array() ) ) ) {
+			add_action( 'wp_head', array( $this, 'output_font_preloads' ), 2 );
+		}
 	}
 
 	/**
-	 * Combine multiple Google Fonts CSS2/CSS stylesheet links, ensure display=swap, and add preconnect.
-	 *
-	 * @param string $html HTML document.
-	 * @return string
+	 * Combine multiple enqueued Google Fonts stylesheets into a single wp_enqueue_style() call
+	 * with font-display=swap enforced.
 	 */
-	private static function optimize_google_fonts( string $html ): string {
-		$pattern = '/<link\b[^>]*href=["\']((?:https?:)?\/\/fonts\.googleapis\.com\/css2?\?[^"\']+)["\'][^>]*>/i';
+	public function combine_enqueued_google_fonts() {
+		global $wp_styles;
 
-		if ( ! preg_match_all( $pattern, $html, $matches, PREG_SET_ORDER ) ) {
-			return $html;
+		if ( ! ( $wp_styles instanceof \WP_Styles ) || empty( $wp_styles->queue ) ) {
+			return;
 		}
 
-		$css2_families = array();
-		$css1_families = array();
-		$matched_tags  = array();
+		$css2_families   = array();
+		$css1_families   = array();
+		$matched_handles = array();
+		$own_handles     = array(
+			'ultimate-seo-assistant-google-fonts-css2',
+			'ultimate-seo-assistant-google-fonts-css',
+		);
 
-		foreach ( $matches as $match ) {
-			$full_tag = $match[0];
-			$raw_url  = html_entity_decode( $match[1], ENT_QUOTES, 'UTF-8' );
-
-			// Only combine stylesheet links.
-			if ( ! preg_match( '/rel=["\']stylesheet["\']/i', $full_tag ) ) {
+		foreach ( $wp_styles->queue as $handle ) {
+			if ( in_array( $handle, $own_handles, true ) || ! isset( $wp_styles->registered[ $handle ] ) ) {
 				continue;
 			}
 
-			$matched_tags[] = $full_tag;
+			$obj = $wp_styles->registered[ $handle ];
+			if ( empty( $obj->src ) || ! is_string( $obj->src ) ) {
+				continue;
+			}
+
+			$raw_url = html_entity_decode( $obj->src, ENT_QUOTES, 'UTF-8' );
+			if ( ! preg_match( '/^(?:https?:)?\/\/fonts\.googleapis\.com\/css2?\?/i', $raw_url ) ) {
+				continue;
+			}
+
+			$matched_handles[] = $handle;
+			$query             = (string) wp_parse_url( $raw_url, PHP_URL_QUERY );
 
 			if ( false !== stripos( $raw_url, '/css2?' ) ) {
-				$query = (string) wp_parse_url( $raw_url, PHP_URL_QUERY );
-				// Extract every family=... parameter (css2 allows repeated family params).
 				if ( preg_match_all( '/(?:^|&)family=([^&]+)/i', $query, $fam_matches ) ) {
 					foreach ( $fam_matches[1] as $fam ) {
 						$css2_families[] = $fam;
 					}
 				}
 			} else {
-				$query = (string) wp_parse_url( $raw_url, PHP_URL_QUERY );
 				parse_str( $query, $params );
 				if ( ! empty( $params['family'] ) && is_string( $params['family'] ) ) {
 					foreach ( explode( '|', $params['family'] ) as $fam ) {
@@ -88,56 +106,111 @@ class Fonts_Dns {
 			}
 		}
 
-		if ( empty( $matched_tags ) || ( empty( $css2_families ) && empty( $css1_families ) ) ) {
-			return $html;
+		if ( empty( $matched_handles ) || ( empty( $css2_families ) && empty( $css1_families ) ) ) {
+			return;
 		}
 
-		$replacement_tags = array();
+		$this->google_fonts_detected = true;
 
-		// Preconnect hints (avoid duplicating if theme already printed them).
-		if ( false === stripos( $html, 'rel="preconnect" href="https://fonts.googleapis.com' ) ) {
-			$replacement_tags[] = '<link rel="preconnect" href="https://fonts.googleapis.com">';
-		}
-		if ( false === stripos( $html, 'rel="preconnect" href="https://fonts.gstatic.com' ) ) {
-			$replacement_tags[] = '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>';
+		foreach ( $matched_handles as $handle ) {
+			wp_dequeue_style( $handle );
 		}
 
 		if ( ! empty( $css2_families ) ) {
 			$unique_css2 = array_values( array_unique( $css2_families ) );
 			$url         = 'https://fonts.googleapis.com/css2?family=' . implode( '&family=', $unique_css2 ) . '&display=swap';
-			// phpcs:ignore WordPress.WP.EnqueuedResources.NonEnqueuedStylesheet -- Output-buffer HTML post-processor combining already-enqueued Google Fonts tags.
-			$replacement_tags[] = '<link rel="stylesheet" href="' . esc_url( $url ) . '">';
+			// phpcs:ignore WordPress.WP.EnqueuedResourceParameters.MissingVersion -- Google Fonts API ignores arbitrary version queries.
+			wp_enqueue_style( 'ultimate-seo-assistant-google-fonts-css2', esc_url_raw( $url ), array(), null );
 		}
 
 		if ( ! empty( $css1_families ) ) {
 			$unique_css1 = array_values( array_unique( $css1_families ) );
 			$url         = 'https://fonts.googleapis.com/css?family=' . rawurlencode( implode( '|', $unique_css1 ) ) . '&display=swap';
-			// phpcs:ignore WordPress.WP.EnqueuedResources.NonEnqueuedStylesheet -- Output-buffer HTML post-processor combining already-enqueued Google Fonts tags.
-			$replacement_tags[] = '<link rel="stylesheet" href="' . esc_url( $url ) . '">';
+			// phpcs:ignore WordPress.WP.EnqueuedResourceParameters.MissingVersion -- Google Fonts API ignores arbitrary version queries.
+			wp_enqueue_style( 'ultimate-seo-assistant-google-fonts-css', esc_url_raw( $url ), array(), null );
 		}
-
-		// Remove original individual tags and insert combined links cleanly before </head>.
-		foreach ( $matched_tags as $tag ) {
-			$html = str_replace( $tag, '', $html );
-		}
-
-		$injected = implode( "\n", $replacement_tags ) . "\n";
-		return preg_replace( '/<\/head>/i', $injected . '</head>', $html, 1 ) ?? $html;
 	}
 
 	/**
-	 * Inject clean <link rel="preload" as="font"> hints for user-configured local fonts.
+	 * Append Preconnect and DNS Prefetch hints using WordPress Core's wp_resource_hints filter.
 	 *
-	 * @param string $html HTML document.
-	 * @return string
+	 * @param mixed $urls          Existing hint URLs.
+	 * @param mixed $relation_type Resource hint relation type.
+	 * @return array<int, mixed>
 	 */
-	private static function inject_font_preloads( string $html ): string {
-		$urls = Options::get( 'fonts_preload_urls', array() );
-		if ( ! is_array( $urls ) || empty( $urls ) ) {
-			return $html;
+	public function filter_resource_hints( $urls, $relation_type = '' ) {
+		if ( ! is_array( $urls ) ) {
+			$urls = array();
 		}
 
-		$tags = '';
+		$relation = (string) $relation_type;
+
+		if ( 'preconnect' === $relation ) {
+			$origins = array();
+
+			if ( $this->google_fonts_detected ) {
+				$origins[] = array( 'href' => 'https://fonts.googleapis.com' );
+				$origins[] = array(
+					'href'        => 'https://fonts.gstatic.com',
+					'crossorigin' => 'anonymous',
+				);
+			}
+
+			$configured = Options::get( 'preconnect_urls', array() );
+			if ( is_array( $configured ) ) {
+				foreach ( $configured as $raw ) {
+					$origin = self::normalize_origin( (string) $raw );
+					if ( '' !== $origin ) {
+						$origins[] = array(
+							'href'        => $origin,
+							'crossorigin' => 'anonymous',
+						);
+					}
+				}
+			}
+
+			$seen = array();
+			foreach ( $urls as $existing ) {
+				$href = is_array( $existing ) ? (string) ( $existing['href'] ?? '' ) : (string) $existing;
+				if ( '' !== $href ) {
+					$seen[ rtrim( strtolower( $href ), '/' ) ] = true;
+				}
+			}
+
+			foreach ( $origins as $entry ) {
+				$key = rtrim( strtolower( $entry['href'] ), '/' );
+				if ( ! isset( $seen[ $key ] ) ) {
+					$seen[ $key ] = true;
+					$urls[]       = $entry;
+				}
+			}
+		} elseif ( 'dns-prefetch' === $relation ) {
+			$configured = Options::get( 'dns_prefetch_urls', array() );
+			if ( is_array( $configured ) ) {
+				foreach ( $configured as $domain ) {
+					$clean = preg_replace( '/^(?:https?:)?\/\//i', '', trim( (string) $domain ) ) ?? '';
+					$clean = strtok( $clean, '/' ) ?: '';
+					$clean = preg_replace( '/[^a-zA-Z0-9\.\-:]/', '', $clean ) ?? '';
+
+					if ( '' !== $clean && false !== strpos( $clean, '.' ) ) {
+						$urls[] = '//' . $clean;
+					}
+				}
+			}
+		}
+
+		return $urls;
+	}
+
+	/**
+	 * Output clean <link rel="preload" as="font"> hints in wp_head for configured local fonts.
+	 */
+	public function output_font_preloads() {
+		$urls = Options::get( 'fonts_preload_urls', array() );
+		if ( ! is_array( $urls ) || empty( $urls ) ) {
+			return;
+		}
+
 		foreach ( $urls as $url ) {
 			$safe = esc_url( (string) $url );
 			if ( '' === $safe ) {
@@ -146,99 +219,46 @@ class Fonts_Dns {
 
 			$type = '';
 			$path = strtolower( (string) wp_parse_url( $safe, PHP_URL_PATH ) );
-			if ( substr( $path, -6 ) === '.woff2' ) {
+			if ( '.woff2' === substr( $path, -6 ) ) {
 				$type = ' type="font/woff2"';
-			} elseif ( substr( $path, -5 ) === '.woff' ) {
+			} elseif ( '.woff' === substr( $path, -5 ) ) {
 				$type = ' type="font/woff"';
 			}
 
-			$tags .= '<link rel="preload" as="font" href="' . $safe . '"' . $type . ' crossorigin>' . "\n";
+			echo '<link rel="preload" as="font" href="' . esc_url( $safe ) . '"' . $type . ' crossorigin>' . "\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Static MIME attribute string.
 		}
-
-		if ( '' === $tags ) {
-			return $html;
-		}
-
-		return preg_replace( '/<\/head>/i', $tags . '</head>', $html, 1 ) ?? $html;
 	}
 
 	/**
-	 * Inject clean <link rel="preconnect"> hints for user-configured critical origins.
+	 * Normalize a configured preconnect origin string to scheme://host[:port].
 	 *
-	 * @param string $html HTML document.
+	 * @param string $raw Raw origin value.
 	 * @return string
 	 */
-	private static function inject_preconnect( $html ) {
-		$origins = Options::get( 'preconnect_urls', array() );
-		if ( ! is_array( $origins ) || empty( $origins ) ) {
-			return $html;
+	private static function normalize_origin( string $raw ): string {
+		$raw = trim( $raw );
+		if ( '' === $raw ) {
+			return '';
 		}
 
-		$tags = '';
-		$seen = array();
-		foreach ( $origins as $raw ) {
-			$raw = trim( (string) $raw );
-			if ( '' === $raw ) {
-				continue;
-			}
-			if ( ! preg_match( '/^https?:\/\//i', $raw ) ) {
-				$raw = 'https://' . ltrim( $raw, '/' );
-			}
-			$parts = wp_parse_url( $raw );
-			if ( ! is_array( $parts ) || empty( $parts['host'] ) ) {
-				continue;
-			}
-			$scheme = ! empty( $parts['scheme'] ) && in_array( strtolower( $parts['scheme'] ), array( 'http', 'https' ), true )
-				? strtolower( $parts['scheme'] )
-				: 'https';
-			$origin = $scheme . '://' . strtolower( $parts['host'] );
-			if ( ! empty( $parts['port'] ) ) {
-				$origin .= ':' . (int) $parts['port'];
-			}
-
-			if ( isset( $seen[ $origin ] ) || false !== stripos( $html, 'rel="preconnect" href="' . $origin ) ) {
-				continue;
-			}
-			$seen[ $origin ] = true;
-			$tags           .= '<link rel="preconnect" href="' . esc_url( $origin ) . '" crossorigin>' . "\n";
+		if ( ! preg_match( '/^https?:\/\//i', $raw ) ) {
+			$raw = 'https://' . ltrim( $raw, '/' );
 		}
 
-		if ( '' === $tags ) {
-			return $html;
+		$parts = wp_parse_url( $raw );
+		if ( ! is_array( $parts ) || empty( $parts['host'] ) ) {
+			return '';
 		}
 
-		return preg_replace( '/<\/head>/i', $tags . '</head>', $html, 1 ) ?? $html;
-	}
+		$scheme = ! empty( $parts['scheme'] ) && in_array( strtolower( $parts['scheme'] ), array( 'http', 'https' ), true )
+			? strtolower( $parts['scheme'] )
+			: 'https';
 
-	/**
-	 * Inject clean <link rel="dns-prefetch"> hints for user-configured external domains.
-	 *
-	 * @param string $html HTML document.
-	 * @return string
-	 */
-	private static function inject_dns_prefetch( $html ) {
-		$urls = Options::get( 'dns_prefetch_urls', array() );
-		if ( ! is_array( $urls ) || empty( $urls ) ) {
-			return $html;
+		$origin = $scheme . '://' . strtolower( $parts['host'] );
+		if ( ! empty( $parts['port'] ) ) {
+			$origin .= ':' . (int) $parts['port'];
 		}
 
-		$tags = '';
-		foreach ( $urls as $domain ) {
-			$clean = preg_replace( '/^(?:https?:)?\/\//i', '', trim( (string) $domain ) ) ?? '';
-			$clean = strtok( $clean, '/' ) ?: '';
-			$clean = preg_replace( '/[^a-zA-Z0-9\.\-:]/', '', $clean ) ?? '';
-
-			if ( '' === $clean || false === strpos( $clean, '.' ) ) {
-				continue;
-			}
-
-			$tags .= '<link rel="dns-prefetch" href="//' . esc_attr( $clean ) . '">' . "\n";
-		}
-
-		if ( '' === $tags ) {
-			return $html;
-		}
-
-		return preg_replace( '/<\/head>/i', $tags . '</head>', $html, 1 ) ?? $html;
+		return $origin;
 	}
 }
