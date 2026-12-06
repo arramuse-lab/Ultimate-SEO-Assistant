@@ -11,6 +11,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
+return static function ( $useoa_opts, $useoa_summary, $useoa_assets ) {
 $useoa_total_active = ( $useoa_summary['seo']['active'] ?? 0 ) + $useoa_summary['environment']['active'] + $useoa_summary['frontend']['active'] + $useoa_summary['media']['active'];
 $useoa_total_all    = max( 1, ( $useoa_summary['seo']['total'] ?? 0 ) + $useoa_summary['environment']['total'] + $useoa_summary['frontend']['total'] + $useoa_summary['media']['total'] );
 $useoa_pct          = (int) round( ( $useoa_total_active / $useoa_total_all ) * 100 );
@@ -202,3 +203,5 @@ $useoa_category_cards = array(
 		</article>
 	</div>
 </section>
+<?php
+};

@@ -186,7 +186,10 @@ class Admin {
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
 		$useoa_notice_code = isset( $_GET['useoa_notice'] ) ? sanitize_key( wp_unslash( $_GET['useoa_notice'] ) ) : '';
 
-		include ULTIMATE_SEO_ASSISTANT_DIR . 'admin/views/layout.php';
+		$render_layout = include ULTIMATE_SEO_ASSISTANT_DIR . 'admin/views/layout.php';
+		if ( is_callable( $render_layout ) ) {
+			$render_layout( $useoa_tabs, $useoa_active_tab, $useoa_opts, $useoa_summary, $useoa_assets, $useoa_notice_code );
+		}
 	}
 
 	/**

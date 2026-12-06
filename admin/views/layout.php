@@ -14,6 +14,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
+return static function ( $useoa_tabs, $useoa_active_tab, $useoa_opts, $useoa_summary, $useoa_assets, $useoa_notice_code ) {
 $useoa_tab_icons = array(
 	'dashboard'         => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>',
 	'search-console'    => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/><path d="M8 11h6"/><path d="M11 8v6"/></svg>',
@@ -165,9 +166,14 @@ $useoa_total_all    = ( $useoa_summary['seo']['total'] ?? 0 ) + $useoa_summary['
 			<?php
 			$useoa_view_file = ULTIMATE_SEO_ASSISTANT_DIR . 'admin/views/tab-' . $useoa_active_tab . '.php';
 			if ( is_readable( $useoa_view_file ) ) {
-				include $useoa_view_file;
+				$useoa_render_tab = include $useoa_view_file;
+				if ( is_callable( $useoa_render_tab ) ) {
+					$useoa_render_tab( $useoa_opts, $useoa_summary, $useoa_assets );
+				}
 			}
 			?>
 		</main>
 	</div>
 </div>
+<?php
+};

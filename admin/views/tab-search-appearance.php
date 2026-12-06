@@ -9,6 +9,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
+return static function ( $useoa_opts ) {
 $useoa_external_seo = \Ultimate_SEO_Assistant\Search_Appearance::detect_external_seo_plugin();
 $useoa_is_yielding  = '' !== $useoa_external_seo && ! empty( $useoa_opts['seo_auto_yield'] );
 $useoa_separators   = array( '-', '|', '•', '»', '—', '/' );
@@ -261,3 +262,5 @@ $useoa_serp_desc    = strtr(
 		</button>
 	</div>
 </form>
+<?php
+};

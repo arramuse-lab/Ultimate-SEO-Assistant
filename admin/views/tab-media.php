@@ -9,6 +9,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
+return static function ( $useoa_opts ) {
 $useoa_webp_supported = \Ultimate_SEO_Assistant\Media::supports_webp();
 $useoa_image_driver   = \Ultimate_SEO_Assistant\Media::get_image_driver();
 $useoa_media_stats    = \Ultimate_SEO_Assistant\Media::get_library_stats();
@@ -245,3 +246,5 @@ $useoa_media_stats    = \Ultimate_SEO_Assistant\Media::get_library_stats();
 		</button>
 	</div>
 </form>
+<?php
+};

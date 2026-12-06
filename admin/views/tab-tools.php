@@ -6,6 +6,8 @@
  */
 
 defined( 'ABSPATH' ) || exit;
+
+return static function () {
 ?>
 
 <section class="useoa-section">
@@ -76,3 +78,5 @@ wp ultimate-seo-assistant export &gt; ultimate-seo-assistant.json
 wp ultimate-seo-assistant import ultimate-seo-assistant.json</code></pre>
 	</article>
 </section>
+<?php
+};

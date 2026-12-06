@@ -9,6 +9,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
+return static function ( $useoa_opts ) {
 $useoa_htaccess_writable = \Ultimate_SEO_Assistant\Htaccess::is_writable();
 $useoa_db_counts         = \Ultimate_SEO_Assistant\Database::get_counts();
 $useoa_last_cleanup      = (string) get_option( 'ultimate_seo_assistant_last_db_cleanup', '' );
@@ -232,3 +233,5 @@ $useoa_db_task_labels = array(
 		</button>
 	</div>
 </form>
+<?php
+};

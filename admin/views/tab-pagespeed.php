@@ -14,6 +14,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
+return static function ( $useoa_opts ) {
 $useoa_history     = \Ultimate_SEO_Assistant\Pagespeed::get_history();
 $useoa_latest      = $useoa_history[0] ?? null;
 $useoa_overview    = \Ultimate_SEO_Assistant\Pagespeed::get_page_overview( $useoa_history );
@@ -529,3 +530,5 @@ $useoa_has_gt_key  = '' !== trim( (string) $useoa_opts['gtmetrix_api_key'] );
 		</article>
 	<?php endif; ?>
 </div>
+<?php
+};

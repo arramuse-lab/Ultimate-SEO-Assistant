@@ -9,6 +9,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
+return static function ( $useoa_opts ) {
 $useoa_sitemap_url     = \Ultimate_SEO_Assistant\Sitemap::get_index_url();
 $useoa_sitemap_entries = \Ultimate_SEO_Assistant\Sitemap::get_index_entries();
 $useoa_external_seo    = \Ultimate_SEO_Assistant\Search_Appearance::detect_external_seo_plugin();
@@ -170,3 +171,5 @@ $useoa_selected_taxs = (array) ( $useoa_opts['sitemap_taxonomies'] ?? array( 'ca
 		</button>
 	</div>
 </form>
+<?php
+};

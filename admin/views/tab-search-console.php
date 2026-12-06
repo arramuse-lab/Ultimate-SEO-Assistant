@@ -9,6 +9,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
+return static function ( $useoa_opts ) {
 $useoa_gsc_verified  = ! empty( $useoa_opts['gsc_verification_code'] );
 $useoa_gsc_connected = \Ultimate_SEO_Assistant\Search_Console::is_oauth_connected();
 $useoa_redirect_uri  = \Ultimate_SEO_Assistant\Search_Console::get_redirect_uri();
@@ -214,3 +215,5 @@ $useoa_gsc_sitemaps  = 'https://search.google.com/search-console/sitemaps?resour
 		</div>
 	</article>
 </section>
+<?php
+};
