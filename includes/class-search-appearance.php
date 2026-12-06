@@ -4,10 +4,10 @@
  * Open Graph, Twitter Cards, Knowledge Graph Schema.org @graph JSON-LD,
  * 5-plugin Auto-Yield, and Per-Post/Page SEO Metabox with live SERP preview.
  *
- * @package GPageSpeed
+ * @package Ultimate_SEO_Assistant
  */
 
-namespace GPageSpeed;
+namespace Ultimate_SEO_Assistant;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -23,6 +23,7 @@ class Search_Appearance {
 		if ( is_admin() ) {
 			add_action( 'add_meta_boxes', array( $this, 'register_metabox' ) );
 			add_action( 'save_post', array( $this, 'save_metabox' ), 10, 2 );
+			add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_metabox_assets' ) );
 		}
 
 		if ( ! self::is_active() ) {
@@ -34,6 +35,42 @@ class Search_Appearance {
 		add_filter( 'wp_robots', array( $this, 'filter_wp_robots' ), 20 );
 		add_action( 'wp_head', array( $this, 'output_head_meta' ), 2 );
 		add_filter( 'get_canonical_url', array( $this, 'filter_singular_canonical' ), 20, 2 );
+	}
+
+	/**
+	 * Enqueue metabox CSS and JS strictly on public post-editor screens.
+	 *
+	 * @param mixed $hook_suffix Current admin screen hook suffix.
+	 */
+	public function enqueue_metabox_assets( $hook_suffix = '' ) {
+		if ( ! in_array( (string) $hook_suffix, array( 'post.php', 'post-new.php' ), true ) ) {
+			return;
+		}
+
+		$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+		if ( ! ( $screen instanceof \WP_Screen ) || '' === (string) $screen->post_type || 'attachment' === $screen->post_type ) {
+			return;
+		}
+
+		$post_type_obj = get_post_type_object( $screen->post_type );
+		if ( ! ( $post_type_obj instanceof \WP_Post_Type ) || empty( $post_type_obj->public ) ) {
+			return;
+		}
+
+		wp_enqueue_style(
+			'ultimate-seo-assistant-metabox',
+			ULTIMATE_SEO_ASSISTANT_URL . 'admin/css/metabox.css',
+			array(),
+			ULTIMATE_SEO_ASSISTANT_VERSION
+		);
+
+		wp_enqueue_script(
+			'ultimate-seo-assistant-metabox',
+			ULTIMATE_SEO_ASSISTANT_URL . 'admin/js/metabox.js',
+			array(),
+			ULTIMATE_SEO_ASSISTANT_VERSION,
+			true
+		);
 	}
 
 	/**
@@ -61,7 +98,7 @@ class Search_Appearance {
 	}
 
 	/**
-	 * Determine if GPageSpeed Search Appearance output should run.
+	 * Determine if Ultimate SEO Assistant Search Appearance output should run.
 	 *
 	 * @return bool
 	 */
@@ -113,7 +150,7 @@ class Search_Appearance {
 		if ( is_singular() ) {
 			$post = get_queried_object();
 			if ( $post instanceof \WP_Post ) {
-				$custom = trim( (string) get_post_meta( $post->ID, '_gpagespeed_seo_title', true ) );
+				$custom = trim( (string) get_post_meta( $post->ID, '_ultimate_seo_assistant_seo_title', true ) );
 				if ( '' !== $custom ) {
 					return $this->parse_vars( $custom, $post );
 				}
@@ -146,7 +183,7 @@ class Search_Appearance {
 		} elseif ( is_singular() ) {
 			$post = get_queried_object();
 			if ( $post instanceof \WP_Post ) {
-				$custom = trim( (string) get_post_meta( $post->ID, '_gpagespeed_seo_desc', true ) );
+				$custom = trim( (string) get_post_meta( $post->ID, '_ultimate_seo_assistant_seo_desc', true ) );
 				if ( '' !== $custom ) {
 					$raw = $this->parse_vars( $custom, $post );
 				} else {
@@ -195,14 +232,14 @@ class Search_Appearance {
 		} elseif ( is_singular() ) {
 			$post = get_queried_object();
 			if ( $post instanceof \WP_Post ) {
-				$post_noindex = ! empty( get_post_meta( $post->ID, '_gpagespeed_seo_noindex', true ) );
+				$post_noindex = ! empty( get_post_meta( $post->ID, '_ultimate_seo_assistant_seo_noindex', true ) );
 				$type_noindex = ( 'page' === $post->post_type && Options::is_enabled( 'seo_page_noindex' ) )
 					|| ( 'post' === $post->post_type && Options::is_enabled( 'seo_post_noindex' ) );
 
 				if ( $post_noindex || $type_noindex ) {
 					$robots['noindex'] = true;
 				}
-				if ( ! empty( get_post_meta( $post->ID, '_gpagespeed_seo_nofollow', true ) ) ) {
+				if ( ! empty( get_post_meta( $post->ID, '_ultimate_seo_assistant_seo_nofollow', true ) ) ) {
 					$robots['nofollow'] = true;
 				}
 			}
@@ -220,7 +257,7 @@ class Search_Appearance {
 	 */
 	public function filter_singular_canonical( $canonical_url, $post = null ) {
 		if ( $post instanceof \WP_Post ) {
-			$custom = trim( (string) get_post_meta( $post->ID, '_gpagespeed_seo_canonical', true ) );
+			$custom = trim( (string) get_post_meta( $post->ID, '_ultimate_seo_assistant_seo_canonical', true ) );
 			if ( '' !== $custom ) {
 				return esc_url_raw( $custom );
 			}
@@ -296,7 +333,7 @@ class Search_Appearance {
 				$json = wp_json_encode( $graph, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE );
 				if ( is_string( $json ) ) {
 					// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- JSON-LD safely encoded via wp_json_encode().
-					echo '<script type="application/ld+json">' . str_replace( '</', '<\/', $json ) . '</script>' . "\n";
+					echo wp_get_inline_script_tag( str_replace( '</', '<\/', $json ), array( 'type' => 'application/ld+json' ) );
 				}
 			}
 		}
@@ -454,7 +491,7 @@ class Search_Appearance {
 	}
 
 	/**
-	 * Register per-post/page GPageSpeed SEO Metabox on public post types.
+	 * Register per-post/page Ultimate SEO Assistant Metabox on public post types.
 	 */
 	public function register_metabox() {
 		$post_types = get_post_types( array( 'public' => true ), 'names' );
@@ -462,8 +499,8 @@ class Search_Appearance {
 
 		foreach ( $post_types as $post_type ) {
 			add_meta_box(
-				'gpagespeed_seo_metabox',
-				__( 'GPageSpeed - Search Appearance', 'gpagespeed' ),
+				'ultimate_seo_assistant_seo_metabox',
+				__( 'Ultimate SEO Assistant - Search Appearance', 'ultimate-seo-assistant' ),
 				array( $this, 'render_metabox' ),
 				$post_type,
 				'normal',
@@ -474,17 +511,18 @@ class Search_Appearance {
 
 	/**
 	 * Render the per-post SEO Metabox with live Google SERP snippet preview.
+	 * Styling and JS live preview are enqueued via admin_enqueue_scripts.
 	 *
 	 * @param \WP_Post $post Current post being edited.
 	 */
 	public function render_metabox( $post ) {
-		wp_nonce_field( 'gpagespeed_seo_metabox_save', 'gpagespeed_seo_metabox_nonce' );
+		wp_nonce_field( 'ultimate_seo_assistant_seo_metabox_save', 'ultimate_seo_assistant_seo_metabox_nonce' );
 
-		$seo_title     = (string) get_post_meta( $post->ID, '_gpagespeed_seo_title', true );
-		$seo_desc      = (string) get_post_meta( $post->ID, '_gpagespeed_seo_desc', true );
-		$seo_canonical = (string) get_post_meta( $post->ID, '_gpagespeed_seo_canonical', true );
-		$seo_noindex   = ! empty( get_post_meta( $post->ID, '_gpagespeed_seo_noindex', true ) );
-		$seo_nofollow  = ! empty( get_post_meta( $post->ID, '_gpagespeed_seo_nofollow', true ) );
+		$seo_title     = (string) get_post_meta( $post->ID, '_ultimate_seo_assistant_seo_title', true );
+		$seo_desc      = (string) get_post_meta( $post->ID, '_ultimate_seo_assistant_seo_desc', true );
+		$seo_canonical = (string) get_post_meta( $post->ID, '_ultimate_seo_assistant_seo_canonical', true );
+		$seo_noindex   = ! empty( get_post_meta( $post->ID, '_ultimate_seo_assistant_seo_noindex', true ) );
+		$seo_nofollow  = ! empty( get_post_meta( $post->ID, '_ultimate_seo_assistant_seo_nofollow', true ) );
 
 		$preview_title = '' !== $seo_title ? $this->parse_vars( $seo_title, $post ) : $this->parse_vars(
 			(string) Options::get( 'page' === $post->post_type ? 'seo_page_title' : 'seo_post_title', '{title} {separator} {site_title}' ),
@@ -493,78 +531,56 @@ class Search_Appearance {
 		$preview_desc  = '' !== $seo_desc ? $seo_desc : self::trim_text( $this->extract_post_excerpt( $post ), 160 );
 		$permalink     = get_permalink( $post->ID ) ?: home_url( '/' );
 		?>
-		<div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;">
+		<div class="useoa-metabox">
 			<?php if ( ! self::is_active() ) : ?>
-				<div style="background:#eff6ff;border:1px solid #bfdbfe;color:#1e40af;border-radius:6px;padding:9px 12px;margin-bottom:12px;font-size:12.5px;">
-					<?php esc_html_e( 'Note: GPageSpeed Search Appearance output is currently paused (disabled or yielding to another active SEO plugin).', 'gpagespeed' ); ?>
+				<div class="useoa-metabox-notice">
+					<?php esc_html_e( 'Note: Ultimate SEO Assistant Search Appearance output is currently paused (disabled or yielding to another active SEO plugin).', 'ultimate-seo-assistant' ); ?>
 				</div>
 			<?php endif; ?>
 
-			<div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:12px 14px;margin-bottom:14px;">
-				<div style="font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:#64748b;margin-bottom:6px;font-weight:600;">
-					<?php esc_html_e( 'Search Result Preview', 'gpagespeed' ); ?>
+			<div class="useoa-metabox-preview">
+				<div class="useoa-metabox-eyebrow">
+					<?php esc_html_e( 'Search Result Preview', 'ultimate-seo-assistant' ); ?>
 				</div>
-				<div style="font-size:12px;color:#0f5132;margin-bottom:2px;word-break:break-all;"><?php echo esc_html( $permalink ); ?></div>
-				<div id="gps-serp-title" style="font-size:17px;color:#1a0dab;font-weight:500;line-height:1.3;margin-bottom:4px;"><?php echo esc_html( $preview_title ); ?></div>
-				<div id="gps-serp-desc" style="font-size:13px;color:#4d5156;line-height:1.45;"><?php echo esc_html( $preview_desc ?: __( 'Add a compelling meta description to improve click-through rate in Google Search.', 'gpagespeed' ) ); ?></div>
+				<div class="useoa-metabox-url"><?php echo esc_html( $permalink ); ?></div>
+				<div id="useoa-serp-title" class="useoa-metabox-serp-title"><?php echo esc_html( $preview_title ); ?></div>
+				<div id="useoa-serp-desc" class="useoa-metabox-serp-desc"><?php echo esc_html( $preview_desc ?: __( 'Add a compelling meta description to improve click-through rate in Google Search.', 'ultimate-seo-assistant' ) ); ?></div>
 			</div>
 
-			<p style="margin:0 0 12px;">
-				<label for="gpagespeed_seo_title" style="display:block;font-weight:600;margin-bottom:4px;">
-					<?php esc_html_e( 'SEO Title', 'gpagespeed' ); ?>
-					<span id="gps-title-count" style="font-weight:400;color:#64748b;margin-left:6px;"><?php echo esc_html( strlen( $seo_title ) ); ?>/60</span>
+			<p class="useoa-metabox-field">
+				<label for="ultimate_seo_assistant_seo_title">
+					<?php esc_html_e( 'SEO Title', 'ultimate-seo-assistant' ); ?>
+					<span id="useoa-title-count" class="useoa-metabox-count"><?php echo esc_html( strlen( $seo_title ) ); ?>/60</span>
 				</label>
-				<input type="text" id="gpagespeed_seo_title" name="gpagespeed_seo_title" value="<?php echo esc_attr( $seo_title ); ?>" class="widefat" placeholder="<?php echo esc_attr( $preview_title ); ?>">
+				<input type="text" id="ultimate_seo_assistant_seo_title" name="ultimate_seo_assistant_seo_title" value="<?php echo esc_attr( $seo_title ); ?>" class="widefat" placeholder="<?php echo esc_attr( $preview_title ); ?>">
 			</p>
 
-			<p style="margin:0 0 12px;">
-				<label for="gpagespeed_seo_desc" style="display:block;font-weight:600;margin-bottom:4px;">
-					<?php esc_html_e( 'Meta Description', 'gpagespeed' ); ?>
-					<span id="gps-desc-count" style="font-weight:400;color:#64748b;margin-left:6px;"><?php echo esc_html( strlen( $seo_desc ) ); ?>/160</span>
+			<p class="useoa-metabox-field">
+				<label for="ultimate_seo_assistant_seo_desc">
+					<?php esc_html_e( 'Meta Description', 'ultimate-seo-assistant' ); ?>
+					<span id="useoa-desc-count" class="useoa-metabox-count"><?php echo esc_html( strlen( $seo_desc ) ); ?>/160</span>
 				</label>
-				<textarea id="gpagespeed_seo_desc" name="gpagespeed_seo_desc" rows="3" class="widefat" placeholder="<?php esc_attr_e( 'Summarize this page in 140-160 characters...', 'gpagespeed' ); ?>"><?php echo esc_textarea( $seo_desc ); ?></textarea>
+				<textarea id="ultimate_seo_assistant_seo_desc" name="ultimate_seo_assistant_seo_desc" rows="3" class="widefat" placeholder="<?php esc_attr_e( 'Summarize this page in 140-160 characters...', 'ultimate-seo-assistant' ); ?>"><?php echo esc_textarea( $seo_desc ); ?></textarea>
 			</p>
 
-			<p style="margin:0 0 12px;">
-				<label for="gpagespeed_seo_canonical" style="display:block;font-weight:600;margin-bottom:4px;">
-					<?php esc_html_e( 'Canonical URL (optional)', 'gpagespeed' ); ?>
+			<p class="useoa-metabox-field">
+				<label for="ultimate_seo_assistant_seo_canonical">
+					<?php esc_html_e( 'Canonical URL (optional)', 'ultimate-seo-assistant' ); ?>
 				</label>
-				<input type="url" id="gpagespeed_seo_canonical" name="gpagespeed_seo_canonical" value="<?php echo esc_attr( $seo_canonical ); ?>" class="widefat" placeholder="<?php echo esc_attr( $permalink ); ?>">
+				<input type="url" id="ultimate_seo_assistant_seo_canonical" name="ultimate_seo_assistant_seo_canonical" value="<?php echo esc_attr( $seo_canonical ); ?>" class="widefat" placeholder="<?php echo esc_attr( $permalink ); ?>">
 			</p>
 
-			<p style="margin:0;display:flex;gap:18px;flex-wrap:wrap;">
+			<p class="useoa-metabox-checks">
 				<label>
-					<input type="checkbox" name="gpagespeed_seo_noindex" value="1" <?php checked( $seo_noindex ); ?>>
-					<?php esc_html_e( 'Noindex (hide from search engines & XML sitemap)', 'gpagespeed' ); ?>
+					<input type="checkbox" name="ultimate_seo_assistant_seo_noindex" value="1" <?php checked( $seo_noindex ); ?>>
+					<?php esc_html_e( 'Noindex (hide from search engines & XML sitemap)', 'ultimate-seo-assistant' ); ?>
 				</label>
 				<label>
-					<input type="checkbox" name="gpagespeed_seo_nofollow" value="1" <?php checked( $seo_nofollow ); ?>>
-					<?php esc_html_e( 'Nofollow links on this page', 'gpagespeed' ); ?>
+					<input type="checkbox" name="ultimate_seo_assistant_seo_nofollow" value="1" <?php checked( $seo_nofollow ); ?>>
+					<?php esc_html_e( 'Nofollow links on this page', 'ultimate-seo-assistant' ); ?>
 				</label>
 			</p>
 		</div>
-		<script>
-		(function(){
-			var tIn = document.getElementById('gpagespeed_seo_title');
-			var dIn = document.getElementById('gpagespeed_seo_desc');
-			var tOut = document.getElementById('gps-serp-title');
-			var dOut = document.getElementById('gps-serp-desc');
-			var tCnt = document.getElementById('gps-title-count');
-			var dCnt = document.getElementById('gps-desc-count');
-			if (tIn && tOut && tCnt) {
-				tIn.addEventListener('input', function(){
-					tCnt.textContent = tIn.value.length + '/60';
-					tOut.textContent = tIn.value || tIn.placeholder;
-				});
-			}
-			if (dIn && dOut && dCnt) {
-				dIn.addEventListener('input', function(){
-					dCnt.textContent = dIn.value.length + '/160';
-					dOut.textContent = dIn.value || dIn.placeholder;
-				});
-			}
-		})();
-		</script>
 		<?php
 	}
 
@@ -580,12 +596,12 @@ class Search_Appearance {
 			return;
 		}
 
-		if ( empty( $_POST['gpagespeed_seo_metabox_nonce'] ) ) {
+		if ( empty( $_POST['ultimate_seo_assistant_seo_metabox_nonce'] ) ) {
 			return;
 		}
 
-		$nonce = sanitize_text_field( wp_unslash( $_POST['gpagespeed_seo_metabox_nonce'] ) );
-		if ( ! wp_verify_nonce( $nonce, 'gpagespeed_seo_metabox_save' ) ) {
+		$nonce = sanitize_text_field( wp_unslash( $_POST['ultimate_seo_assistant_seo_metabox_nonce'] ) );
+		if ( ! wp_verify_nonce( $nonce, 'ultimate_seo_assistant_seo_metabox_save' ) ) {
 			return;
 		}
 
@@ -593,17 +609,17 @@ class Search_Appearance {
 			return;
 		}
 
-		$title     = isset( $_POST['gpagespeed_seo_title'] ) ? sanitize_text_field( wp_unslash( $_POST['gpagespeed_seo_title'] ) ) : '';
-		$desc      = isset( $_POST['gpagespeed_seo_desc'] ) ? sanitize_textarea_field( wp_unslash( $_POST['gpagespeed_seo_desc'] ) ) : '';
-		$canonical = isset( $_POST['gpagespeed_seo_canonical'] ) ? esc_url_raw( wp_unslash( $_POST['gpagespeed_seo_canonical'] ) ) : '';
-		$noindex   = ! empty( $_POST['gpagespeed_seo_noindex'] ) ? 1 : 0;
-		$nofollow  = ! empty( $_POST['gpagespeed_seo_nofollow'] ) ? 1 : 0;
+		$title     = isset( $_POST['ultimate_seo_assistant_seo_title'] ) ? sanitize_text_field( wp_unslash( $_POST['ultimate_seo_assistant_seo_title'] ) ) : '';
+		$desc      = isset( $_POST['ultimate_seo_assistant_seo_desc'] ) ? sanitize_textarea_field( wp_unslash( $_POST['ultimate_seo_assistant_seo_desc'] ) ) : '';
+		$canonical = isset( $_POST['ultimate_seo_assistant_seo_canonical'] ) ? esc_url_raw( wp_unslash( $_POST['ultimate_seo_assistant_seo_canonical'] ) ) : '';
+		$noindex   = ! empty( $_POST['ultimate_seo_assistant_seo_noindex'] ) ? 1 : 0;
+		$nofollow  = ! empty( $_POST['ultimate_seo_assistant_seo_nofollow'] ) ? 1 : 0;
 
-		self::update_or_delete_meta( $post_id, '_gpagespeed_seo_title', $title );
-		self::update_or_delete_meta( $post_id, '_gpagespeed_seo_desc', $desc );
-		self::update_or_delete_meta( $post_id, '_gpagespeed_seo_canonical', $canonical );
-		self::update_or_delete_meta( $post_id, '_gpagespeed_seo_noindex', $noindex ? '1' : '' );
-		self::update_or_delete_meta( $post_id, '_gpagespeed_seo_nofollow', $nofollow ? '1' : '' );
+		self::update_or_delete_meta( $post_id, '_ultimate_seo_assistant_seo_title', $title );
+		self::update_or_delete_meta( $post_id, '_ultimate_seo_assistant_seo_desc', $desc );
+		self::update_or_delete_meta( $post_id, '_ultimate_seo_assistant_seo_canonical', $canonical );
+		self::update_or_delete_meta( $post_id, '_ultimate_seo_assistant_seo_noindex', $noindex ? '1' : '' );
+		self::update_or_delete_meta( $post_id, '_ultimate_seo_assistant_seo_nofollow', $nofollow ? '1' : '' );
 	}
 
 	/**
@@ -704,7 +720,7 @@ class Search_Appearance {
 		if ( is_singular() ) {
 			$post = get_queried_object();
 			if ( $post instanceof \WP_Post ) {
-				$custom = trim( (string) get_post_meta( $post->ID, '_gpagespeed_seo_canonical', true ) );
+				$custom = trim( (string) get_post_meta( $post->ID, '_ultimate_seo_assistant_seo_canonical', true ) );
 				return '' !== $custom ? $custom : (string) get_permalink( $post->ID );
 			}
 		}

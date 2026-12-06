@@ -1,15 +1,15 @@
 /**
- * GPageSpeed Admin Vanilla JavaScript
+ * Ultimate SEO Assistant Admin Vanilla JavaScript
  * Zero jQuery, zero React, zero REST API. Communicates via nonce-verified admin-ajax.php.
  */
 (function () {
 	'use strict';
 
-	if (typeof window.gpagespeedAdmin === 'undefined') {
+	if (typeof window.ultimateSeoAssistantAdmin === 'undefined') {
 		return;
 	}
 
-	var cfg = window.gpagespeedAdmin;
+	var cfg = window.ultimateSeoAssistantAdmin;
 
 	/**
 	 * Display an accessible status toast in the top toast region.
@@ -18,12 +18,12 @@
 	 * @param {string} type    'success' | 'error' | 'info'
 	 */
 	function showToast(message, type) {
-		var region = document.getElementById('gps-toast-region');
+		var region = document.getElementById('useoa-toast-region');
 		if (!region) {
 			return;
 		}
 		var el = document.createElement('div');
-		el.className = 'gps-toast gps-toast--' + (type || 'info');
+		el.className = 'useoa-toast useoa-toast--' + (type || 'info');
 		el.textContent = message;
 		region.innerHTML = '';
 		region.appendChild(el);
@@ -63,32 +63,32 @@
 	}
 
 	// 1. Live WebP quality slider readout.
-	var webpRange = document.getElementById('gps_webp_quality');
-	var webpOut = document.getElementById('gps_webp_quality_out');
+	var webpRange = document.getElementById('useoa_webp_quality');
+	var webpOut = document.getElementById('useoa_webp_quality_out');
 	if (webpRange && webpOut) {
 		webpRange.addEventListener('input', function () {
 			webpOut.textContent = webpRange.value + '%';
 		});
 	}
 
-	// 2. Clear generated minified/combined CSS & JS assets button.
-	var clearAssetsBtn = document.getElementById('gps-clear-assets-top');
+	// 2. Clear generated minified/combined CSS assets button.
+	var clearAssetsBtn = document.getElementById('useoa-clear-assets-top');
 	if (clearAssetsBtn) {
 		clearAssetsBtn.addEventListener('click', function () {
 			var originalHtml = clearAssetsBtn.innerHTML;
 			clearAssetsBtn.disabled = true;
 			clearAssetsBtn.textContent = cfg.i18n.clearing;
 
-			postAjax('gpagespeed_clear_assets')
+			postAjax('ultimate_seo_assistant_clear_assets')
 				.then(function (resp) {
 					if (resp && resp.success) {
 						showToast(resp.data.message, 'success');
 						clearAssetsBtn.innerHTML = originalHtml;
-						var chip = document.getElementById('gps-assets-size-chip');
+						var chip = document.getElementById('useoa-assets-size-chip');
 						if (chip && resp.data.stats) {
 							chip.textContent = resp.data.stats.formatted;
 						}
-						var dashStat = document.getElementById('gps-dashboard-assets-stat');
+						var dashStat = document.getElementById('useoa-dashboard-assets-stat');
 						if (dashStat && resp.data.stats) {
 							dashStat.textContent = resp.data.stats.files + ' files (' + resp.data.stats.formatted + ')';
 						}
@@ -108,10 +108,10 @@
 	}
 
 	// 3. On-demand Database Maintenance runner.
-	var runDbBtn = document.getElementById('gps-run-db-cleanup');
+	var runDbBtn = document.getElementById('useoa-run-db-cleanup');
 	if (runDbBtn) {
 		runDbBtn.addEventListener('click', function () {
-			var checks = document.querySelectorAll('.gps-db-task-checkbox:checked');
+			var checks = document.querySelectorAll('.useoa-db-task-checkbox:checked');
 			var fd = new FormData();
 			checks.forEach(function (box) {
 				fd.append('tasks[]', box.getAttribute('data-task') || '');
@@ -121,7 +121,7 @@
 			runDbBtn.disabled = true;
 			runDbBtn.textContent = cfg.i18n.cleaning;
 
-			postAjax('gpagespeed_run_db_cleanup', fd)
+			postAjax('ultimate_seo_assistant_run_db_cleanup', fd)
 				.then(function (resp) {
 					if (resp && resp.success) {
 						showToast(resp.data.message, 'success');
@@ -133,7 +133,7 @@
 								}
 							});
 						}
-						var lastRun = document.getElementById('gps-db-last-run');
+						var lastRun = document.getElementById('useoa-db-last-run');
 						if (lastRun && resp.data.last_cleanup) {
 							lastRun.textContent = 'Last run: ' + resp.data.last_cleanup;
 						}
@@ -152,13 +152,13 @@
 	}
 
 	// 4. Batch Media Optimizer (Compression / WebP) chunked runner.
-	var batchButtons = document.querySelectorAll('.gps-batch-trigger');
+	var batchButtons = document.querySelectorAll('.useoa-batch-trigger');
 	batchButtons.forEach(function (btn) {
 		btn.addEventListener('click', function () {
 			var mode = btn.getAttribute('data-mode') || 'webp';
-			var progressWrap = document.getElementById('gps-progress-' + mode);
-			var fill = progressWrap ? progressWrap.querySelector('.gps-progress-fill') : null;
-			var pctLabel = progressWrap ? progressWrap.querySelector('.gps-progress-label') : null;
+			var progressWrap = document.getElementById('useoa-progress-' + mode);
+			var fill = progressWrap ? progressWrap.querySelector('.useoa-progress-fill') : null;
+			var pctLabel = progressWrap ? progressWrap.querySelector('.useoa-progress-label') : null;
 			var origText = btn.textContent;
 
 			btn.disabled = true;
@@ -171,7 +171,7 @@
 				var fd = new FormData();
 				fd.append('mode', mode);
 
-				postAjax('gpagespeed_batch_media', fd)
+				postAjax('ultimate_seo_assistant_batch_media', fd)
 					.then(function (resp) {
 						if (!resp || !resp.success) {
 							showToast((resp && resp.data && resp.data.message) || cfg.i18n.errorGeneric, 'error');
@@ -192,7 +192,7 @@
 							pctLabel.textContent = pct + '%';
 						}
 
-						var counterEl = document.getElementById(mode === 'webp' ? 'gps-webp-counter' : 'gps-compress-counter');
+						var counterEl = document.getElementById(mode === 'webp' ? 'useoa-webp-counter' : 'useoa-compress-counter');
 						if (counterEl && total >= 0) {
 							counterEl.textContent = doneCount + ' / ' + total + (mode === 'webp' ? ' WebP ready' : ' optimized');
 						}
@@ -217,14 +217,14 @@
 	});
 
 	// 5. On-demand Google PageSpeed Insights v5 / GTmetrix API v2.0 analyzer.
-	var psiBtn = document.getElementById('gps-run-psi');
+	var psiBtn = document.getElementById('useoa-run-psi');
 	if (psiBtn) {
 		psiBtn.addEventListener('click', function () {
-			var urlInput = document.getElementById('gps-psi-url');
-			var stratInput = document.getElementById('gps-psi-strategy');
-			var engineInput = document.getElementById('gps-psi-engine');
-			var resultsEl = document.getElementById('gps-psi-results');
-			var trendWrap = document.getElementById('gps-trend-chart-wrap');
+			var urlInput = document.getElementById('useoa-psi-url');
+			var stratInput = document.getElementById('useoa-psi-strategy');
+			var engineInput = document.getElementById('useoa-psi-engine');
+			var resultsEl = document.getElementById('useoa-psi-results');
+			var trendWrap = document.getElementById('useoa-trend-chart-wrap');
 			var origText = psiBtn.textContent;
 
 			var fd = new FormData();
@@ -236,7 +236,7 @@
 			psiBtn.textContent = cfg.i18n.running;
 			showToast(cfg.i18n.testing, 'info');
 
-			postAjax('gpagespeed_run_pagespeed', fd)
+			postAjax('ultimate_seo_assistant_run_speed_test', fd)
 				.then(function (resp) {
 					if (!resp || !resp.success) {
 						showToast((resp && resp.data && resp.data.message) || cfg.i18n.errorGeneric, 'error');
@@ -249,9 +249,9 @@
 					}
 					if (trendWrap && resp.data.trend_svg) {
 						trendWrap.innerHTML =
-							'<div class="gps-trend-legend">' +
-								'<span class="gps-legend-item"><i class="gps-dot gps-dot--blue"></i> Performance Score</span>' +
-								'<span class="gps-legend-item"><i class="gps-dot gps-dot--emerald"></i> Structure Score</span>' +
+							'<div class="useoa-trend-legend">' +
+								'<span class="useoa-legend-item"><i class="useoa-dot useoa-dot--blue"></i> Performance Score</span>' +
+								'<span class="useoa-legend-item"><i class="useoa-dot useoa-dot--emerald"></i> Structure Score</span>' +
 							'</div>' + resp.data.trend_svg;
 					}
 				})
@@ -290,9 +290,9 @@
 
 		var cwvHtml = order.map(function (pair) {
 			var m = metrics[pair[0]] || { display: '-', status: 'neutral' };
-			return '<div class="gps-cwv-tile gps-cwv-tile--' + escapeHtml(m.status) + '">' +
-				'<span class="gps-cwv-label">' + escapeHtml(pair[1]) + '</span>' +
-				'<strong class="gps-cwv-val">' + escapeHtml(m.display) + '</strong>' +
+			return '<div class="useoa-cwv-tile useoa-cwv-tile--' + escapeHtml(m.status) + '">' +
+				'<span class="useoa-cwv-label">' + escapeHtml(pair[1]) + '</span>' +
+				'<strong class="useoa-cwv-val">' + escapeHtml(m.display) + '</strong>' +
 				'</div>';
 		}).join('');
 
@@ -300,14 +300,14 @@
 		if (r.crux && r.crux.metrics) {
 			var cruxKeys = Object.keys(r.crux.metrics);
 			if (cruxKeys.length > 0) {
-				cruxHtml = '<div class="gps-subpanel"><div class="gps-subpanel-head"><h4>Real User Experience (CrUX Field Data)</h4>' +
-					(r.crux.overall ? '<span class="gps-badge gps-badge--ok">' + escapeHtml(r.crux.overall) + '</span>' : '') +
-					'</div><div class="gps-cwv-grid gps-cwv-grid--5">' +
+				cruxHtml = '<div class="useoa-subpanel"><div class="useoa-subpanel-head"><h4>Real User Experience (CrUX Field Data)</h4>' +
+					(r.crux.overall ? '<span class="useoa-badge useoa-badge--ok">' + escapeHtml(r.crux.overall) + '</span>' : '') +
+					'</div><div class="useoa-cwv-grid useoa-cwv-grid--5">' +
 					cruxKeys.map(function (k) {
 						var cm = r.crux.metrics[k];
-						return '<div class="gps-cwv-tile gps-cwv-tile--' + escapeHtml(cm.status) + '">' +
-							'<span class="gps-cwv-label">' + escapeHtml(cm.label) + '</span>' +
-							'<strong class="gps-cwv-val">' + escapeHtml(cm.display) + '</strong>' +
+						return '<div class="useoa-cwv-tile useoa-cwv-tile--' + escapeHtml(cm.status) + '">' +
+							'<span class="useoa-cwv-label">' + escapeHtml(cm.label) + '</span>' +
+							'<strong class="useoa-cwv-val">' + escapeHtml(cm.display) + '</strong>' +
 							'</div>';
 					}).join('') +
 					'</div></div>';
@@ -316,42 +316,42 @@
 
 		var resHtml = '';
 		if (r.resources && (r.resources.total_bytes || r.resources.total_requests)) {
-			resHtml = '<div class="gps-subpanel"><h4>Page Weight & Request Waterfall Summary</h4>' +
-				'<div class="gps-grid-3">' +
-					'<div class="gps-cwv-tile"><span class="gps-cwv-label">Total Page Size</span><strong class="gps-cwv-val">' + escapeHtml(r.resources.total_formatted || '-') + '</strong></div>' +
-					'<div class="gps-cwv-tile"><span class="gps-cwv-label">Total HTTP Requests</span><strong class="gps-cwv-val">' + escapeHtml(String(r.resources.total_requests || 0)) + '</strong></div>' +
-					'<div class="gps-cwv-tile"><span class="gps-cwv-label">DOM Elements</span><strong class="gps-cwv-val">' + escapeHtml(String(r.resources.dom_nodes || 0)) + '</strong></div>' +
+			resHtml = '<div class="useoa-subpanel"><h4>Page Weight & Request Waterfall Summary</h4>' +
+				'<div class="useoa-grid-3">' +
+					'<div class="useoa-cwv-tile"><span class="useoa-cwv-label">Total Page Size</span><strong class="useoa-cwv-val">' + escapeHtml(r.resources.total_formatted || '-') + '</strong></div>' +
+					'<div class="useoa-cwv-tile"><span class="useoa-cwv-label">Total HTTP Requests</span><strong class="useoa-cwv-val">' + escapeHtml(String(r.resources.total_requests || 0)) + '</strong></div>' +
+					'<div class="useoa-cwv-tile"><span class="useoa-cwv-label">DOM Elements</span><strong class="useoa-cwv-val">' + escapeHtml(String(r.resources.dom_nodes || 0)) + '</strong></div>' +
 				'</div></div>';
 		}
 
 		var oppsHtml = '';
 		if (Array.isArray(r.opportunities) && r.opportunities.length > 0) {
-			oppsHtml = '<div class="gps-opps"><h4>Top Optimization Opportunities (Ranked by Impact)</h4><ul class="gps-opps-list">' +
+			oppsHtml = '<div class="useoa-opps"><h4>Top Optimization Opportunities (Ranked by Impact)</h4><ul class="useoa-opps-list">' +
 				r.opportunities.map(function (o) {
-					return '<li><span>' + escapeHtml(o.title) + '</span><span class="gps-muted">' + escapeHtml(o.display) + '</span></li>';
+					return '<li><span>' + escapeHtml(o.title) + '</span><span class="useoa-muted">' + escapeHtml(o.display) + '</span></li>';
 				}).join('') +
 				'</ul></div>';
 		}
 
 		container.classList.remove('is-empty');
 		container.innerHTML =
-			'<div class="gps-psi-summary">' +
-				'<div class="gps-grade-tile gps-grade-tile--' + gBand + '"><span>GRADE</span><strong>' + escapeHtml(grade) + '</strong></div>' +
-				'<div class="gps-score-circle gps-score-circle--' + band + '"><strong>' + escapeHtml(score) + '</strong><span>PERF</span></div>' +
-				'<div class="gps-score-circle gps-score-circle--' + sBand + '"><strong>' + escapeHtml(structScore) + '</strong><span>STRUCT</span></div>' +
-				'<div class="gps-psi-meta">' +
-					'<p class="gps-psi-url-display">' + escapeHtml(r.url) + '</p>' +
-					'<p class="gps-muted">' + escapeHtml(String(r.engine || 'psi').toUpperCase() + ' | ' + String(r.strategy || 'mobile').toUpperCase() + ' | ' + (r.location || 'Lighthouse Lab') + ' | ' + (r.tested_at || '')) + '</p>' +
+			'<div class="useoa-psi-summary">' +
+				'<div class="useoa-grade-tile useoa-grade-tile--' + gBand + '"><span>GRADE</span><strong>' + escapeHtml(grade) + '</strong></div>' +
+				'<div class="useoa-score-circle useoa-score-circle--' + band + '"><strong>' + escapeHtml(score) + '</strong><span>PERF</span></div>' +
+				'<div class="useoa-score-circle useoa-score-circle--' + sBand + '"><strong>' + escapeHtml(structScore) + '</strong><span>STRUCT</span></div>' +
+				'<div class="useoa-psi-meta">' +
+					'<p class="useoa-psi-url-display">' + escapeHtml(r.url) + '</p>' +
+					'<p class="useoa-muted">' + escapeHtml(String(r.engine || 'psi').toUpperCase() + ' | ' + String(r.strategy || 'mobile').toUpperCase() + ' | ' + (r.location || 'Lighthouse Lab') + ' | ' + (r.tested_at || '')) + '</p>' +
 				'</div>' +
 			'</div>' +
-			'<div class="gps-cwv-grid">' + cwvHtml + '</div>' +
+			'<div class="useoa-cwv-grid">' + cwvHtml + '</div>' +
 			cruxHtml +
 			resHtml +
 			oppsHtml;
 	}
 
 	// 6. Confirm before full settings reset.
-	var resetForm = document.getElementById('gps-reset-form');
+	var resetForm = document.getElementById('useoa-reset-form');
 	if (resetForm) {
 		resetForm.addEventListener('submit', function (e) {
 			if (!window.confirm(cfg.i18n.confirmReset)) {
@@ -361,7 +361,7 @@
 	}
 
 	// 7. Copy-to-clipboard buttons (Redirect URI & Sitemap URL).
-	document.querySelectorAll('.gps-copy-btn').forEach(function (btn) {
+	document.querySelectorAll('.useoa-copy-btn').forEach(function (btn) {
 		btn.addEventListener('click', function () {
 			var targetId = btn.getAttribute('data-copy-target');
 			var input = targetId ? document.getElementById(targetId) : null;
@@ -382,14 +382,14 @@
 	});
 
 	// 8. Google Search Console: 1-Click Submit Sitemap via OAuth API.
-	var gscSubmitBtn = document.getElementById('gps-gsc-submit-sitemap');
+	var gscSubmitBtn = document.getElementById('useoa-gsc-submit-sitemap');
 	if (gscSubmitBtn) {
 		gscSubmitBtn.addEventListener('click', function () {
 			var orig = gscSubmitBtn.textContent;
 			gscSubmitBtn.disabled = true;
 			gscSubmitBtn.textContent = cfg.i18n.running;
 
-			postAjax('gpagespeed_gsc_submit_sitemap')
+			postAjax('ultimate_seo_assistant_gsc_submit_sitemap')
 				.then(function (resp) {
 					if (resp && resp.success) {
 						showToast(resp.data.message, 'success');
@@ -408,15 +408,15 @@
 	}
 
 	// 9. Google Search Console: On-demand 28-day Search Performance fetch.
-	var gscStatsBtn = document.getElementById('gps-gsc-fetch-stats');
+	var gscStatsBtn = document.getElementById('useoa-gsc-fetch-stats');
 	if (gscStatsBtn) {
 		gscStatsBtn.addEventListener('click', function () {
 			var orig = gscStatsBtn.textContent;
-			var panel = document.getElementById('gps-gsc-stats-panel');
+			var panel = document.getElementById('useoa-gsc-stats-panel');
 			gscStatsBtn.disabled = true;
 			gscStatsBtn.textContent = cfg.i18n.running;
 
-			postAjax('gpagespeed_gsc_fetch_stats')
+			postAjax('ultimate_seo_assistant_gsc_fetch_stats')
 				.then(function (resp) {
 					if (!resp || !resp.success) {
 						showToast((resp && resp.data && resp.data.message) || cfg.i18n.errorGeneric, 'error');
@@ -427,19 +427,19 @@
 						var s = resp.data.stats;
 						var rowsHtml = '';
 						if (Array.isArray(s.queries) && s.queries.length > 0) {
-							rowsHtml = '<div class="gps-table-wrap gps-mt-16"><table class="gps-table"><thead><tr><th>Top Query</th><th>Clicks</th><th>Impressions</th><th>CTR</th><th>Position</th></tr></thead><tbody>' +
+							rowsHtml = '<div class="useoa-table-wrap useoa-mt-16"><table class="useoa-table"><thead><tr><th>Top Query</th><th>Clicks</th><th>Impressions</th><th>CTR</th><th>Position</th></tr></thead><tbody>' +
 								s.queries.map(function (q) {
 									return '<tr><td>' + escapeHtml(q.query) + '</td><td>' + escapeHtml(q.clicks) + '</td><td>' + escapeHtml(q.impressions) + '</td><td>' + escapeHtml(q.ctr) + '</td><td>' + escapeHtml(q.position) + '</td></tr>';
 								}).join('') +
 								'</tbody></table></div>';
 						}
 						panel.innerHTML =
-							'<p class="gps-muted gps-mb-12">Period: ' + escapeHtml(s.period) + ' (updated ' + escapeHtml(s.fetched_at) + ')</p>' +
-							'<div class="gps-cwv-grid" style="grid-template-columns:repeat(4,minmax(0,1fr));">' +
-								'<div class="gps-cwv-tile gps-cwv-tile--good"><span class="gps-cwv-label">Total Clicks</span><strong class="gps-cwv-val">' + escapeHtml(s.clicks) + '</strong></div>' +
-								'<div class="gps-cwv-tile gps-cwv-tile--good"><span class="gps-cwv-label">Impressions</span><strong class="gps-cwv-val">' + escapeHtml(s.impressions) + '</strong></div>' +
-								'<div class="gps-cwv-tile"><span class="gps-cwv-label">Average CTR</span><strong class="gps-cwv-val">' + escapeHtml(s.ctr) + '</strong></div>' +
-								'<div class="gps-cwv-tile"><span class="gps-cwv-label">Avg. Position</span><strong class="gps-cwv-val">' + escapeHtml(s.position) + '</strong></div>' +
+							'<p class="useoa-muted useoa-mb-12">Period: ' + escapeHtml(s.period) + ' (updated ' + escapeHtml(s.fetched_at) + ')</p>' +
+							'<div class="useoa-cwv-grid" style="grid-template-columns:repeat(4,minmax(0,1fr));">' +
+								'<div class="useoa-cwv-tile useoa-cwv-tile--good"><span class="useoa-cwv-label">Total Clicks</span><strong class="useoa-cwv-val">' + escapeHtml(s.clicks) + '</strong></div>' +
+								'<div class="useoa-cwv-tile useoa-cwv-tile--good"><span class="useoa-cwv-label">Impressions</span><strong class="useoa-cwv-val">' + escapeHtml(s.impressions) + '</strong></div>' +
+								'<div class="useoa-cwv-tile"><span class="useoa-cwv-label">Average CTR</span><strong class="useoa-cwv-val">' + escapeHtml(s.ctr) + '</strong></div>' +
+								'<div class="useoa-cwv-tile"><span class="useoa-cwv-label">Avg. Position</span><strong class="useoa-cwv-val">' + escapeHtml(s.position) + '</strong></div>' +
 							'</div>' +
 							rowsHtml;
 					}
@@ -455,19 +455,19 @@
 	}
 
 	// 10. Search Appearance: Live Homepage Google Search Snippet Preview.
-	var serpPreview = document.getElementById('gps-home-serp-preview');
+	var serpPreview = document.getElementById('useoa-home-serp-preview');
 	if (serpPreview) {
-		var serpTitleEl = document.getElementById('gps-home-serp-title');
-		var serpDescEl = document.getElementById('gps-home-serp-desc');
-		var homeTitleInput = document.getElementById('gps_seo_home_title');
-		var homeDescInput = document.getElementById('gps_seo_home_description');
-		var sepRadios = document.querySelectorAll('input[name="gpagespeed_options[seo_separator]"]');
+		var serpTitleEl = document.getElementById('useoa-home-serp-title');
+		var serpDescEl = document.getElementById('useoa-home-serp-desc');
+		var homeTitleInput = document.getElementById('useoa_seo_home_title');
+		var homeDescInput = document.getElementById('useoa_seo_home_description');
+		var sepRadios = document.querySelectorAll('input[name="ultimate_seo_assistant_options[seo_separator]"]');
 		var siteName = serpPreview.getAttribute('data-site-name') || '';
 		var tagline = serpPreview.getAttribute('data-tagline') || '';
 		var fallbackDesc = serpDescEl ? serpDescEl.textContent : '';
 
 		var getSelectedSeparator = function () {
-			var checked = document.querySelector('input[name="gpagespeed_options[seo_separator]"]:checked');
+			var checked = document.querySelector('input[name="ultimate_seo_assistant_options[seo_separator]"]:checked');
 			return checked ? checked.value : '-';
 		};
 

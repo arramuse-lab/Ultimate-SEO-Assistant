@@ -1,16 +1,16 @@
 <?php
 /**
- * Lightweight WP-CLI commands for GPageSpeed.
+ * Lightweight WP-CLI commands for Ultimate SEO Assistant.
  *
- * @package GPageSpeed
+ * @package Ultimate_SEO_Assistant
  */
 
-namespace GPageSpeed;
+namespace Ultimate_SEO_Assistant;
 
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Registers `wp gpagespeed` CLI utilities when WP-CLI is present.
+ * Registers `wp ultimate-seo-assistant` CLI utilities when WP-CLI is present.
  */
 class Cli {
 
@@ -22,53 +22,54 @@ class Cli {
 			return;
 		}
 
-		\WP_CLI::add_command( 'gpagespeed status', array( __CLASS__, 'status' ) );
-		\WP_CLI::add_command( 'gpagespeed clear-assets', array( __CLASS__, 'clear_assets' ) );
-		\WP_CLI::add_command( 'gpagespeed db-cleanup', array( __CLASS__, 'db_cleanup' ) );
-		\WP_CLI::add_command( 'gpagespeed export', array( __CLASS__, 'export' ) );
-		\WP_CLI::add_command( 'gpagespeed import', array( __CLASS__, 'import' ) );
+		\WP_CLI::add_command( 'ultimate-seo-assistant status', array( __CLASS__, 'status' ) );
+		\WP_CLI::add_command( 'ultimate-seo-assistant clear-assets', array( __CLASS__, 'clear_assets' ) );
+		\WP_CLI::add_command( 'ultimate-seo-assistant db-cleanup', array( __CLASS__, 'db_cleanup' ) );
+		\WP_CLI::add_command( 'ultimate-seo-assistant export', array( __CLASS__, 'export' ) );
+		\WP_CLI::add_command( 'ultimate-seo-assistant import', array( __CLASS__, 'import' ) );
 	}
 
 	/**
-	 * Show active GPageSpeed optimization counts and generated asset disk usage.
+	 * Show active Ultimate SEO Assistant optimization counts and generated CSS disk usage.
 	 *
 	 * ## EXAMPLES
-	 *     wp gpagespeed status
+	 *     wp ultimate-seo-assistant status
 	 */
 	public static function status(): void {
 		$summary = Options::get_summary_counts();
 		$assets  = Assets_Store::stats();
 
-		\WP_CLI::line( 'GPageSpeed v' . GPAGESPEED_VERSION );
+		\WP_CLI::line( 'Ultimate SEO Assistant v' . ULTIMATE_SEO_ASSISTANT_VERSION );
+		\WP_CLI::line( sprintf( 'SEO optimizations:         %d/%d', $summary['seo']['active'], $summary['seo']['total'] ) );
 		\WP_CLI::line( sprintf( 'Environment optimizations: %d/%d', $summary['environment']['active'], $summary['environment']['total'] ) );
 		\WP_CLI::line( sprintf( 'Frontend optimizations:    %d/%d', $summary['frontend']['active'], $summary['frontend']['total'] ) );
 		\WP_CLI::line( sprintf( 'Media optimizations:       %d/%d', $summary['media']['active'], $summary['media']['total'] ) );
-		\WP_CLI::line( sprintf( 'Generated assets:          %d files (%s)', $assets['files'], $assets['formatted'] ) );
+		\WP_CLI::line( sprintf( 'Generated CSS assets:      %d files (%s)', $assets['files'], $assets['formatted'] ) );
 	}
 
 	/**
-	 * Delete generated minified and combined CSS/JS asset files.
+	 * Delete generated minified and combined CSS asset files.
 	 *
 	 * ## EXAMPLES
-	 *     wp gpagespeed clear-assets
+	 *     wp ultimate-seo-assistant clear-assets
 	 */
 	public static function clear_assets(): void {
 		$deleted = Assets_Store::purge_all( false );
-		\WP_CLI::success( sprintf( 'Removed %d generated asset file(s).', $deleted ) );
+		\WP_CLI::success( sprintf( 'Removed %d generated CSS file(s).', $deleted ) );
 	}
 
 	/**
 	 * Execute configured database maintenance tasks immediately.
 	 *
 	 * ## EXAMPLES
-	 *     wp gpagespeed db-cleanup
+	 *     wp ultimate-seo-assistant db-cleanup
 	 */
 	public static function db_cleanup(): void {
 		$db      = new Database();
 		$results = $db->run_scheduled();
 
 		if ( empty( $results ) ) {
-			\WP_CLI::warning( 'No database cleanup tasks are currently enabled in GPageSpeed settings.' );
+			\WP_CLI::warning( 'No database cleanup tasks are currently enabled in Ultimate SEO Assistant settings.' );
 			return;
 		}
 
@@ -79,24 +80,24 @@ class Cli {
 	}
 
 	/**
-	 * Export GPageSpeed settings as JSON to stdout.
+	 * Export Ultimate SEO Assistant settings as JSON to stdout.
 	 *
 	 * ## EXAMPLES
-	 *     wp gpagespeed export > gpagespeed-settings.json
+	 *     wp ultimate-seo-assistant export > ultimate-seo-assistant-settings.json
 	 */
 	public static function export(): void {
 		\WP_CLI::line( Options::export_json( false ) );
 	}
 
 	/**
-	 * Import GPageSpeed settings from a JSON file path.
+	 * Import Ultimate SEO Assistant settings from a JSON file path.
 	 *
 	 * ## OPTIONS
 	 * <file>
-	 * : Path to JSON file exported by GPageSpeed.
+	 * : Path to JSON file exported by Ultimate SEO Assistant.
 	 *
 	 * ## EXAMPLES
-	 *     wp gpagespeed import gpagespeed-settings.json
+	 *     wp ultimate-seo-assistant import ultimate-seo-assistant-settings.json
 	 *
 	 * @param array<int, string> $args Positional CLI arguments.
 	 */
@@ -109,9 +110,9 @@ class Cli {
 		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
 		$json = (string) file_get_contents( $file );
 		if ( ! Options::import_json( $json ) ) {
-			\WP_CLI::error( 'Invalid GPageSpeed JSON file.' );
+			\WP_CLI::error( 'Invalid Ultimate SEO Assistant JSON file.' );
 		}
 
-		\WP_CLI::success( 'GPageSpeed settings imported successfully.' );
+		\WP_CLI::success( 'Ultimate SEO Assistant settings imported successfully.' );
 	}
 }

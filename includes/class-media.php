@@ -1,19 +1,19 @@
 <?php
 /**
  * Universal media optimization: Native Lazy Load + LCP protection, Max Image Resize,
- * PHP GD/Imagick Image Compression, and PHP GD/Imagick WebP Generation & Delivery.
+ * PHP GD/Imagick Image Compression, YouTube Facades, and PHP GD/Imagick WebP Generation & Delivery.
  *
  * Zero external shell binary dependencies, compatible with all WordPress hosting environments.
  *
- * @package GPageSpeed
+ * @package Ultimate_SEO_Assistant
  */
 
-namespace GPageSpeed;
+namespace Ultimate_SEO_Assistant;
 
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Handles lazy loading, LCP hero protection, resizing, compression, and WebP conversion.
+ * Handles lazy loading, LCP hero protection, resizing, compression, YouTube facades, and WebP conversion.
  */
 class Media {
 
@@ -53,10 +53,39 @@ class Media {
 			add_action( 'delete_attachment', array( $this, 'delete_webp_copies' ) );
 		}
 
-		// 4. Native Lazy Loading + LCP First-Image protection on frontend views.
-		if ( ! is_admin() && ! Plugin::is_builder_request() && Options::is_enabled( 'lazy_load_enabled' ) ) {
-			$this->register_lazy_load_hooks();
+		// 4. Frontend media hooks.
+		if ( ! is_admin() && ! Plugin::is_builder_request() ) {
+			if ( Options::is_enabled( 'lazy_load_enabled' ) ) {
+				$this->register_lazy_load_hooks();
+			}
+
+			if ( Options::is_enabled( 'youtube_facade' ) ) {
+				add_action( 'wp_enqueue_scripts', array( $this, 'enqueue_youtube_facade_assets' ), 20 );
+			}
 		}
+	}
+
+	/**
+	 * Enqueue static CSS and deferred JS for lightweight YouTube facades via wp_enqueue APIs.
+	 */
+	public function enqueue_youtube_facade_assets() {
+		wp_enqueue_style(
+			'ultimate-seo-assistant-youtube-facade',
+			ULTIMATE_SEO_ASSISTANT_URL . 'assets/css/youtube-facade.css',
+			array(),
+			ULTIMATE_SEO_ASSISTANT_VERSION
+		);
+
+		wp_enqueue_script(
+			'ultimate-seo-assistant-youtube-facade',
+			ULTIMATE_SEO_ASSISTANT_URL . 'assets/js/youtube-facade.js',
+			array(),
+			ULTIMATE_SEO_ASSISTANT_VERSION,
+			array(
+				'in_footer' => true,
+				'strategy'  => 'defer',
+			)
+		);
 	}
 
 	/**
@@ -173,7 +202,7 @@ class Media {
 		if ( extension_loaded( 'gd' ) && function_exists( 'gd_info' ) ) {
 			$drivers[] = 'GD';
 		}
-		return empty( $drivers ) ? __( 'None', 'gpagespeed' ) : implode( ' + ', $drivers );
+		return empty( $drivers ) ? __( 'None', 'ultimate-seo-assistant' ) : implode( ' + ', $drivers );
 	}
 
 	/**
@@ -203,7 +232,7 @@ class Media {
 		$files   = array( $file );
 
 		if ( null === $metadata ) {
-			$meta = wp_get_attachment_metadata( $attachment_id );
+			$meta     = wp_get_attachment_metadata( $attachment_id );
 			$metadata = is_array( $meta ) ? $meta : array();
 		}
 
@@ -240,8 +269,8 @@ class Media {
 				$ext_mime = 'image/jpeg';
 			}
 
-			$tmp   = preg_replace( '/(\.[^.]+)$/', '.gps-tmp$1', $path );
-			$tmp   = ( is_string( $tmp ) && $tmp !== $path ) ? $tmp : ( $path . '.gps-tmp.jpg' );
+			$tmp   = preg_replace( '/(\.[^.]+)$/', '.useoa-tmp$1', $path );
+			$tmp   = ( is_string( $tmp ) && $tmp !== $path ) ? $tmp : ( $path . '.useoa-tmp.jpg' );
 			$saved = $editor->save( $tmp, $ext_mime );
 			if ( ! is_wp_error( $saved ) && ! empty( $saved['path'] ) && file_exists( $saved['path'] ) ) {
 				$after = (int) filesize( $saved['path'] );
@@ -249,17 +278,15 @@ class Media {
 					// phpcs:ignore WordPress.WP.AlternativeFunctions.rename_rename
 					@rename( $saved['path'], $path );
 				} else {
-					// phpcs:ignore WordPress.WP.AlternativeFunctions.unlink_unlink
-					@unlink( $saved['path'] );
+					wp_delete_file( $saved['path'] );
 				}
 			} elseif ( file_exists( $tmp ) ) {
-				// phpcs:ignore WordPress.WP.AlternativeFunctions.unlink_unlink
-				@unlink( $tmp );
+				wp_delete_file( $tmp );
 			}
 		}
 
 		// Mark processed even if original was already optimal so batch optimization advances.
-		update_post_meta( $attachment_id, '_gpagespeed_optimized', $level );
+		update_post_meta( $attachment_id, '_ultimate_seo_assistant_optimized', $level );
 		return true;
 	}
 
@@ -325,8 +352,7 @@ class Media {
 		// Discard WebP if larger than original.
 		$after = (int) filesize( $dest );
 		if ( 0 === $after || ( $before > 0 && $after >= $before ) ) {
-			// phpcs:ignore WordPress.WP.AlternativeFunctions.unlink_unlink
-			@unlink( $dest );
+			wp_delete_file( $dest );
 			return false;
 		}
 
@@ -375,7 +401,7 @@ class Media {
 			}
 		}
 
-		update_post_meta( $attachment_id, '_gpagespeed_webp_generated', 1 );
+		update_post_meta( $attachment_id, '_ultimate_seo_assistant_webp_generated', 1 );
 		return $created;
 	}
 
@@ -404,8 +430,7 @@ class Media {
 
 		foreach ( array_unique( $files ) as $webp ) {
 			if ( file_exists( $webp ) ) {
-				// phpcs:ignore WordPress.WP.AlternativeFunctions.unlink_unlink
-				@unlink( $webp );
+				wp_delete_file( $webp );
 			}
 		}
 	}
@@ -426,14 +451,14 @@ class Media {
 		$compressed = (int) $wpdb->get_var(
 			$wpdb->prepare(
 				"SELECT COUNT(DISTINCT post_id) FROM {$wpdb->postmeta} WHERE meta_key = %s",
-				'_gpagespeed_optimized'
+				'_ultimate_seo_assistant_optimized'
 			)
 		);
 
 		$webp = (int) $wpdb->get_var(
 			$wpdb->prepare(
 				"SELECT COUNT(DISTINCT post_id) FROM {$wpdb->postmeta} WHERE meta_key = %s",
-				'_gpagespeed_webp_generated'
+				'_ultimate_seo_assistant_webp_generated'
 			)
 		);
 		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
@@ -453,7 +478,7 @@ class Media {
 	 * @return array{processed:int,remaining:int,done:bool}
 	 */
 	public function process_batch( string $mode, int $limit = 5 ): array {
-		$meta_key = 'webp' === $mode ? '_gpagespeed_webp_generated' : '_gpagespeed_optimized';
+		$meta_key = 'webp' === $mode ? '_ultimate_seo_assistant_webp_generated' : '_ultimate_seo_assistant_optimized';
 
 		$query = new \WP_Query(
 			array(
@@ -506,13 +531,13 @@ class Media {
 			return is_string( $html ) ? $html : '';
 		}
 
-		// Protect existing <picture>, <script>, <noscript>, and <template> blocks so we never double-wrap or corrupt JS/fallback markup.
+		// Protect existing <picture>, <script>, <noscript>, and <template> blocks so we never double-wrap or corrupt fallback markup.
 		$protected = array();
 		$idx       = 0;
 		$html      = preg_replace_callback(
 			'/<(picture|script|noscript|template)\b[^>]*>[\s\S]*?<\/\1>/i',
 			static function ( $m ) use ( &$protected, &$idx ) {
-				$token               = '<!--GPS_PIC_' . ( $idx++ ) . '-->';
+				$token               = '<!--USEOA_PIC_' . ( $idx++ ) . '-->';
 				$protected[ $token ] = $m[0];
 				return $token;
 			},
@@ -564,7 +589,7 @@ class Media {
 		$html      = preg_replace_callback(
 			'/<(script|noscript|template)\b[^>]*>[\s\S]*?<\/\1>/i',
 			static function ( $m ) use ( &$protected, &$idx ) {
-				$token               = '<!--GPS_DIM_' . ( $idx++ ) . '-->';
+				$token               = '<!--USEOA_DIM_' . ( $idx++ ) . '-->';
 				$protected[ $token ] = $m[0];
 				return $token;
 			},
@@ -601,9 +626,9 @@ class Media {
 					return $tag;
 				}
 
-				$w    = $dim_cache[ $local ][0];
-				$h    = $dim_cache[ $local ][1];
-				$add  = '';
+				$w   = $dim_cache[ $local ][0];
+				$h   = $dim_cache[ $local ][1];
+				$add = '';
 				if ( ! preg_match( '/\bwidth\s*=/i', $tag ) ) {
 					$add .= ' width="' . $w . '"';
 				}
@@ -639,7 +664,7 @@ class Media {
 		$html      = preg_replace_callback(
 			'/<(script|noscript|template)\b[^>]*>[\s\S]*?<\/\1>/i',
 			static function ( $m ) use ( &$protected, &$idx ) {
-				$token               = '<!--GPS_NORM_' . ( $idx++ ) . '-->';
+				$token               = '<!--USEOA_NORM_' . ( $idx++ ) . '-->';
 				$protected[ $token ] = $m[0];
 				return $token;
 			},
@@ -832,8 +857,7 @@ class Media {
 
 	/**
 	 * Replace heavy YouTube <iframe> embeds with lightweight click-to-load poster facades.
-	 *
-	 * Saves ~800 KB - 1.2 MB and ~500 ms TBT per video embed until the visitor clicks Play.
+	 * Styling and click handler are enqueued natively via wp_enqueue_style / wp_enqueue_script.
 	 *
 	 * @param mixed $html Rendered HTML document.
 	 * @return string
@@ -843,43 +867,25 @@ class Media {
 			return is_string( $html ) ? $html : '';
 		}
 
-		$replaced = 0;
-
-		$html = preg_replace_callback(
+		return preg_replace_callback(
 			'/<iframe\b[^>]*src=["\'](?:https?:)?\/\/(?:www\.)?(?:youtube\.com|youtube-nocookie\.com)\/embed\/([a-zA-Z0-9_-]{11})(?:\?[^"\']*)?["\'][^>]*>\s*<\/iframe>/i',
-			static function ( $m ) use ( &$replaced ) {
+			static function ( $m ) {
 				$tag      = $m[0];
 				$video_id = $m[1];
-				$title    = 'Play YouTube video';
+				$title    = __( 'Play YouTube video', 'ultimate-seo-assistant' );
 				if ( preg_match( '/\btitle=["\']([^"\']+)["\']/i', $tag, $tm ) ) {
 					$title = html_entity_decode( $tm[1], ENT_QUOTES, 'UTF-8' );
 				}
 
-				$replaced++;
 				$thumb = 'https://i.ytimg.com/vi/' . rawurlencode( $video_id ) . '/hqdefault.jpg';
 
-				return '<div class="gps-yt-facade" data-yt-id="' . esc_attr( $video_id ) . '" role="button" tabindex="0" aria-label="' . esc_attr( $title ) . '">'
+				return '<div class="useoa-yt-facade" data-yt-id="' . esc_attr( $video_id ) . '" role="button" tabindex="0" aria-label="' . esc_attr( $title ) . '">'
 					. '<img src="' . esc_url( $thumb ) . '" alt="' . esc_attr( $title ) . '" loading="lazy" decoding="async" width="480" height="360">'
-					. '<span class="gps-yt-play" aria-hidden="true"></span>'
+					. '<span class="useoa-yt-play" aria-hidden="true"></span>'
 					. '</div>';
 			},
 			$html
 		) ?? $html;
-
-		if ( $replaced <= 0 ) {
-			return $html;
-		}
-
-		$css = '<style>.gps-yt-facade{position:relative;display:block;width:100%;aspect-ratio:16/9;background:#000;overflow:hidden;cursor:pointer;border-radius:8px}.gps-yt-facade img{width:100%;height:100%;object-fit:cover;display:block}.gps-yt-play{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:68px;height:48px;background:rgba(15,23,42,.85);border-radius:12px}.gps-yt-play:before{content:"";position:absolute;top:50%;left:53%;transform:translate(-50%,-50%);border-style:solid;border-width:11px 0 11px 20px;border-color:transparent transparent transparent #fff}.gps-yt-facade iframe{position:absolute;inset:0;width:100%;height:100%;border:0}</style>';
-		$js  = '<script>(function(){function load(el){var id=el.getAttribute("data-yt-id");if(!id)return;var f=document.createElement("iframe");f.src="https://www.youtube-nocookie.com/embed/"+encodeURIComponent(id)+"?autoplay=1&rel=0";f.allow="accelerometer;autoplay;clipboard-write;encrypted-media;gyroscope;picture-in-picture";f.allowFullscreen=true;el.innerHTML="";el.appendChild(f);}document.querySelectorAll(".gps-yt-facade").forEach(function(el){el.addEventListener("click",function(){load(el);},{once:true});el.addEventListener("keydown",function(ev){if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();load(el);}},{once:true});});})();</script>';
-
-		$html = preg_replace( '/<\/head>/i', $css . "\n</head>", $html, 1 ) ?? $html;
-		$pos  = strripos( $html, '</body>' );
-		if ( false !== $pos ) {
-			return substr_replace( $html, $js . "\n</body>", $pos, 7 );
-		}
-
-		return $html . "\n" . $js;
 	}
 
 	/**

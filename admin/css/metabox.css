@@ -1,0 +1,78 @@
+/**
+ * Ultimate SEO Assistant - Post Editor Search Appearance Metabox Styles
+ * Strictly scoped to .useoa-metabox.
+ */
+.useoa-metabox {
+	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, Cantarell, sans-serif;
+}
+
+.useoa-metabox-notice {
+	background: #eff6ff;
+	border: 1px solid #bfdbfe;
+	color: #1e40af;
+	border-radius: 6px;
+	padding: 9px 12px;
+	margin-bottom: 12px;
+	font-size: 12.5px;
+}
+
+.useoa-metabox-preview {
+	background: #f8fafc;
+	border: 1px solid #e2e8f0;
+	border-radius: 8px;
+	padding: 12px 14px;
+	margin-bottom: 14px;
+}
+
+.useoa-metabox-eyebrow {
+	font-size: 11px;
+	text-transform: uppercase;
+	letter-spacing: 0.04em;
+	color: #64748b;
+	margin-bottom: 6px;
+	font-weight: 600;
+}
+
+.useoa-metabox-url {
+	font-size: 12px;
+	color: #0f5132;
+	margin-bottom: 2px;
+	word-break: break-all;
+}
+
+.useoa-metabox-serp-title {
+	font-size: 17px;
+	color: #1a0dab;
+	font-weight: 500;
+	line-height: 1.3;
+	margin-bottom: 4px;
+}
+
+.useoa-metabox-serp-desc {
+	font-size: 13px;
+	color: #4d5156;
+	line-height: 1.45;
+}
+
+.useoa-metabox-field {
+	margin: 0 0 12px;
+}
+
+.useoa-metabox-field label {
+	display: block;
+	font-weight: 600;
+	margin-bottom: 4px;
+}
+
+.useoa-metabox-count {
+	font-weight: 400;
+	color: #64748b;
+	margin-left: 6px;
+}
+
+.useoa-metabox-checks {
+	margin: 0;
+	display: flex;
+	gap: 18px;
+	flex-wrap: wrap;
+}

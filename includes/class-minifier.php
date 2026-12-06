@@ -1,16 +1,16 @@
 <?php
 /**
- * Pure-PHP HTML, CSS, and JavaScript minifier with zero external vendor dependencies.
+ * Pure-PHP HTML and CSS minifier with zero external vendor dependencies.
  *
- * @package GPageSpeed
+ * @package Ultimate_SEO_Assistant
  */
 
-namespace GPageSpeed;
+namespace Ultimate_SEO_Assistant;
 
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Minifies HTML, CSS (preserving calc() spacing & rewriting relative url()), and JS safely.
+ * Minifies HTML and CSS (preserving calc() spacing and rebasing relative url() references) safely.
  */
 class Minifier {
 
@@ -34,7 +34,7 @@ class Minifier {
 		$html = preg_replace_callback(
 			$protected_pattern,
 			static function ( array $matches ) use ( &$placeholders, &$index ): string {
-				$token                  = '<!--GPS_HOLD_' . ( $index++ ) . '-->';
+				$token                  = '<!--USEOA_HOLD_' . ( $index++ ) . '-->';
 				$placeholders[ $token ] = $matches[0];
 				return $token;
 			},
@@ -42,7 +42,7 @@ class Minifier {
 		) ?? $html;
 
 		// Remove standard HTML comments (keeping our temporary tokens).
-		$html = preg_replace( '/<!--(?!GPS_HOLD_\d+-->)[\s\S]*?-->/', '', $html ) ?? $html;
+		$html = preg_replace( '/<!--(?!USEOA_HOLD_\d+-->)[\s\S]*?-->/', '', $html ) ?? $html;
 
 		// Collapse redundant whitespace safely without gluing inline text nodes.
 		$html = preg_replace( '/[ \t]+/', ' ', $html ) ?? $html;
@@ -80,7 +80,7 @@ class Minifier {
 		$css = preg_replace_callback(
 			'/(?:"(?:\\\\.|[^"\\\\])*"|\'(?:\\\\.|[^\'\\\\])*\'|url\(\s*[^)]+\s*\))/i',
 			static function ( array $m ) use ( &$tokens, &$idx ): string {
-				$key            = '__GPS_CSS_' . ( $idx++ ) . '__';
+				$key            = '__USEOA_CSS_' . ( $idx++ ) . '__';
 				$tokens[ $key ] = $m[0];
 				return $key;
 			},
@@ -95,7 +95,7 @@ class Minifier {
 			'/\b(?:calc|clamp|min|max)\((?:[^()]+|\((?:[^()]+|\([^()]*\))*\))*\)/i',
 			static function ( array $m ) use ( &$tokens, &$idx ): string {
 				$normalized     = preg_replace( '/\s+/', ' ', $m[0] ) ?? $m[0];
-				$key            = '__GPS_CSS_' . ( $idx++ ) . '__';
+				$key            = '__USEOA_CSS_' . ( $idx++ ) . '__';
 				$tokens[ $key ] = $normalized;
 				return $key;
 			},
@@ -191,131 +191,5 @@ class Minifier {
 		}
 
 		return '/' . implode( '/', $stack ) . $suffix;
-	}
-
-	/**
-	 * Token-safe JavaScript minifier.
-	 *
-	 * Strips comments and redundant indentation/blank lines while preserving strings,
-	 * template literals, regular expression literals, and ASI-significant newlines.
-	 *
-	 * @param string $js Raw JavaScript code.
-	 * @return string
-	 */
-	public static function minify_js( string $js ): string {
-		if ( '' === trim( $js ) ) {
-			return '';
-		}
-
-		$len      = strlen( $js );
-		$out      = '';
-		$i        = 0;
-		$prev_sig = ''; // Last significant non-whitespace char written.
-
-		while ( $i < $len ) {
-			$ch   = $js[ $i ];
-			$next = ( $i + 1 < $len ) ? $js[ $i + 1 ] : '';
-
-			// Single-quoted, double-quoted, or template string literals.
-			if ( "'" === $ch || '"' === $ch || '`' === $ch ) {
-				$quote = $ch;
-				$out  .= $ch;
-				$i++;
-				while ( $i < $len ) {
-					$c    = $js[ $i ];
-					$out .= $c;
-					if ( '\\' === $c && $i + 1 < $len ) {
-						$i++;
-						$out .= $js[ $i ];
-					} elseif ( $c === $quote ) {
-						$i++;
-						break;
-					}
-					$i++;
-				}
-				$prev_sig = $quote;
-				continue;
-			}
-
-			// Single-line comment // ...
-			if ( '/' === $ch && '/' === $next ) {
-				$i += 2;
-				while ( $i < $len && "\n" !== $js[ $i ] && "\r" !== $js[ $i ] ) {
-					$i++;
-				}
-				continue;
-			}
-
-			// Block comment /* ... */.
-			if ( '/' === $ch && '*' === $next ) {
-				$i += 2;
-				while ( $i + 1 < $len && ! ( '*' === $js[ $i ] && '/' === $js[ $i + 1 ] ) ) {
-					$i++;
-				}
-				$i += 2;
-				// Insert space to prevent merging adjacent identifiers across removed comment.
-				if ( '' !== $out && ! ctype_space( substr( $out, -1 ) ) ) {
-					$out .= ' ';
-				}
-				continue;
-			}
-
-			// Regular expression literal heuristic: follows operator/delimiter or start of file.
-			if ( '/' === $ch && ( '' === $prev_sig || false !== strpos( '(,=:[!&|?{};+-*/%^~<>', $prev_sig ) ) ) {
-				$out .= $ch;
-				$i++;
-				$in_class = false;
-				while ( $i < $len ) {
-					$c    = $js[ $i ];
-					$out .= $c;
-					if ( '\\' === $c && $i + 1 < $len ) {
-						$i++;
-						$out .= $js[ $i ];
-					} elseif ( '[' === $c ) {
-						$in_class = true;
-					} elseif ( ']' === $c ) {
-						$in_class = false;
-					} elseif ( '/' === $c && ! $in_class ) {
-						$i++;
-						break;
-					} elseif ( "\n" === $c ) {
-						$i++;
-						break;
-					}
-					$i++;
-				}
-				$prev_sig = '/';
-				continue;
-			}
-
-			// Newlines: collapse consecutive blank lines to a single newline to preserve ASI safety.
-			if ( "\r" === $ch || "\n" === $ch ) {
-				$out = rtrim( $out, " \t" );
-				if ( '' !== $out && "\n" !== substr( $out, -1 ) ) {
-					$out .= "\n";
-				}
-				while ( $i < $len && ( "\r" === $js[ $i ] || "\n" === $js[ $i ] || ' ' === $js[ $i ] || "\t" === $js[ $i ] ) ) {
-					$i++;
-				}
-				continue;
-			}
-
-			// Horizontal whitespace: collapse runs of spaces/tabs to a single space.
-			if ( ' ' === $ch || "\t" === $ch ) {
-				if ( '' !== $out && ! ctype_space( substr( $out, -1 ) ) ) {
-					$out .= ' ';
-				}
-				while ( $i < $len && ( ' ' === $js[ $i ] || "\t" === $js[ $i ] ) ) {
-					$i++;
-				}
-				continue;
-			}
-
-			$out     .= $ch;
-			$prev_sig = $ch;
-			$i++;
-		}
-
-		return trim( $out );
 	}
 }

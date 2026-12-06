@@ -2,10 +2,10 @@
 /**
  * Mixed-content HTTPS URL fixer for frontend HTML output.
  *
- * @package GPageSpeed
+ * @package Ultimate_SEO_Assistant
  */
 
-namespace GPageSpeed;
+namespace Ultimate_SEO_Assistant;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -15,7 +15,7 @@ defined( 'ABSPATH' ) || exit;
 class Ssl {
 
 	/**
-	 * Replace insecure http:// asset URLs in HTML output when enabled and site uses HTTPS.
+	 * Replace insecure http:// asset URLs in HTML output when enabled.
 	 *
 	 * @param string $html Rendered HTML document.
 	 * @return string

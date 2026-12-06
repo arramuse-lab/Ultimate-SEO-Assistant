@@ -1,39 +1,39 @@
 <?php
 /**
- * Single frontend HTML output-buffer pipeline for GPageSpeed.
+ * Frontend HTML enhancement pipeline using WordPress 6.9+ template enhancement output buffer.
  *
- * Strictly transforms HTML for enabled frontend/media optimizations without
- * writing page caches or injecting any author stamps.
+ * Strictly transforms HTML via WordPress Core's managed wp_template_enhancement_output_buffer
+ * filter without opening unclosed output buffers or writing page caches.
  *
- * @package GPageSpeed
+ * @package Ultimate_SEO_Assistant
  */
 
-namespace GPageSpeed;
+namespace Ultimate_SEO_Assistant;
 
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Coordinates HTML output transformations safely on public HTML views only.
+ * Coordinates HTML output transformations safely on public HTML views via WordPress Core buffering.
  */
 class Parser {
 
 	/**
-	 * Register output buffer hook only when at least one HTML-pass optimization is active.
+	 * Register template enhancement hook only when at least one HTML-pass optimization is active.
 	 */
 	public function register_hooks(): void {
-		if ( ! $this->should_buffer() ) {
+		if ( ! $this->should_enhance_html() ) {
 			return;
 		}
 
-		add_action( 'template_redirect', array( $this, 'start_buffer' ), 1 );
+		add_action( 'template_redirect', array( $this, 'maybe_hook_template_buffer' ), 1 );
 	}
 
 	/**
-	 * Determine if the current request needs HTML output buffering.
+	 * Determine if the current request has any enabled HTML-pass optimizations.
 	 *
 	 * @return bool
 	 */
-	private function should_buffer(): bool {
+	private function should_enhance_html(): bool {
 		if (
 			is_admin() ||
 			wp_doing_ajax() ||
@@ -47,14 +47,7 @@ class Parser {
 
 		return (
 			Options::is_enabled( 'fix_insecure_content' ) ||
-			Options::is_enabled( 'inline_small_css' ) ||
-			Options::is_enabled( 'combine_css' ) ||
-			Options::is_enabled( 'combine_js' ) ||
 			Options::is_enabled( 'delay_js' ) ||
-			Options::is_enabled( 'optimize_web_fonts' ) ||
-			! empty( Options::get( 'preconnect_urls', array() ) ) ||
-			! empty( Options::get( 'fonts_preload_urls', array() ) ) ||
-			! empty( Options::get( 'dns_prefetch_urls', array() ) ) ||
 			'' !== trim( (string) Options::get( 'cdn_url', '' ) ) ||
 			Options::is_enabled( 'add_image_dimensions' ) ||
 			Options::is_enabled( 'preload_lcp_image' ) ||
@@ -65,9 +58,9 @@ class Parser {
 	}
 
 	/**
-	 * Start output buffering on template_redirect after conditional tags are ready.
+	 * Attach to WordPress 6.9+ template enhancement output buffer after conditional tags are ready.
 	 */
-	public function start_buffer(): void {
+	public function maybe_hook_template_buffer(): void {
 		if (
 			is_feed() ||
 			is_robots() ||
@@ -79,13 +72,13 @@ class Parser {
 			return;
 		}
 
-		ob_start( array( $this, 'transform_html' ) );
+		add_filter( 'wp_template_enhancement_output_buffer', array( $this, 'transform_html' ), 20 );
 	}
 
 	/**
 	 * Execute enabled HTML optimization passes in deterministic order.
 	 *
-	 * @param string $html Rendered page HTML.
+	 * @param string $html Rendered page HTML from WordPress template enhancement buffer.
 	 * @return string
 	 */
 	public function transform_html( $html ) {
@@ -102,32 +95,24 @@ class Parser {
 		// 1. Mixed-content HTTPS upgrade.
 		$html = Ssl::fix_insecure_content( $html );
 
-		// 2. Inline small local CSS & combine CSS/JS (before HTML minification).
-		$html = Frontend::inline_small_css_in_html( $html );
-		$html = Frontend::combine_css_in_html( $html );
-		$html = Frontend::combine_js_in_html( $html );
-
-		// 3. Google Fonts combining, Preconnect origins, local font preloads, and DNS prefetch hints.
-		$html = Fonts_Dns::process( $html );
-
-		// 4. Add missing image width/height (CLS prevention), normalize duplicate attributes, YouTube facades, and LCP image preload.
+		// 2. Add missing image width/height (CLS prevention), normalize duplicate attributes, YouTube facades, and LCP image preload.
 		$html = Media::add_missing_image_dimensions( $html );
 		$html = Media::normalize_img_attributes( $html );
 		$html = Media::replace_youtube_with_facade( $html );
 		$html = Media::preload_lcp_image_in_html( $html );
 
-		// 5. WebP <picture> delivery rewrite (if enabled).
+		// 3. WebP <picture> delivery rewrite (if enabled).
 		if ( Options::is_enabled( 'webp_enabled' ) && 'picture' === Options::get( 'webp_delivery_mode', 'picture' ) ) {
 			$html = Media::rewrite_images_to_picture( $html );
 		}
 
-		// 6. Delay non-critical third-party JavaScript until user interaction.
+		// 4. Delay non-critical third-party JavaScript until user interaction.
 		$html = Frontend::delay_js_in_html( $html );
 
-		// 7. Optional static asset CDN URL rewriting.
+		// 5. Optional static asset CDN URL rewriting.
 		$html = Frontend::rewrite_cdn_urls( $html );
 
-		// 8. HTML minification (honoring URL exclusions).
+		// 6. HTML minification (honoring URL exclusions).
 		if ( Options::is_enabled( 'minify_html' ) && ! $this->is_current_url_excluded_from_html_minify() ) {
 			$html = Minifier::minify_html( $html );
 		}

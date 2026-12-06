@@ -1,16 +1,16 @@
 <?php
 /**
- * Centralized options schema, sanitization, and JSON import/export for GPageSpeed.
+ * Centralized options schema, sanitization, and JSON import/export for Ultimate SEO Assistant.
  *
- * @package GPageSpeed
+ * @package Ultimate_SEO_Assistant
  */
 
-namespace GPageSpeed;
+namespace Ultimate_SEO_Assistant;
 
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Manages all GPageSpeed plugin configuration inside a single wp_options row.
+ * Manages all Ultimate SEO Assistant plugin configuration inside a single wp_options row.
  */
 class Options {
 
@@ -65,15 +65,13 @@ class Options {
 			'seo_kg_name'                  => '',
 			'seo_kg_logo'                  => '',
 
-			// XML Sitemap Generator.
-			'sitemap_enabled'              => 1,
+			// WordPress Core XML Sitemap Customizations (opt-in by default).
+			'sitemap_enabled'              => 0,
 			'sitemap_links_per_index'      => 1000,
 			'sitemap_post_types'           => array( 'post', 'page' ),
 			'sitemap_taxonomies'           => array( 'category', 'post_tag' ),
-			'sitemap_include_images'       => 1,
 			'sitemap_include_authors'      => 0,
 			'sitemap_exclude_post_ids'     => array(),
-			'sitemap_add_to_robots'        => 1,
 
 			// Environment.
 			'gzip_compression'             => 0,
@@ -103,10 +101,6 @@ class Options {
 			'combine_css'                  => 0,
 			'combine_css_exclude'          => array(),
 			'preload_combined_css'         => 0,
-			'minify_js'                    => 0,
-			'minify_js_exclude'            => array(),
-			'combine_js'                   => 0,
-			'combine_js_exclude'           => array(),
 			'defer_js'                     => 0,
 			'defer_js_exclude'             => array( 'jquery-core', 'jquery-migrate' ),
 			'delay_js'                     => 0,
@@ -168,7 +162,7 @@ class Options {
 			return self::$cache;
 		}
 
-		$saved = get_option( GPAGESPEED_OPTION_KEY, array() );
+		$saved = get_option( ULTIMATE_SEO_ASSISTANT_OPTION_KEY, array() );
 		if ( ! is_array( $saved ) ) {
 			$saved = array();
 		}
@@ -263,9 +257,7 @@ class Options {
 			'seo_twitter_cards',
 			'seo_schema_enabled',
 			'sitemap_enabled',
-			'sitemap_include_images',
 			'sitemap_include_authors',
-			'sitemap_add_to_robots',
 			'gzip_compression',
 			'browser_caching',
 			'keep_alive',
@@ -284,8 +276,6 @@ class Options {
 			'inline_small_css',
 			'combine_css',
 			'preload_combined_css',
-			'minify_js',
-			'combine_js',
 			'defer_js',
 			'delay_js',
 			'optimize_web_fonts',
@@ -485,8 +475,6 @@ class Options {
 
 				case 'minify_css_exclude':
 				case 'combine_css_exclude':
-				case 'minify_js_exclude':
-				case 'combine_js_exclude':
 				case 'defer_js_exclude':
 				case 'delay_js_keywords':
 				case 'lazy_load_exclude_classes':
@@ -550,10 +538,8 @@ class Options {
 				'sitemap_links_per_index',
 				'sitemap_post_types',
 				'sitemap_taxonomies',
-				'sitemap_include_images',
 				'sitemap_include_authors',
 				'sitemap_exclude_post_ids',
-				'sitemap_add_to_robots',
 			),
 			'environment'       => array(
 				'gzip_compression',
@@ -583,10 +569,6 @@ class Options {
 				'combine_css',
 				'combine_css_exclude',
 				'preload_combined_css',
-				'minify_js',
-				'minify_js_exclude',
-				'combine_js',
-				'combine_js_exclude',
 				'defer_js',
 				'defer_js_exclude',
 				'delay_js',
@@ -669,7 +651,7 @@ class Options {
 			if ( 'url' === $mode ) {
 				$item = preg_replace( '/[\s"\'<>`]/', '', $item ) ?? '';
 			} else {
-				$item = preg_replace( '/[^a-zA-Z0-9_\-\.\/]/', '', $item ) ?? '';
+				$item = preg_replace( '/[^a-zA-Z0-9_\-\.\/\(]/', '', $item ) ?? '';
 			}
 
 			if ( '' !== $item ) {
@@ -681,7 +663,7 @@ class Options {
 	}
 
 	/**
-	 * Synchronize .htaccess rules, cron schedules, and generated assets on option change.
+	 * Synchronize .htaccess rules, cron schedules, and generated CSS assets on option change.
 	 *
 	 * @param array<string, mixed> $old Previous options.
 	 * @param array<string, mixed> $new New options.
@@ -710,11 +692,20 @@ class Options {
 		}
 
 		if ( ! empty( $new['db_schedule_enabled'] ) ) {
-			if ( ! wp_next_scheduled( 'gpagespeed_db_maintenance_cron' ) ) {
-				wp_schedule_event( time() + HOUR_IN_SECONDS, 'weekly', 'gpagespeed_db_maintenance_cron' );
+			if ( ! wp_next_scheduled( 'ultimate_seo_assistant_db_maintenance_cron' ) ) {
+				wp_schedule_event( time() + HOUR_IN_SECONDS, 'weekly', 'ultimate_seo_assistant_db_maintenance_cron' );
 			}
 		} else {
-			wp_clear_scheduled_hook( 'gpagespeed_db_maintenance_cron' );
+			wp_clear_scheduled_hook( 'ultimate_seo_assistant_db_maintenance_cron' );
+		}
+
+		// Schedule daily CSS disk garbage collection only when CSS disk features are enabled.
+		if ( ! empty( $new['minify_css'] ) || ! empty( $new['combine_css'] ) ) {
+			if ( ! wp_next_scheduled( 'ultimate_seo_assistant_assets_gc_cron' ) ) {
+				wp_schedule_event( time() + DAY_IN_SECONDS, 'daily', 'ultimate_seo_assistant_assets_gc_cron' );
+			}
+		} else {
+			wp_clear_scheduled_hook( 'ultimate_seo_assistant_assets_gc_cron' );
 		}
 
 		// Sync scheduled performance monitoring cron.
@@ -722,23 +713,23 @@ class Options {
 		$new_mon_freq = (string) ( $new['monitor_frequency'] ?? 'weekly' );
 		if ( ! empty( $new['monitor_enabled'] ) ) {
 			if ( $old_mon_freq !== $new_mon_freq ) {
-				wp_clear_scheduled_hook( 'gpagespeed_monitor_cron' );
+				wp_clear_scheduled_hook( 'ultimate_seo_assistant_monitor_cron' );
 			}
-			if ( ! wp_next_scheduled( 'gpagespeed_monitor_cron' ) ) {
-				$recurrence = 'monthly' === $new_mon_freq ? 'gpagespeed_monthly' : $new_mon_freq;
-				wp_schedule_event( time() + HOUR_IN_SECONDS, $recurrence, 'gpagespeed_monitor_cron' );
+			if ( ! wp_next_scheduled( 'ultimate_seo_assistant_monitor_cron' ) ) {
+				$recurrence = 'monthly' === $new_mon_freq ? 'ultimate_seo_assistant_monthly' : $new_mon_freq;
+				wp_schedule_event( time() + HOUR_IN_SECONDS, $recurrence, 'ultimate_seo_assistant_monitor_cron' );
 			}
 		} else {
-			wp_clear_scheduled_hook( 'gpagespeed_monitor_cron' );
+			wp_clear_scheduled_hook( 'ultimate_seo_assistant_monitor_cron' );
 		}
 
 		// Sync weekly performance digest email cron.
 		if ( ! empty( $new['weekly_digest_enabled'] ) ) {
-			if ( ! wp_next_scheduled( 'gpagespeed_weekly_digest_cron' ) ) {
-				wp_schedule_event( time() + DAY_IN_SECONDS, 'weekly', 'gpagespeed_weekly_digest_cron' );
+			if ( ! wp_next_scheduled( 'ultimate_seo_assistant_weekly_digest_cron' ) ) {
+				wp_schedule_event( time() + DAY_IN_SECONDS, 'weekly', 'ultimate_seo_assistant_weekly_digest_cron' );
 			}
 		} else {
-			wp_clear_scheduled_hook( 'gpagespeed_weekly_digest_cron' );
+			wp_clear_scheduled_hook( 'ultimate_seo_assistant_weekly_digest_cron' );
 		}
 
 		$asset_keys = array(
@@ -747,10 +738,6 @@ class Options {
 			'inline_small_css',
 			'combine_css',
 			'combine_css_exclude',
-			'minify_js',
-			'minify_js_exclude',
-			'combine_js',
-			'combine_js_exclude',
 		);
 
 		foreach ( $asset_keys as $k ) {
@@ -776,8 +763,8 @@ class Options {
 		}
 
 		$payload = array(
-			'plugin'   => 'gpagespeed',
-			'version'  => GPAGESPEED_VERSION,
+			'plugin'   => 'ultimate-seo-assistant',
+			'version'  => ULTIMATE_SEO_ASSISTANT_VERSION,
 			'exported' => gmdate( 'c' ),
 			'settings' => $data,
 		);
@@ -804,7 +791,7 @@ class Options {
 		$settings['_active_tab'] = 'all';
 		$clean                   = self::sanitize( $settings );
 
-		update_option( GPAGESPEED_OPTION_KEY, $clean, false );
+		update_option( ULTIMATE_SEO_ASSISTANT_OPTION_KEY, $clean, false );
 		self::flush_cache();
 
 		return true;
@@ -836,8 +823,6 @@ class Options {
 			+ (int) ! empty( $opts['minify_css'] )
 			+ (int) ! empty( $opts['inline_small_css'] )
 			+ (int) ! empty( $opts['combine_css'] )
-			+ (int) ! empty( $opts['minify_js'] )
-			+ (int) ! empty( $opts['combine_js'] )
 			+ (int) ! empty( $opts['defer_js'] )
 			+ (int) ! empty( $opts['delay_js'] )
 			+ (int) ! empty( $opts['optimize_web_fonts'] )
@@ -864,7 +849,7 @@ class Options {
 			),
 			'frontend'    => array(
 				'active' => $fe_active,
-				'total'  => 12,
+				'total'  => 10,
 			),
 			'media'       => array(
 				'active' => $media_active,

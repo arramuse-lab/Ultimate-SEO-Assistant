@@ -6,10 +6,10 @@
  * and direct self-hosted Google OAuth 2.0 API integration (1-click Sitemap submission +
  * on-demand 28-day Search Analytics) without any intermediary third-party proxy servers.
  *
- * @package GPageSpeed
+ * @package Ultimate_SEO_Assistant
  */
 
-namespace GPageSpeed;
+namespace Ultimate_SEO_Assistant;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -21,12 +21,12 @@ class Search_Console {
 	/**
 	 * Option key for storing OAuth tokens locally.
 	 */
-	const TOKEN_OPTION = 'gpagespeed_gsc_tokens';
+	const TOKEN_OPTION = 'ultimate_seo_assistant_gsc_tokens';
 
 	/**
 	 * Option key for caching the most recent on-demand 28-day GSC summary.
 	 */
-	const STATS_OPTION = 'gpagespeed_gsc_stats_cache';
+	const STATS_OPTION = 'ultimate_seo_assistant_gsc_stats_cache';
 
 	/**
 	 * Google OAuth 2.0 & Search Console Webmasters v3 endpoints.
@@ -42,11 +42,11 @@ class Search_Console {
 		add_action( 'wp_head', array( $this, 'output_verification_tags' ), 1 );
 
 		if ( is_admin() ) {
-			add_action( 'admin_post_gpagespeed_gsc_connect', array( $this, 'handle_oauth_connect' ) );
-			add_action( 'admin_post_gpagespeed_gsc_oauth_callback', array( $this, 'handle_oauth_callback' ) );
-			add_action( 'admin_post_gpagespeed_gsc_disconnect', array( $this, 'handle_oauth_disconnect' ) );
-			add_action( 'wp_ajax_gpagespeed_gsc_submit_sitemap', array( $this, 'ajax_submit_sitemap' ) );
-			add_action( 'wp_ajax_gpagespeed_gsc_fetch_stats', array( $this, 'ajax_fetch_stats' ) );
+			add_action( 'admin_post_ultimate_seo_assistant_gsc_connect', array( $this, 'handle_oauth_connect' ) );
+			add_action( 'admin_post_ultimate_seo_assistant_gsc_oauth_callback', array( $this, 'handle_oauth_callback' ) );
+			add_action( 'admin_post_ultimate_seo_assistant_gsc_disconnect', array( $this, 'handle_oauth_disconnect' ) );
+			add_action( 'wp_ajax_ultimate_seo_assistant_gsc_submit_sitemap', array( $this, 'ajax_submit_sitemap' ) );
+			add_action( 'wp_ajax_ultimate_seo_assistant_gsc_fetch_stats', array( $this, 'ajax_fetch_stats' ) );
 		}
 	}
 
@@ -80,7 +80,7 @@ class Search_Console {
 	 * @return string
 	 */
 	public static function get_redirect_uri() {
-		return admin_url( 'admin-post.php?action=gpagespeed_gsc_oauth_callback' );
+		return admin_url( 'admin-post.php?action=ultimate_seo_assistant_gsc_oauth_callback' );
 	}
 
 	/**
@@ -108,10 +108,10 @@ class Search_Console {
 	 */
 	public function handle_oauth_connect() {
 		if ( ! current_user_can( 'manage_options' ) ) {
-			wp_die( esc_html__( 'Unauthorized.', 'gpagespeed' ) );
+			wp_die( esc_html__( 'Unauthorized.', 'ultimate-seo-assistant' ) );
 		}
 
-		check_admin_referer( 'gpagespeed_gsc_connect_action', 'gpagespeed_gsc_connect_nonce' );
+		check_admin_referer( 'ultimate_seo_assistant_gsc_connect_action', 'ultimate_seo_assistant_gsc_connect_nonce' );
 
 		$client_id     = trim( (string) Options::get( 'gsc_client_id', '' ) );
 		$client_secret = trim( (string) Options::get( 'gsc_client_secret', '' ) );
@@ -120,9 +120,9 @@ class Search_Console {
 			wp_safe_redirect(
 				add_query_arg(
 					array(
-						'page'       => Admin::MENU_SLUG,
-						'tab'        => 'search-console',
-						'gps_notice' => 'gsc_missing_creds',
+						'page'         => Admin::MENU_SLUG,
+						'tab'          => 'search-console',
+						'useoa_notice' => 'gsc_missing_creds',
 					),
 					admin_url( 'admin.php' )
 				)
@@ -130,7 +130,7 @@ class Search_Console {
 			exit;
 		}
 
-		$state = wp_create_nonce( 'gpagespeed_gsc_oauth_state' );
+		$state = wp_create_nonce( 'ultimate_seo_assistant_gsc_oauth_state' );
 
 		$auth_url = add_query_arg(
 			array(
@@ -156,19 +156,19 @@ class Search_Console {
 	 */
 	public function handle_oauth_callback() {
 		if ( ! current_user_can( 'manage_options' ) ) {
-			wp_die( esc_html__( 'Unauthorized.', 'gpagespeed' ) );
+			wp_die( esc_html__( 'Unauthorized.', 'ultimate-seo-assistant' ) );
 		}
 
 		$state = isset( $_GET['state'] ) ? sanitize_text_field( wp_unslash( $_GET['state'] ) ) : '';
 		$code  = isset( $_GET['code'] ) ? sanitize_text_field( wp_unslash( $_GET['code'] ) ) : '';
 
-		if ( '' === $code || ! wp_verify_nonce( $state, 'gpagespeed_gsc_oauth_state' ) ) {
+		if ( '' === $code || ! wp_verify_nonce( $state, 'ultimate_seo_assistant_gsc_oauth_state' ) ) {
 			wp_safe_redirect(
 				add_query_arg(
 					array(
-						'page'       => Admin::MENU_SLUG,
-						'tab'        => 'search-console',
-						'gps_notice' => 'gsc_auth_failed',
+						'page'         => Admin::MENU_SLUG,
+						'tab'          => 'search-console',
+						'useoa_notice' => 'gsc_auth_failed',
 					),
 					admin_url( 'admin.php' )
 				)
@@ -208,9 +208,9 @@ class Search_Console {
 		wp_safe_redirect(
 			add_query_arg(
 				array(
-					'page'       => Admin::MENU_SLUG,
-					'tab'        => 'search-console',
-					'gps_notice' => $ok ? 'gsc_connected' : 'gsc_auth_failed',
+					'page'         => Admin::MENU_SLUG,
+					'tab'          => 'search-console',
+					'useoa_notice' => $ok ? 'gsc_connected' : 'gsc_auth_failed',
 				),
 				admin_url( 'admin.php' )
 			)
@@ -223,10 +223,10 @@ class Search_Console {
 	 */
 	public function handle_oauth_disconnect() {
 		if ( ! current_user_can( 'manage_options' ) ) {
-			wp_die( esc_html__( 'Unauthorized.', 'gpagespeed' ) );
+			wp_die( esc_html__( 'Unauthorized.', 'ultimate-seo-assistant' ) );
 		}
 
-		check_admin_referer( 'gpagespeed_gsc_disconnect_action', 'gpagespeed_gsc_disconnect_nonce' );
+		check_admin_referer( 'ultimate_seo_assistant_gsc_disconnect_action', 'ultimate_seo_assistant_gsc_disconnect_nonce' );
 
 		delete_option( self::TOKEN_OPTION );
 		delete_option( self::STATS_OPTION );
@@ -234,9 +234,9 @@ class Search_Console {
 		wp_safe_redirect(
 			add_query_arg(
 				array(
-					'page'       => Admin::MENU_SLUG,
-					'tab'        => 'search-console',
-					'gps_notice' => 'gsc_disconnected',
+					'page'         => Admin::MENU_SLUG,
+					'tab'          => 'search-console',
+					'useoa_notice' => 'gsc_disconnected',
 				),
 				admin_url( 'admin.php' )
 			)
@@ -252,7 +252,7 @@ class Search_Console {
 	private static function get_valid_access_token() {
 		$tokens = get_option( self::TOKEN_OPTION, array() );
 		if ( ! is_array( $tokens ) || empty( $tokens['access_token'] ) ) {
-			return new \WP_Error( 'not_connected', __( 'Google Search Console OAuth is not connected yet.', 'gpagespeed' ) );
+			return new \WP_Error( 'not_connected', __( 'Google Search Console OAuth is not connected yet.', 'ultimate-seo-assistant' ) );
 		}
 
 		$expires_at = (int) ( $tokens['expires_at'] ?? 0 );
@@ -262,7 +262,7 @@ class Search_Console {
 
 		$refresh = (string) ( $tokens['refresh_token'] ?? '' );
 		if ( '' === $refresh ) {
-			return new \WP_Error( 'token_expired', __( 'Access token expired. Please reconnect Google Search Console.', 'gpagespeed' ) );
+			return new \WP_Error( 'token_expired', __( 'Access token expired. Please reconnect Google Search Console.', 'ultimate-seo-assistant' ) );
 		}
 
 		$response = wp_remote_post(
@@ -279,12 +279,12 @@ class Search_Console {
 		);
 
 		if ( is_wp_error( $response ) || 200 !== (int) wp_remote_retrieve_response_code( $response ) ) {
-			return new \WP_Error( 'refresh_failed', __( 'Failed to refresh Google OAuth token. Please reconnect.', 'gpagespeed' ) );
+			return new \WP_Error( 'refresh_failed', __( 'Failed to refresh Google OAuth token. Please reconnect.', 'ultimate-seo-assistant' ) );
 		}
 
 		$body = json_decode( (string) wp_remote_retrieve_body( $response ), true );
 		if ( ! is_array( $body ) || empty( $body['access_token'] ) ) {
-			return new \WP_Error( 'refresh_invalid', __( 'Invalid refresh response from Google.', 'gpagespeed' ) );
+			return new \WP_Error( 'refresh_invalid', __( 'Invalid refresh response from Google.', 'ultimate-seo-assistant' ) );
 		}
 
 		$tokens['access_token'] = sanitize_text_field( (string) $body['access_token'] );
@@ -295,13 +295,13 @@ class Search_Console {
 	}
 
 	/**
-	 * AJAX handler: submit the GPageSpeed XML Sitemap directly to Google Search Console.
+	 * AJAX handler: submit the WordPress XML Sitemap URL directly to Google Search Console.
 	 */
 	public function ajax_submit_sitemap() {
-		check_ajax_referer( 'gpagespeed_admin_nonce', 'nonce' );
+		check_ajax_referer( 'ultimate_seo_assistant_admin_nonce', 'nonce' );
 
 		if ( ! current_user_can( 'manage_options' ) ) {
-			wp_send_json_error( array( 'message' => __( 'Unauthorized.', 'gpagespeed' ) ), 403 );
+			wp_send_json_error( array( 'message' => __( 'Unauthorized.', 'ultimate-seo-assistant' ) ), 403 );
 		}
 
 		$token = self::get_valid_access_token();
@@ -335,7 +335,7 @@ class Search_Console {
 			wp_send_json_success(
 				array(
 					/* translators: %s: submitted sitemap URL */
-					'message' => sprintf( __( 'Sitemap submitted to Google Search Console: %s', 'gpagespeed' ), $sitemap_url ),
+					'message' => sprintf( __( 'Sitemap submitted to Google Search Console: %s', 'ultimate-seo-assistant' ), $sitemap_url ),
 				)
 			);
 		}
@@ -343,7 +343,7 @@ class Search_Console {
 		$body = json_decode( (string) wp_remote_retrieve_body( $response ), true );
 		$msg  = isset( $body['error']['message'] )
 			? sanitize_text_field( (string) $body['error']['message'] )
-			: __( 'Google Search Console rejected the sitemap submission. Verify property URL matches GSC.', 'gpagespeed' );
+			: __( 'Google Search Console rejected the sitemap submission. Verify property URL matches GSC.', 'ultimate-seo-assistant' );
 
 		wp_send_json_error( array( 'message' => $msg ) );
 	}
@@ -352,10 +352,10 @@ class Search_Console {
 	 * AJAX handler: fetch last 28 days of Google Search Console Search Performance on demand.
 	 */
 	public function ajax_fetch_stats() {
-		check_ajax_referer( 'gpagespeed_admin_nonce', 'nonce' );
+		check_ajax_referer( 'ultimate_seo_assistant_admin_nonce', 'nonce' );
 
 		if ( ! current_user_can( 'manage_options' ) ) {
-			wp_send_json_error( array( 'message' => __( 'Unauthorized.', 'gpagespeed' ) ), 403 );
+			wp_send_json_error( array( 'message' => __( 'Unauthorized.', 'ultimate-seo-assistant' ) ), 403 );
 		}
 
 		$token = self::get_valid_access_token();
@@ -397,7 +397,7 @@ class Search_Console {
 		if ( 200 !== $code || ! is_array( $body ) ) {
 			$msg = isset( $body['error']['message'] )
 				? sanitize_text_field( (string) $body['error']['message'] )
-				: __( 'Could not fetch Search Analytics from Google Search Console.', 'gpagespeed' );
+				: __( 'Could not fetch Search Analytics from Google Search Console.', 'ultimate-seo-assistant' );
 			wp_send_json_error( array( 'message' => $msg ) );
 		}
 
@@ -442,7 +442,7 @@ class Search_Console {
 		wp_send_json_success(
 			array(
 				'stats'   => $stats,
-				'message' => __( 'Search Console metrics updated.', 'gpagespeed' ),
+				'message' => __( 'Search Console metrics updated.', 'ultimate-seo-assistant' ),
 			)
 		);
 	}
