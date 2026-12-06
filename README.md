@@ -21,7 +21,7 @@
   <img src="https://img.shields.io/badge/Caching%20Conflicts-Zero-0B1A4A?style=flat-square" alt="Zero Caching Conflicts">
 </p>
 
-> **Disclaimer:** Ultimate SEO Assistant is an independent open-source WordPress plugin and is not affiliated with or endorsed by Google, YouTube, or GTmetrix.
+> **Disclaimer:** Ultimate SEO Assistant is an independent open-source WordPress plugin and is not affiliated with or endorsed by Google, Facebook or GTmetrix.
 
 ---
 
