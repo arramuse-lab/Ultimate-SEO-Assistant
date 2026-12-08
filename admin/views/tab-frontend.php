@@ -8,6 +8,8 @@
  */
 
 defined( 'ABSPATH' ) || exit;
+
+return static function ( $useoa_opts ) {
 ?>
 
 <form method="post" action="options.php" class="useoa-form">
@@ -236,3 +238,5 @@ defined( 'ABSPATH' ) || exit;
 		</button>
 	</div>
 </form>
+<?php
+};

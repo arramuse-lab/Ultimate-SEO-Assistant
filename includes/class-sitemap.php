@@ -194,7 +194,8 @@ class Sitemap {
 			return $args;
 		}
 
-		$existing             = isset( $args['post__not_in'] ) && is_array( $args['post__not_in'] ) ? $args['post__not_in'] : array();
+		$existing = isset( $args['post__not_in'] ) && is_array( $args['post__not_in'] ) ? $args['post__not_in'] : array();
+		// phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_post__not_in -- WordPress Core wp_sitemaps_posts_query_args uses post__not_in to exclude configured and noindex posts before sitemap pagination.
 		$args['post__not_in'] = array_values( array_unique( array_merge( array_map( 'intval', $existing ), $excluded ) ) );
 
 		return $args;
