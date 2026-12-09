@@ -1,21 +1,21 @@
 <?php
 /**
- * Main Ultimate SEO Assistant admin layout shell.
+ * Main Digitaluna Technical SEO Assistant admin layout shell.
  *
- * @package Ultimate_SEO_Assistant
+ * @package Digitaluna_Technical_SEO_Assistant
  *
- * @var array<string, string> $useoa_tabs
- * @var string                $useoa_active_tab
- * @var array<string, mixed>  $useoa_opts
- * @var array<string, array>  $useoa_summary
- * @var array<string, mixed>  $useoa_assets
- * @var string                $useoa_notice_code
+ * @var array<string, string> $dtseo_tabs
+ * @var string                $dtseo_active_tab
+ * @var array<string, mixed>  $dtseo_opts
+ * @var array<string, array>  $dtseo_summary
+ * @var array<string, mixed>  $dtseo_assets
+ * @var string                $dtseo_notice_code
  */
 
 defined( 'ABSPATH' ) || exit;
 
-return static function ( $useoa_tabs, $useoa_active_tab, $useoa_opts, $useoa_summary, $useoa_assets, $useoa_notice_code ) {
-$useoa_tab_icons = array(
+return static function ( $dtseo_tabs, $dtseo_active_tab, $dtseo_opts, $dtseo_summary, $dtseo_assets, $dtseo_notice_code ) {
+$dtseo_tab_icons = array(
 	'dashboard'         => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>',
 	'search-console'    => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/><path d="M8 11h6"/><path d="M11 8v6"/></svg>',
 	'search-appearance' => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9h10"/><path d="M7 13h6"/><path d="M7 17h4"/></svg>',
@@ -27,102 +27,102 @@ $useoa_tab_icons = array(
 	'tools'             => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>',
 );
 
-$useoa_total_active = ( $useoa_summary['seo']['active'] ?? 0 ) + $useoa_summary['environment']['active'] + $useoa_summary['frontend']['active'] + $useoa_summary['media']['active'];
-$useoa_total_all    = ( $useoa_summary['seo']['total'] ?? 0 ) + $useoa_summary['environment']['total'] + $useoa_summary['frontend']['total'] + $useoa_summary['media']['total'];
+$dtseo_total_active = ( $dtseo_summary['seo']['active'] ?? 0 ) + $dtseo_summary['environment']['active'] + $dtseo_summary['frontend']['active'] + $dtseo_summary['media']['active'];
+$dtseo_total_all    = ( $dtseo_summary['seo']['total'] ?? 0 ) + $dtseo_summary['environment']['total'] + $dtseo_summary['frontend']['total'] + $dtseo_summary['media']['total'];
 ?>
-<div class="wrap useoa-wrap">
-	<header class="useoa-header">
-		<div class="useoa-brand">
+<div class="wrap dtseo-wrap">
+	<header class="dtseo-header">
+		<div class="dtseo-brand">
 			<img
-				class="useoa-brand-logo"
-				src="<?php echo esc_url( ULTIMATE_SEO_ASSISTANT_URL . 'admin/images/logo.png' ); ?>"
-				alt="<?php esc_attr_e( 'Ultimate SEO Assistant Logo', 'ultimate-seo-assistant' ); ?>"
+				class="dtseo-brand-logo"
+				src="<?php echo esc_url( DIGITALUNA_TECHNICAL_SEO_ASSISTANT_URL . 'admin/images/logo.png' ); ?>"
+				alt="<?php esc_attr_e( 'Digitaluna Technical SEO Assistant Logo', 'digitaluna-technical-seo-assistant' ); ?>"
 				width="46"
 				height="46"
 			>
-			<div class="useoa-brand-meta">
-				<div class="useoa-brand-title-row">
-					<h1 class="useoa-brand-title"><?php esc_html_e( 'Ultimate SEO Assistant', 'ultimate-seo-assistant' ); ?></h1>
-					<span class="useoa-version-tag">v<?php echo esc_html( ULTIMATE_SEO_ASSISTANT_VERSION ); ?></span>
+			<div class="dtseo-brand-meta">
+				<div class="dtseo-brand-title-row">
+					<h1 class="dtseo-brand-title"><?php esc_html_e( 'Digitaluna Technical SEO Assistant', 'digitaluna-technical-seo-assistant' ); ?></h1>
+					<span class="dtseo-version-tag">v<?php echo esc_html( DIGITALUNA_TECHNICAL_SEO_ASSISTANT_VERSION ); ?></span>
 				</div>
-				<p class="useoa-brand-subtitle"><?php esc_html_e( 'Technical SEO, XML Sitemaps, Core Web Vitals & Performance Suite', 'ultimate-seo-assistant' ); ?></p>
+				<p class="dtseo-brand-subtitle"><?php esc_html_e( 'Technical SEO, XML Sitemaps, Core Web Vitals & Performance Suite', 'digitaluna-technical-seo-assistant' ); ?></p>
 			</div>
 		</div>
 
-		<div class="useoa-header-actions">
-			<div class="useoa-header-stat" title="<?php esc_attr_e( 'Active optimizations across SEO, Environment, Frontend, and Media', 'ultimate-seo-assistant' ); ?>">
-				<span class="useoa-header-stat-label"><?php esc_html_e( 'Active', 'ultimate-seo-assistant' ); ?></span>
-				<strong class="useoa-header-stat-value"><?php echo esc_html( $useoa_total_active . '/' . $useoa_total_all ); ?></strong>
+		<div class="dtseo-header-actions">
+			<div class="dtseo-header-stat" title="<?php esc_attr_e( 'Active optimizations across SEO, Environment, Frontend, and Media', 'digitaluna-technical-seo-assistant' ); ?>">
+				<span class="dtseo-header-stat-label"><?php esc_html_e( 'Active', 'digitaluna-technical-seo-assistant' ); ?></span>
+				<strong class="dtseo-header-stat-value"><?php echo esc_html( $dtseo_total_active . '/' . $dtseo_total_all ); ?></strong>
 			</div>
-			<button type="button" class="useoa-btn useoa-btn-secondary" id="useoa-clear-assets-top">
-				<?php esc_html_e( 'Clear Minified CSS', 'ultimate-seo-assistant' ); ?>
-				<span class="useoa-chip" id="useoa-assets-size-chip"><?php echo esc_html( (string) $useoa_assets['formatted'] ); ?></span>
+			<button type="button" class="dtseo-btn dtseo-btn-secondary" id="dtseo-clear-assets-top">
+				<?php esc_html_e( 'Clear Minified CSS', 'digitaluna-technical-seo-assistant' ); ?>
+				<span class="dtseo-chip" id="dtseo-assets-size-chip"><?php echo esc_html( (string) $dtseo_assets['formatted'] ); ?></span>
 			</button>
 		</div>
 	</header>
 
-	<div class="useoa-toast-region" id="useoa-toast-region" role="status" aria-live="polite"></div>
+	<div class="dtseo-toast-region" id="dtseo-toast-region" role="status" aria-live="polite"></div>
 
 	<?php
 	if ( function_exists( 'settings_errors' ) ) {
-		settings_errors( ULTIMATE_SEO_ASSISTANT_OPTION_KEY );
+		settings_errors( DIGITALUNA_TECHNICAL_SEO_ASSISTANT_OPTION_KEY );
 	}
 	?>
 
-	<?php if ( 'imported' === $useoa_notice_code ) : ?>
-		<div class="useoa-inline-alert useoa-inline-alert--success">
-			<?php esc_html_e( 'Settings imported successfully.', 'ultimate-seo-assistant' ); ?>
+	<?php if ( 'imported' === $dtseo_notice_code ) : ?>
+		<div class="dtseo-inline-alert dtseo-inline-alert--success">
+			<?php esc_html_e( 'Settings imported successfully.', 'digitaluna-technical-seo-assistant' ); ?>
 		</div>
-	<?php elseif ( 'import_failed' === $useoa_notice_code ) : ?>
-		<div class="useoa-inline-alert useoa-inline-alert--error">
-			<?php esc_html_e( 'Import failed. Please provide a valid Ultimate SEO Assistant JSON export.', 'ultimate-seo-assistant' ); ?>
+	<?php elseif ( 'import_failed' === $dtseo_notice_code ) : ?>
+		<div class="dtseo-inline-alert dtseo-inline-alert--error">
+			<?php esc_html_e( 'Import failed. Please provide a valid Digitaluna Technical SEO Assistant JSON export.', 'digitaluna-technical-seo-assistant' ); ?>
 		</div>
-	<?php elseif ( 'reset' === $useoa_notice_code ) : ?>
-		<div class="useoa-inline-alert useoa-inline-alert--info">
-			<?php esc_html_e( 'All settings have been reset to defaults and generated files cleared.', 'ultimate-seo-assistant' ); ?>
+	<?php elseif ( 'reset' === $dtseo_notice_code ) : ?>
+		<div class="dtseo-inline-alert dtseo-inline-alert--info">
+			<?php esc_html_e( 'All settings have been reset to defaults and generated files cleared.', 'digitaluna-technical-seo-assistant' ); ?>
 		</div>
-	<?php elseif ( 'gsc_connected' === $useoa_notice_code ) : ?>
-		<div class="useoa-inline-alert useoa-inline-alert--success">
-			<?php esc_html_e( 'Google Search Console connected successfully via OAuth 2.0.', 'ultimate-seo-assistant' ); ?>
+	<?php elseif ( 'gsc_connected' === $dtseo_notice_code ) : ?>
+		<div class="dtseo-inline-alert dtseo-inline-alert--success">
+			<?php esc_html_e( 'Google Search Console connected successfully via OAuth 2.0.', 'digitaluna-technical-seo-assistant' ); ?>
 		</div>
-	<?php elseif ( 'gsc_disconnected' === $useoa_notice_code ) : ?>
-		<div class="useoa-inline-alert useoa-inline-alert--info">
-			<?php esc_html_e( 'Google Search Console OAuth connection removed.', 'ultimate-seo-assistant' ); ?>
+	<?php elseif ( 'gsc_disconnected' === $dtseo_notice_code ) : ?>
+		<div class="dtseo-inline-alert dtseo-inline-alert--info">
+			<?php esc_html_e( 'Google Search Console OAuth connection removed.', 'digitaluna-technical-seo-assistant' ); ?>
 		</div>
-	<?php elseif ( 'gsc_missing_creds' === $useoa_notice_code ) : ?>
-		<div class="useoa-inline-alert useoa-inline-alert--error">
-			<?php esc_html_e( 'Please enter and save your Google OAuth Client ID and Client Secret first before connecting.', 'ultimate-seo-assistant' ); ?>
+	<?php elseif ( 'gsc_missing_creds' === $dtseo_notice_code ) : ?>
+		<div class="dtseo-inline-alert dtseo-inline-alert--error">
+			<?php esc_html_e( 'Please enter and save your Google OAuth Client ID and Client Secret first before connecting.', 'digitaluna-technical-seo-assistant' ); ?>
 		</div>
-	<?php elseif ( 'gsc_auth_failed' === $useoa_notice_code ) : ?>
-		<div class="useoa-inline-alert useoa-inline-alert--error">
-			<?php esc_html_e( 'Google OAuth authorization failed. Double-check your Client ID, Secret, and Authorized Redirect URI.', 'ultimate-seo-assistant' ); ?>
+	<?php elseif ( 'gsc_auth_failed' === $dtseo_notice_code ) : ?>
+		<div class="dtseo-inline-alert dtseo-inline-alert--error">
+			<?php esc_html_e( 'Google OAuth authorization failed. Double-check your Client ID, Secret, and Authorized Redirect URI.', 'digitaluna-technical-seo-assistant' ); ?>
 		</div>
 	<?php endif; ?>
 
-	<div class="useoa-shell">
-		<nav class="useoa-nav" aria-label="<?php esc_attr_e( 'Ultimate SEO Assistant Sections', 'ultimate-seo-assistant' ); ?>">
-			<ul class="useoa-nav-list">
-				<?php foreach ( $useoa_tabs as $useoa_slug => $useoa_label ) : ?>
+	<div class="dtseo-shell">
+		<nav class="dtseo-nav" aria-label="<?php esc_attr_e( 'Digitaluna Technical SEO Assistant Sections', 'digitaluna-technical-seo-assistant' ); ?>">
+			<ul class="dtseo-nav-list">
+				<?php foreach ( $dtseo_tabs as $dtseo_slug => $dtseo_label ) : ?>
 					<?php
-					$useoa_url       = add_query_arg(
+					$dtseo_url       = add_query_arg(
 						array(
-							'page' => \Ultimate_SEO_Assistant\Admin::MENU_SLUG,
-							'tab'  => $useoa_slug,
+							'page' => \Digitaluna_Technical_SEO_Assistant\Admin::MENU_SLUG,
+							'tab'  => $dtseo_slug,
 						),
 						admin_url( 'admin.php' )
 					);
-					$useoa_is_active = ( $useoa_active_tab === $useoa_slug );
+					$dtseo_is_active = ( $dtseo_active_tab === $dtseo_slug );
 					?>
 					<li>
 						<a
-							href="<?php echo esc_url( $useoa_url ); ?>"
-							class="useoa-nav-link<?php echo $useoa_is_active ? ' is-active' : ''; ?>"
-							<?php echo $useoa_is_active ? 'aria-current="page"' : ''; ?>
+							href="<?php echo esc_url( $dtseo_url ); ?>"
+							class="dtseo-nav-link<?php echo $dtseo_is_active ? ' is-active' : ''; ?>"
+							<?php echo $dtseo_is_active ? 'aria-current="page"' : ''; ?>
 						>
-							<span class="useoa-nav-icon">
+							<span class="dtseo-nav-icon">
 								<?php
 								echo wp_kses(
-									$useoa_tab_icons[ $useoa_slug ] ?? '',
+									$dtseo_tab_icons[ $dtseo_slug ] ?? '',
 									array(
 										'svg'      => array(
 											'viewbox'         => true,
@@ -155,20 +155,20 @@ $useoa_total_all    = ( $useoa_summary['seo']['total'] ?? 0 ) + $useoa_summary['
 								);
 								?>
 							</span>
-							<span><?php echo esc_html( $useoa_label ); ?></span>
+							<span><?php echo esc_html( $dtseo_label ); ?></span>
 						</a>
 					</li>
 				<?php endforeach; ?>
 			</ul>
 		</nav>
 
-		<main class="useoa-main" tabindex="-1">
+		<main class="dtseo-main" tabindex="-1">
 			<?php
-			$useoa_view_file = ULTIMATE_SEO_ASSISTANT_DIR . 'admin/views/tab-' . $useoa_active_tab . '.php';
-			if ( is_readable( $useoa_view_file ) ) {
-				$useoa_render_tab = include $useoa_view_file;
-				if ( is_callable( $useoa_render_tab ) ) {
-					$useoa_render_tab( $useoa_opts, $useoa_summary, $useoa_assets );
+			$dtseo_view_file = DIGITALUNA_TECHNICAL_SEO_ASSISTANT_DIR . 'admin/views/tab-' . $dtseo_active_tab . '.php';
+			if ( is_readable( $dtseo_view_file ) ) {
+				$dtseo_render_tab = include $dtseo_view_file;
+				if ( is_callable( $dtseo_render_tab ) ) {
+					$dtseo_render_tab( $dtseo_opts, $dtseo_summary, $dtseo_assets );
 				}
 			}
 			?>

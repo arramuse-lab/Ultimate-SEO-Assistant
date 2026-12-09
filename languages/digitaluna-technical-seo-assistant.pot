@@ -2,21 +2,21 @@
 # This file is distributed under the GNU General Public License v2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Ultimate SEO Assistant 1.0.0\n"
-"Report-Msgid-Bugs-To: https://github.com/arramuse-lab/ultimate-seo-assistant/issues\n"
+"Project-Id-Version: Digitaluna Technical SEO Assistant 1.0.0\n"
+"Report-Msgid-Bugs-To: https://github.com/arramuse-lab/Ultimate-SEO-Assistant/issues\n"
 "POT-Creation-Date: 2026-12-06 11:28+0000\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"X-Domain: ultimate-seo-assistant\n"
+"X-Domain: digitaluna-technical-seo-assistant\n"
 
 #: admin/views/layout.php:38
-msgid "Ultimate SEO Assistant Logo"
+msgid "Digitaluna Technical SEO Assistant Logo"
 msgstr ""
 
 #: admin/views/layout.php:44
 #: includes/class-admin.php:71
-msgid "Ultimate SEO Assistant"
+msgid "Digitaluna Technical SEO Assistant"
 msgstr ""
 
 #: admin/views/layout.php:47
@@ -43,7 +43,7 @@ msgid "Settings imported successfully."
 msgstr ""
 
 #: admin/views/layout.php:77
-msgid "Import failed. Please provide a valid Ultimate SEO Assistant JSON export."
+msgid "Import failed. Please provide a valid Digitaluna Technical SEO Assistant JSON export."
 msgstr ""
 
 #: admin/views/layout.php:81
@@ -67,7 +67,7 @@ msgid "Google OAuth authorization failed. Double-check your Client ID, Secret, a
 msgstr ""
 
 #: admin/views/layout.php:102
-msgid "Ultimate SEO Assistant Sections"
+msgid "Digitaluna Technical SEO Assistant Sections"
 msgstr ""
 
 #: admin/views/tab-dashboard.php:29
@@ -111,7 +111,7 @@ msgstr ""
 
 #. translators: 1: active optimizations count, 2: total optimizations count
 #: admin/views/tab-dashboard.php:70
-msgid "%1$d of %2$d core SEO and Core Web Vitals optimizations are currently active. Ultimate SEO Assistant operates without page-cache conflicts, custom REST endpoints, or background telemetry."
+msgid "%1$d of %2$d core SEO and Core Web Vitals optimizations are currently active. Digitaluna Technical SEO Assistant operates without page-cache conflicts, custom REST endpoints, or background telemetry."
 msgstr ""
 
 #: admin/views/tab-dashboard.php:78
@@ -395,7 +395,7 @@ msgid "Minify CSS Files"
 msgstr ""
 
 #: admin/views/tab-frontend.php:52
-msgid "Compresses local stylesheets into uploads/ultimate-seo-assistant/ while preserving calc() expressions and rebasing url() paths."
+msgid "Compresses local stylesheets into uploads/digitaluna-technical-seo-assistant/ while preserving calc() expressions and rebasing url() paths."
 msgstr ""
 
 #: admin/views/tab-frontend.php:62
@@ -1064,7 +1064,7 @@ msgstr ""
 
 #. translators: %s: active external SEO plugin name
 #: admin/views/tab-search-appearance.php:50
-msgid "Auto-Yield active: %s is currently active, so Ultimate SEO Assistant is pausing duplicate meta/schema output automatically. Disable Auto-Yield below only if you intend to use Ultimate SEO Assistant exclusively."
+msgid "Auto-Yield active: %s is currently active, so Digitaluna Technical SEO Assistant is pausing duplicate meta/schema output automatically. Disable Auto-Yield below only if you intend to use Digitaluna Technical SEO Assistant exclusively."
 msgstr ""
 
 #: admin/views/tab-search-appearance.php:59
@@ -1256,7 +1256,7 @@ msgid "Not Verified Yet"
 msgstr ""
 
 #: admin/views/tab-search-console.php:42
-msgid "In Google Search Console, choose URL Prefix → HTML Tag and paste either the full <meta> tag or just the verification code below. Ultimate SEO Assistant extracts the clean token and outputs it in your homepage <head>."
+msgid "In Google Search Console, choose URL Prefix → HTML Tag and paste either the full <meta> tag or just the verification code below. Digitaluna Technical SEO Assistant extracts the clean token and outputs it in your homepage <head>."
 msgstr ""
 
 #: admin/views/tab-search-console.php:46
@@ -1400,7 +1400,7 @@ msgstr ""
 
 #. translators: %s: active external SEO plugin name
 #: admin/views/tab-sitemap.php:41
-msgid "Auto-Yield active: %s is active, so Ultimate SEO Assistant is not modifying XML sitemaps."
+msgid "Auto-Yield active: %s is active, so Digitaluna Technical SEO Assistant is not modifying XML sitemaps."
 msgstr ""
 
 #: admin/views/tab-sitemap.php:50
@@ -1488,7 +1488,7 @@ msgid "Tools & Portability"
 msgstr ""
 
 #: admin/views/tab-tools.php:14
-msgid "Export or import your Ultimate SEO Assistant configuration as clean JSON, reset to defaults, or automate via WP-CLI."
+msgid "Export or import your Digitaluna Technical SEO Assistant configuration as clean JSON, reset to defaults, or automate via WP-CLI."
 msgstr ""
 
 #: admin/views/tab-tools.php:20
@@ -1508,7 +1508,7 @@ msgid "Reset Plugin Settings"
 msgstr ""
 
 #: admin/views/tab-tools.php:37
-msgid "Restores all options to clean defaults, removes Ultimate SEO Assistant .htaccess rule blocks, and clears generated CSS files."
+msgid "Restores all options to clean defaults, removes Digitaluna Technical SEO Assistant .htaccess rule blocks, and clears generated CSS files."
 msgstr ""
 
 #: admin/views/tab-tools.php:43
@@ -1580,7 +1580,7 @@ msgid "Request failed. Please try again."
 msgstr ""
 
 #: includes/class-admin.php:154
-msgid "Reset all Ultimate SEO Assistant settings to defaults?"
+msgid "Reset all Digitaluna Technical SEO Assistant settings to defaults?"
 msgstr ""
 
 #: includes/class-admin.php:177
@@ -1646,7 +1646,7 @@ msgid "Play YouTube video"
 msgstr ""
 
 #: includes/class-pagespeed.php:62
-msgid "Once Monthly (Ultimate SEO Assistant)"
+msgid "Once Monthly (Digitaluna Technical SEO Assistant)"
 msgstr ""
 
 #: includes/class-pagespeed.php:76
@@ -1786,11 +1786,11 @@ msgid "Use a Content Delivery Network (CDN) for Static Assets"
 msgstr ""
 
 #: includes/class-search-appearance.php:503
-msgid "Ultimate SEO Assistant - Search Appearance"
+msgid "Digitaluna Technical SEO Assistant - Search Appearance"
 msgstr ""
 
 #: includes/class-search-appearance.php:537
-msgid "Note: Ultimate SEO Assistant Search Appearance output is currently paused (disabled or yielding to another active SEO plugin)."
+msgid "Note: Digitaluna Technical SEO Assistant Search Appearance output is currently paused (disabled or yielding to another active SEO plugin)."
 msgstr ""
 
 #: includes/class-search-appearance.php:543

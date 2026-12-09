@@ -6,10 +6,10 @@
  * and direct self-hosted Google OAuth 2.0 API integration (1-click Sitemap submission +
  * on-demand 28-day Search Analytics) without any intermediary third-party proxy servers.
  *
- * @package Ultimate_SEO_Assistant
+ * @package Digitaluna_Technical_SEO_Assistant
  */
 
-namespace Ultimate_SEO_Assistant;
+namespace Digitaluna_Technical_SEO_Assistant;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -21,12 +21,12 @@ class Search_Console {
 	/**
 	 * Option key for storing OAuth tokens locally.
 	 */
-	const TOKEN_OPTION = 'ultimate_seo_assistant_gsc_tokens';
+	const TOKEN_OPTION = 'digitaluna_technical_seo_assistant_gsc_tokens';
 
 	/**
 	 * Option key for caching the most recent on-demand 28-day GSC summary.
 	 */
-	const STATS_OPTION = 'ultimate_seo_assistant_gsc_stats_cache';
+	const STATS_OPTION = 'digitaluna_technical_seo_assistant_gsc_stats_cache';
 
 	/**
 	 * Google OAuth 2.0 & Search Console Webmasters v3 endpoints.
@@ -42,11 +42,11 @@ class Search_Console {
 		add_action( 'wp_head', array( $this, 'output_verification_tags' ), 1 );
 
 		if ( is_admin() ) {
-			add_action( 'admin_post_ultimate_seo_assistant_gsc_connect', array( $this, 'handle_oauth_connect' ) );
-			add_action( 'admin_post_ultimate_seo_assistant_gsc_oauth_callback', array( $this, 'handle_oauth_callback' ) );
-			add_action( 'admin_post_ultimate_seo_assistant_gsc_disconnect', array( $this, 'handle_oauth_disconnect' ) );
-			add_action( 'wp_ajax_ultimate_seo_assistant_gsc_submit_sitemap', array( $this, 'ajax_submit_sitemap' ) );
-			add_action( 'wp_ajax_ultimate_seo_assistant_gsc_fetch_stats', array( $this, 'ajax_fetch_stats' ) );
+			add_action( 'admin_post_digitaluna_technical_seo_assistant_gsc_connect', array( $this, 'handle_oauth_connect' ) );
+			add_action( 'admin_post_digitaluna_technical_seo_assistant_gsc_oauth_callback', array( $this, 'handle_oauth_callback' ) );
+			add_action( 'admin_post_digitaluna_technical_seo_assistant_gsc_disconnect', array( $this, 'handle_oauth_disconnect' ) );
+			add_action( 'wp_ajax_digitaluna_technical_seo_assistant_gsc_submit_sitemap', array( $this, 'ajax_submit_sitemap' ) );
+			add_action( 'wp_ajax_digitaluna_technical_seo_assistant_gsc_fetch_stats', array( $this, 'ajax_fetch_stats' ) );
 		}
 	}
 
@@ -80,7 +80,7 @@ class Search_Console {
 	 * @return string
 	 */
 	public static function get_redirect_uri() {
-		return admin_url( 'admin-post.php?action=ultimate_seo_assistant_gsc_oauth_callback' );
+		return admin_url( 'admin-post.php?action=digitaluna_technical_seo_assistant_gsc_oauth_callback' );
 	}
 
 	/**
@@ -108,10 +108,10 @@ class Search_Console {
 	 */
 	public function handle_oauth_connect() {
 		if ( ! current_user_can( 'manage_options' ) ) {
-			wp_die( esc_html__( 'Unauthorized.', 'ultimate-seo-assistant' ) );
+			wp_die( esc_html__( 'Unauthorized.', 'digitaluna-technical-seo-assistant' ) );
 		}
 
-		check_admin_referer( 'ultimate_seo_assistant_gsc_connect_action', 'ultimate_seo_assistant_gsc_connect_nonce' );
+		check_admin_referer( 'digitaluna_technical_seo_assistant_gsc_connect_action', 'digitaluna_technical_seo_assistant_gsc_connect_nonce' );
 
 		$client_id     = trim( (string) Options::get( 'gsc_client_id', '' ) );
 		$client_secret = trim( (string) Options::get( 'gsc_client_secret', '' ) );
@@ -122,7 +122,7 @@ class Search_Console {
 					array(
 						'page'         => Admin::MENU_SLUG,
 						'tab'          => 'search-console',
-						'useoa_notice' => 'gsc_missing_creds',
+						'dtseo_notice' => 'gsc_missing_creds',
 					),
 					admin_url( 'admin.php' )
 				)
@@ -130,7 +130,7 @@ class Search_Console {
 			exit;
 		}
 
-		$state = wp_create_nonce( 'ultimate_seo_assistant_gsc_oauth_state' );
+		$state = wp_create_nonce( 'digitaluna_technical_seo_assistant_gsc_oauth_state' );
 
 		$auth_url = add_query_arg(
 			array(
@@ -156,19 +156,19 @@ class Search_Console {
 	 */
 	public function handle_oauth_callback() {
 		if ( ! current_user_can( 'manage_options' ) ) {
-			wp_die( esc_html__( 'Unauthorized.', 'ultimate-seo-assistant' ) );
+			wp_die( esc_html__( 'Unauthorized.', 'digitaluna-technical-seo-assistant' ) );
 		}
 
 		$state = isset( $_GET['state'] ) ? sanitize_text_field( wp_unslash( $_GET['state'] ) ) : '';
 		$code  = isset( $_GET['code'] ) ? sanitize_text_field( wp_unslash( $_GET['code'] ) ) : '';
 
-		if ( '' === $code || ! wp_verify_nonce( $state, 'ultimate_seo_assistant_gsc_oauth_state' ) ) {
+		if ( '' === $code || ! wp_verify_nonce( $state, 'digitaluna_technical_seo_assistant_gsc_oauth_state' ) ) {
 			wp_safe_redirect(
 				add_query_arg(
 					array(
 						'page'         => Admin::MENU_SLUG,
 						'tab'          => 'search-console',
-						'useoa_notice' => 'gsc_auth_failed',
+						'dtseo_notice' => 'gsc_auth_failed',
 					),
 					admin_url( 'admin.php' )
 				)
@@ -194,9 +194,13 @@ class Search_Console {
 		if ( ! is_wp_error( $response ) && 200 === (int) wp_remote_retrieve_response_code( $response ) ) {
 			$body = json_decode( (string) wp_remote_retrieve_body( $response ), true );
 			if ( is_array( $body ) && ! empty( $body['access_token'] ) ) {
+				$existing_tokens = get_option( self::TOKEN_OPTION, array() );
+				$prev_refresh    = is_array( $existing_tokens ) ? (string) ( $existing_tokens['refresh_token'] ?? '' ) : '';
+				$new_refresh     = ! empty( $body['refresh_token'] ) ? (string) $body['refresh_token'] : $prev_refresh;
+
 				$tokens = array(
 					'access_token'  => sanitize_text_field( (string) $body['access_token'] ),
-					'refresh_token' => sanitize_text_field( (string) ( $body['refresh_token'] ?? '' ) ),
+					'refresh_token' => sanitize_text_field( $new_refresh ),
 					'expires_at'    => time() + (int) ( $body['expires_in'] ?? 3500 ),
 					'connected_at'  => current_time( 'mysql' ),
 				);
@@ -210,7 +214,7 @@ class Search_Console {
 				array(
 					'page'         => Admin::MENU_SLUG,
 					'tab'          => 'search-console',
-					'useoa_notice' => $ok ? 'gsc_connected' : 'gsc_auth_failed',
+					'dtseo_notice' => $ok ? 'gsc_connected' : 'gsc_auth_failed',
 				),
 				admin_url( 'admin.php' )
 			)
@@ -223,10 +227,10 @@ class Search_Console {
 	 */
 	public function handle_oauth_disconnect() {
 		if ( ! current_user_can( 'manage_options' ) ) {
-			wp_die( esc_html__( 'Unauthorized.', 'ultimate-seo-assistant' ) );
+			wp_die( esc_html__( 'Unauthorized.', 'digitaluna-technical-seo-assistant' ) );
 		}
 
-		check_admin_referer( 'ultimate_seo_assistant_gsc_disconnect_action', 'ultimate_seo_assistant_gsc_disconnect_nonce' );
+		check_admin_referer( 'digitaluna_technical_seo_assistant_gsc_disconnect_action', 'digitaluna_technical_seo_assistant_gsc_disconnect_nonce' );
 
 		delete_option( self::TOKEN_OPTION );
 		delete_option( self::STATS_OPTION );
@@ -236,7 +240,7 @@ class Search_Console {
 				array(
 					'page'         => Admin::MENU_SLUG,
 					'tab'          => 'search-console',
-					'useoa_notice' => 'gsc_disconnected',
+					'dtseo_notice' => 'gsc_disconnected',
 				),
 				admin_url( 'admin.php' )
 			)
@@ -252,7 +256,7 @@ class Search_Console {
 	private static function get_valid_access_token() {
 		$tokens = get_option( self::TOKEN_OPTION, array() );
 		if ( ! is_array( $tokens ) || empty( $tokens['access_token'] ) ) {
-			return new \WP_Error( 'not_connected', __( 'Google Search Console OAuth is not connected yet.', 'ultimate-seo-assistant' ) );
+			return new \WP_Error( 'not_connected', __( 'Google Search Console OAuth is not connected yet.', 'digitaluna-technical-seo-assistant' ) );
 		}
 
 		$expires_at = (int) ( $tokens['expires_at'] ?? 0 );
@@ -262,7 +266,7 @@ class Search_Console {
 
 		$refresh = (string) ( $tokens['refresh_token'] ?? '' );
 		if ( '' === $refresh ) {
-			return new \WP_Error( 'token_expired', __( 'Access token expired. Please reconnect Google Search Console.', 'ultimate-seo-assistant' ) );
+			return new \WP_Error( 'token_expired', __( 'Access token expired. Please reconnect Google Search Console.', 'digitaluna-technical-seo-assistant' ) );
 		}
 
 		$response = wp_remote_post(
@@ -279,12 +283,12 @@ class Search_Console {
 		);
 
 		if ( is_wp_error( $response ) || 200 !== (int) wp_remote_retrieve_response_code( $response ) ) {
-			return new \WP_Error( 'refresh_failed', __( 'Failed to refresh Google OAuth token. Please reconnect.', 'ultimate-seo-assistant' ) );
+			return new \WP_Error( 'refresh_failed', __( 'Failed to refresh Google OAuth token. Please reconnect.', 'digitaluna-technical-seo-assistant' ) );
 		}
 
 		$body = json_decode( (string) wp_remote_retrieve_body( $response ), true );
 		if ( ! is_array( $body ) || empty( $body['access_token'] ) ) {
-			return new \WP_Error( 'refresh_invalid', __( 'Invalid refresh response from Google.', 'ultimate-seo-assistant' ) );
+			return new \WP_Error( 'refresh_invalid', __( 'Invalid refresh response from Google.', 'digitaluna-technical-seo-assistant' ) );
 		}
 
 		$tokens['access_token'] = sanitize_text_field( (string) $body['access_token'] );
@@ -298,10 +302,10 @@ class Search_Console {
 	 * AJAX handler: submit the WordPress XML Sitemap URL directly to Google Search Console.
 	 */
 	public function ajax_submit_sitemap() {
-		check_ajax_referer( 'ultimate_seo_assistant_admin_nonce', 'nonce' );
+		check_ajax_referer( 'digitaluna_technical_seo_assistant_admin_nonce', 'nonce' );
 
 		if ( ! current_user_can( 'manage_options' ) ) {
-			wp_send_json_error( array( 'message' => __( 'Unauthorized.', 'ultimate-seo-assistant' ) ), 403 );
+			wp_send_json_error( array( 'message' => __( 'Unauthorized.', 'digitaluna-technical-seo-assistant' ) ), 403 );
 		}
 
 		$token = self::get_valid_access_token();
@@ -335,7 +339,7 @@ class Search_Console {
 			wp_send_json_success(
 				array(
 					/* translators: %s: submitted sitemap URL */
-					'message' => sprintf( __( 'Sitemap submitted to Google Search Console: %s', 'ultimate-seo-assistant' ), $sitemap_url ),
+					'message' => sprintf( __( 'Sitemap submitted to Google Search Console: %s', 'digitaluna-technical-seo-assistant' ), $sitemap_url ),
 				)
 			);
 		}
@@ -343,7 +347,7 @@ class Search_Console {
 		$body = json_decode( (string) wp_remote_retrieve_body( $response ), true );
 		$msg  = isset( $body['error']['message'] )
 			? sanitize_text_field( (string) $body['error']['message'] )
-			: __( 'Google Search Console rejected the sitemap submission. Verify property URL matches GSC.', 'ultimate-seo-assistant' );
+			: __( 'Google Search Console rejected the sitemap submission. Verify property URL matches GSC.', 'digitaluna-technical-seo-assistant' );
 
 		wp_send_json_error( array( 'message' => $msg ) );
 	}
@@ -352,10 +356,10 @@ class Search_Console {
 	 * AJAX handler: fetch last 28 days of Google Search Console Search Performance on demand.
 	 */
 	public function ajax_fetch_stats() {
-		check_ajax_referer( 'ultimate_seo_assistant_admin_nonce', 'nonce' );
+		check_ajax_referer( 'digitaluna_technical_seo_assistant_admin_nonce', 'nonce' );
 
 		if ( ! current_user_can( 'manage_options' ) ) {
-			wp_send_json_error( array( 'message' => __( 'Unauthorized.', 'ultimate-seo-assistant' ) ), 403 );
+			wp_send_json_error( array( 'message' => __( 'Unauthorized.', 'digitaluna-technical-seo-assistant' ) ), 403 );
 		}
 
 		$token = self::get_valid_access_token();
@@ -397,7 +401,7 @@ class Search_Console {
 		if ( 200 !== $code || ! is_array( $body ) ) {
 			$msg = isset( $body['error']['message'] )
 				? sanitize_text_field( (string) $body['error']['message'] )
-				: __( 'Could not fetch Search Analytics from Google Search Console.', 'ultimate-seo-assistant' );
+				: __( 'Could not fetch Search Analytics from Google Search Console.', 'digitaluna-technical-seo-assistant' );
 			wp_send_json_error( array( 'message' => $msg ) );
 		}
 
@@ -426,14 +430,46 @@ class Search_Console {
 			);
 		}
 
-		$count = count( $rows );
+		$count       = count( $rows );
+		$total_ctr   = $impressions > 0 ? round( ( $clicks / $impressions ) * 100, 1 ) . '%' : '0%';
+		$avg_pos     = $count > 0 ? round( $pos_sum / $count, 1 ) : 0;
+
+		// Fetch true site-wide 28-day summary totals (without dimensions) so totals are not limited to the top 10 queries.
+		$summary_resp = wp_remote_post(
+			$endpoint,
+			array(
+				'timeout' => 20,
+				'headers' => array(
+					'Authorization' => 'Bearer ' . $token,
+					'Content-Type'  => 'application/json',
+				),
+				'body'    => wp_json_encode(
+					array(
+						'startDate' => $start,
+						'endDate'   => $end,
+					)
+				),
+			)
+		);
+
+		if ( ! is_wp_error( $summary_resp ) && 200 === (int) wp_remote_retrieve_response_code( $summary_resp ) ) {
+			$summary_body = json_decode( (string) wp_remote_retrieve_body( $summary_resp ), true );
+			$summary_row  = is_array( $summary_body['rows'][0] ?? null ) ? $summary_body['rows'][0] : null;
+			if ( is_array( $summary_row ) ) {
+				$clicks      = (int) ( $summary_row['clicks'] ?? $clicks );
+				$impressions = (int) ( $summary_row['impressions'] ?? $impressions );
+				$total_ctr   = round( (float) ( $summary_row['ctr'] ?? 0 ) * 100, 1 ) . '%';
+				$avg_pos     = round( (float) ( $summary_row['position'] ?? $avg_pos ), 1 );
+			}
+		}
+
 		$stats = array(
 			'fetched_at'  => current_time( 'mysql' ),
 			'period'      => $start . ' → ' . $end,
 			'clicks'      => $clicks,
 			'impressions' => $impressions,
-			'ctr'         => $impressions > 0 ? round( ( $clicks / $impressions ) * 100, 1 ) . '%' : '0%',
-			'position'    => $count > 0 ? round( $pos_sum / $count, 1 ) : 0,
+			'ctr'         => $total_ctr,
+			'position'    => $avg_pos,
 			'queries'     => $queries,
 		);
 
@@ -442,7 +478,7 @@ class Search_Console {
 		wp_send_json_success(
 			array(
 				'stats'   => $stats,
-				'message' => __( 'Search Console metrics updated.', 'ultimate-seo-assistant' ),
+				'message' => __( 'Search Console metrics updated.', 'digitaluna-technical-seo-assistant' ),
 			)
 		);
 	}

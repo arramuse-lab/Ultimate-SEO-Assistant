@@ -4,10 +4,10 @@
  * Real User CrUX Field Data, Performance Recommendations Matrix, Scheduled Monitoring,
  * Regression Alerts, Weekly Digest, Historical SVG Graph, and CSV Export.
  *
- * @package Ultimate_SEO_Assistant
+ * @package Digitaluna_Technical_SEO_Assistant
  */
 
-namespace Ultimate_SEO_Assistant;
+namespace Digitaluna_Technical_SEO_Assistant;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -41,8 +41,8 @@ class Pagespeed {
 	 */
 	public function register_hooks() {
 		add_filter( 'cron_schedules', array( $this, 'register_cron_schedules' ) );
-		add_action( 'ultimate_seo_assistant_monitor_cron', array( __CLASS__, 'run_scheduled_monitoring' ) );
-		add_action( 'ultimate_seo_assistant_weekly_digest_cron', array( __CLASS__, 'send_weekly_digest' ) );
+		add_action( 'digitaluna_technical_seo_assistant_monitor_cron', array( __CLASS__, 'run_scheduled_monitoring' ) );
+		add_action( 'digitaluna_technical_seo_assistant_weekly_digest_cron', array( __CLASS__, 'send_weekly_digest' ) );
 	}
 
 	/**
@@ -56,10 +56,10 @@ class Pagespeed {
 			$schedules = array();
 		}
 
-		if ( ! isset( $schedules['ultimate_seo_assistant_monthly'] ) ) {
-			$schedules['ultimate_seo_assistant_monthly'] = array(
+		if ( ! isset( $schedules['digitaluna_technical_seo_assistant_monthly'] ) ) {
+			$schedules['digitaluna_technical_seo_assistant_monthly'] = array(
 				'interval' => 30 * DAY_IN_SECONDS,
-				'display'  => __( 'Once Monthly (Ultimate SEO Assistant)', 'ultimate-seo-assistant' ),
+				'display'  => __( 'Once Monthly (Digitaluna Technical SEO Assistant)', 'digitaluna-technical-seo-assistant' ),
 			);
 		}
 
@@ -73,13 +73,13 @@ class Pagespeed {
 	 */
 	public static function get_gtmetrix_locations() {
 		return array(
-			'1' => __( 'Vancouver, Canada (North America)', 'ultimate-seo-assistant' ),
-			'2' => __( 'London, UK (Europe)', 'ultimate-seo-assistant' ),
-			'3' => __( 'Sydney, Australia (Asia-Pacific)', 'ultimate-seo-assistant' ),
-			'4' => __( 'San Antonio, USA (North America)', 'ultimate-seo-assistant' ),
-			'5' => __( 'Mumbai, India (Asia)', 'ultimate-seo-assistant' ),
-			'6' => __( 'Hong Kong, China (Asia)', 'ultimate-seo-assistant' ),
-			'7' => __( 'Sao Paulo, Brazil (South America)', 'ultimate-seo-assistant' ),
+			'1' => __( 'Vancouver, Canada (North America)', 'digitaluna-technical-seo-assistant' ),
+			'2' => __( 'London, UK (Europe)', 'digitaluna-technical-seo-assistant' ),
+			'3' => __( 'Sydney, Australia (Asia-Pacific)', 'digitaluna-technical-seo-assistant' ),
+			'4' => __( 'San Antonio, USA (North America)', 'digitaluna-technical-seo-assistant' ),
+			'5' => __( 'Mumbai, India (Asia)', 'digitaluna-technical-seo-assistant' ),
+			'6' => __( 'Hong Kong, China (Asia)', 'digitaluna-technical-seo-assistant' ),
+			'7' => __( 'Sao Paulo, Brazil (South America)', 'digitaluna-technical-seo-assistant' ),
 		);
 	}
 
@@ -90,11 +90,11 @@ class Pagespeed {
 	 */
 	public static function get_gtmetrix_connections() {
 		return array(
-			'unthrottled' => __( 'Unthrottled (Broadband)', 'ultimate-seo-assistant' ),
-			'cable'       => __( 'Cable (5/1 Mbps, 28ms)', 'ultimate-seo-assistant' ),
-			'lte'         => __( 'LTE Mobile (15/10 Mbps, 70ms)', 'ultimate-seo-assistant' ),
-			'4g'          => __( '4G Mobile (9/9 Mbps, 170ms)', 'ultimate-seo-assistant' ),
-			'3g'          => __( '3G Mobile (1.6/0.76 Mbps, 300ms)', 'ultimate-seo-assistant' ),
+			'unthrottled' => __( 'Unthrottled (Broadband)', 'digitaluna-technical-seo-assistant' ),
+			'cable'       => __( 'Cable (5/1 Mbps, 28ms)', 'digitaluna-technical-seo-assistant' ),
+			'lte'         => __( 'LTE Mobile (15/10 Mbps, 70ms)', 'digitaluna-technical-seo-assistant' ),
+			'4g'          => __( '4G Mobile (9/9 Mbps, 170ms)', 'digitaluna-technical-seo-assistant' ),
+			'3g'          => __( '3G Mobile (1.6/0.76 Mbps, 300ms)', 'digitaluna-technical-seo-assistant' ),
 		);
 	}
 
@@ -140,7 +140,7 @@ class Pagespeed {
 		$engine   = 'gtmetrix' === strtolower( (string) $engine ) ? 'gtmetrix' : 'psi';
 
 		if ( empty( $target ) || ! wp_http_validate_url( $target ) ) {
-			return new \WP_Error( 'invalid_url', __( 'Please enter a valid public URL to analyze.', 'ultimate-seo-assistant' ) );
+			return new \WP_Error( 'invalid_url', __( 'Please enter a valid public URL to analyze.', 'digitaluna-technical-seo-assistant' ) );
 		}
 
 		if ( 'gtmetrix' === $engine ) {
@@ -197,7 +197,7 @@ class Pagespeed {
 		if ( 200 !== $code || ! is_array( $body ) || empty( $body['lighthouseResult'] ) ) {
 			$api_message = isset( $body['error']['message'] )
 				? sanitize_text_field( (string) $body['error']['message'] )
-				: __( 'Unable to reach Google PageSpeed Insights API. Add a free API key below if rate-limited.', 'ultimate-seo-assistant' );
+				: __( 'Unable to reach Google PageSpeed Insights API. Add a free API key below if rate-limited.', 'digitaluna-technical-seo-assistant' );
 
 			return new \WP_Error( 'pagespeed_api_error', $api_message );
 		}
@@ -247,7 +247,7 @@ class Pagespeed {
 			'engine'          => 'psi',
 			'url'             => $target,
 			'strategy'        => $strategy,
-			'location'        => __( 'Google Lighthouse Lab', 'ultimate-seo-assistant' ),
+			'location'        => __( 'Google Lighthouse Lab', 'digitaluna-technical-seo-assistant' ),
 			'tested_at'       => current_time( 'mysql' ),
 			'grade'           => $grade,
 			'score'           => $score,
@@ -279,7 +279,7 @@ class Pagespeed {
 	private static function run_gtmetrix_test( $target, $strategy, $extra ) {
 		$api_key = trim( (string) Options::get( 'gtmetrix_api_key', '' ) );
 		if ( '' === $api_key ) {
-			return new \WP_Error( 'missing_gtmetrix_key', __( 'Please save your GTmetrix API v2.0 key below to run performance tests via GTmetrix.', 'ultimate-seo-assistant' ) );
+			return new \WP_Error( 'missing_gtmetrix_key', __( 'Please save your GTmetrix API v2.0 key below to run performance tests via GTmetrix.', 'digitaluna-technical-seo-assistant' ) );
 		}
 
 		$location   = sanitize_text_field( (string) ( $extra['location'] ?? Options::get( 'gtmetrix_location', '1' ) ) );
@@ -333,7 +333,7 @@ class Pagespeed {
 		if ( $start_code < 200 || $start_code >= 300 || ! is_array( $start_body ) || empty( $start_body['data']['id'] ) ) {
 			$err_msg = isset( $start_body['errors'][0]['detail'] )
 				? sanitize_text_field( (string) $start_body['errors'][0]['detail'] )
-				: __( 'GTmetrix API rejected the test request. Verify your API key and credits.', 'ultimate-seo-assistant' );
+				: __( 'GTmetrix API rejected the test request. Verify your API key and credits.', 'digitaluna-technical-seo-assistant' );
 			return new \WP_Error( 'gtmetrix_api_error', $err_msg );
 		}
 
@@ -368,7 +368,7 @@ class Pagespeed {
 			}
 
 			if ( 'error' === $state ) {
-				$err = sanitize_text_field( (string) ( $poll_body['data']['attributes']['error'] ?? __( 'GTmetrix test failed.', 'ultimate-seo-assistant' ) ) );
+				$err = sanitize_text_field( (string) ( $poll_body['data']['attributes']['error'] ?? __( 'GTmetrix test failed.', 'digitaluna-technical-seo-assistant' ) ) );
 				return new \WP_Error( 'gtmetrix_test_error', $err );
 			}
 
@@ -395,7 +395,7 @@ class Pagespeed {
 		}
 
 		if ( ! is_array( $report_data ) || empty( $report_data['attributes'] ) ) {
-			return new \WP_Error( 'gtmetrix_timeout', __( 'GTmetrix test is still queued on the remote location. Please try again in a moment.', 'ultimate-seo-assistant' ) );
+			return new \WP_Error( 'gtmetrix_timeout', __( 'GTmetrix test is still queued on the remote location. Please try again in a moment.', 'digitaluna-technical-seo-assistant' ) );
 		}
 
 		$a         = $report_data['attributes'];
@@ -656,112 +656,112 @@ class Pagespeed {
 
 		return array(
 			array(
-				'audit'    => __( 'Preload Largest Contentful Paint (LCP) Image', 'ultimate-seo-assistant' ),
+				'audit'    => __( 'Preload Largest Contentful Paint (LCP) Image', 'digitaluna-technical-seo-assistant' ),
 				'category' => 'LCP / Lighthouse',
 				'impact'   => 'High',
 				'passed'   => ! empty( $o['preload_lcp_image'] ),
 				'tab'      => 'media',
 			),
 			array(
-				'audit'    => __( 'Do Not Lazy Load Largest Contentful Paint Image', 'ultimate-seo-assistant' ),
+				'audit'    => __( 'Do Not Lazy Load Largest Contentful Paint Image', 'digitaluna-technical-seo-assistant' ),
 				'category' => 'LCP / Lighthouse',
 				'impact'   => 'High',
 				'passed'   => ! empty( $o['lazy_load_enabled'] ) && (int) $o['lazy_load_lcp_skip'] >= 1,
 				'tab'      => 'media',
 			),
 			array(
-				'audit'    => __( 'Use Explicit Width & Height on Image Elements (0.000 CLS)', 'ultimate-seo-assistant' ),
+				'audit'    => __( 'Use Explicit Width & Height on Image Elements (0.000 CLS)', 'digitaluna-technical-seo-assistant' ),
 				'category' => 'CLS / Lighthouse',
 				'impact'   => 'High',
 				'passed'   => ! empty( $o['add_image_dimensions'] ),
 				'tab'      => 'media',
 			),
 			array(
-				'audit'    => __( 'Serve Images in Next-Gen Formats (WebP)', 'ultimate-seo-assistant' ),
+				'audit'    => __( 'Serve Images in Next-Gen Formats (WebP)', 'digitaluna-technical-seo-assistant' ),
 				'category' => 'Media / Lighthouse',
 				'impact'   => 'High',
 				'passed'   => ! empty( $o['webp_enabled'] ) && Media::supports_webp(),
 				'tab'      => 'media',
 			),
 			array(
-				'audit'    => __( 'Defer Offscreen Images & Properly Size / Encode Images', 'ultimate-seo-assistant' ),
+				'audit'    => __( 'Defer Offscreen Images & Properly Size / Encode Images', 'digitaluna-technical-seo-assistant' ),
 				'category' => 'Media / Lighthouse',
 				'impact'   => 'High',
 				'passed'   => ! empty( $o['lazy_load_enabled'] ) && (int) $o['image_compression_level'] > 0,
 				'tab'      => 'media',
 			),
 			array(
-				'audit'    => __( 'Lazy Load Third-Party Resources with Facades (YouTube)', 'ultimate-seo-assistant' ),
+				'audit'    => __( 'Lazy Load Third-Party Resources with Facades (YouTube)', 'digitaluna-technical-seo-assistant' ),
 				'category' => 'TBT / Third-Party',
 				'impact'   => 'High',
 				'passed'   => ! empty( $o['youtube_facade'] ),
 				'tab'      => 'media',
 			),
 			array(
-				'audit'    => __( 'Eliminate Render-Blocking Resources (Defer JS & Inline Small CSS)', 'ultimate-seo-assistant' ),
+				'audit'    => __( 'Eliminate Render-Blocking Resources (Defer JS & Inline Small CSS)', 'digitaluna-technical-seo-assistant' ),
 				'category' => 'FCP / Lighthouse',
 				'impact'   => 'High',
 				'passed'   => ! empty( $o['defer_js'] ) && ( ! empty( $o['inline_small_css'] ) || ! empty( $o['preload_combined_css'] ) ),
 				'tab'      => 'frontend',
 			),
 			array(
-				'audit'    => __( 'Reduce JS Execution Time & Third-Party Impact (Delay Non-Critical JS)', 'ultimate-seo-assistant' ),
+				'audit'    => __( 'Reduce JS Execution Time & Third-Party Impact (Delay Non-Critical JS)', 'digitaluna-technical-seo-assistant' ),
 				'category' => 'TBT / INP',
 				'impact'   => 'High',
 				'passed'   => ! empty( $o['delay_js'] ),
 				'tab'      => 'frontend',
 			),
 			array(
-				'audit'    => __( 'Minify HTML & CSS', 'ultimate-seo-assistant' ),
+				'audit'    => __( 'Minify HTML & CSS', 'digitaluna-technical-seo-assistant' ),
 				'category' => 'Payload / Lighthouse',
 				'impact'   => 'Medium',
 				'passed'   => ! empty( $o['minify_html'] ) && ! empty( $o['minify_css'] ),
 				'tab'      => 'frontend',
 			),
 			array(
-				'audit'    => __( 'Ensure Text Remains Visible During Webfont Load (display=swap)', 'ultimate-seo-assistant' ),
+				'audit'    => __( 'Ensure Text Remains Visible During Webfont Load (display=swap)', 'digitaluna-technical-seo-assistant' ),
 				'category' => 'Fonts / Lighthouse',
 				'impact'   => 'Medium',
 				'passed'   => ! empty( $o['optimize_web_fonts'] ),
 				'tab'      => 'frontend',
 			),
 			array(
-				'audit'    => __( 'Preconnect to Required Origins & DNS Prefetch', 'ultimate-seo-assistant' ),
+				'audit'    => __( 'Preconnect to Required Origins & DNS Prefetch', 'digitaluna-technical-seo-assistant' ),
 				'category' => 'Network / Lighthouse',
 				'impact'   => 'Medium',
 				'passed'   => ! empty( $o['preconnect_urls'] ) || ! empty( $o['dns_prefetch_urls'] ),
 				'tab'      => 'frontend',
 			),
 			array(
-				'audit'    => __( 'Keep Request Counts Low (Disable Emojis, Embeds, Dashicons, Head Bloat)', 'ultimate-seo-assistant' ),
+				'audit'    => __( 'Keep Request Counts Low (Disable Emojis, Embeds, Dashicons, Head Bloat)', 'digitaluna-technical-seo-assistant' ),
 				'category' => 'Payload / Performance',
 				'impact'   => 'Medium',
 				'passed'   => ! empty( $o['disable_emojis'] ) && ( ! empty( $o['disable_embeds'] ) || ! empty( $o['disable_dashicons_frontend'] ) || ! empty( $o['clean_head_bloat'] ) ),
 				'tab'      => 'frontend',
 			),
 			array(
-				'audit'    => __( 'Enable Text Compression (GZIP + Vary: Accept-Encoding)', 'ultimate-seo-assistant' ),
+				'audit'    => __( 'Enable Text Compression (GZIP + Vary: Accept-Encoding)', 'digitaluna-technical-seo-assistant' ),
 				'category' => 'Server / Lighthouse',
 				'impact'   => 'High',
 				'passed'   => ! empty( $o['gzip_compression'] ),
 				'tab'      => 'environment',
 			),
 			array(
-				'audit'    => __( 'Serve Static Assets with Efficient Cache Policy (Expires, Immutable, ETag)', 'ultimate-seo-assistant' ),
+				'audit'    => __( 'Serve Static Assets with Efficient Cache Policy (Expires, Immutable, ETag)', 'digitaluna-technical-seo-assistant' ),
 				'category' => 'Server / Performance',
 				'impact'   => 'High',
 				'passed'   => ! empty( $o['browser_caching'] ),
 				'tab'      => 'environment',
 			),
 			array(
-				'audit'    => __( 'Enable HTTP Keep-Alive & Reduce Initial Server Response Time', 'ultimate-seo-assistant' ),
+				'audit'    => __( 'Enable HTTP Keep-Alive & Reduce Initial Server Response Time', 'digitaluna-technical-seo-assistant' ),
 				'category' => 'TTFB / Server',
 				'impact'   => 'Medium',
 				'passed'   => ! empty( $o['keep_alive'] ) || ! empty( $o['db_schedule_enabled'] ),
 				'tab'      => 'environment',
 			),
 			array(
-				'audit'    => __( 'Use a Content Delivery Network (CDN) for Static Assets', 'ultimate-seo-assistant' ),
+				'audit'    => __( 'Use a Content Delivery Network (CDN) for Static Assets', 'digitaluna-technical-seo-assistant' ),
 				'category' => 'Network / Performance',
 				'impact'   => 'Medium',
 				'passed'   => '' !== trim( (string) $o['cdn_url'] ),
@@ -861,7 +861,7 @@ class Pagespeed {
 			$grid .= '<text x="' . ( $pad_l - 8 ) . '" y="' . round( $yg + 3, 1 ) . '" text-anchor="end" font-size="10" fill="#64748b">' . $val . '</text>';
 		}
 
-		return '<svg viewBox="0 0 ' . $w . ' ' . $h . '" class="useoa-trend-svg" role="img" aria-label="Historical Performance and Structure Scores">'
+		return '<svg viewBox="0 0 ' . $w . ' ' . $h . '" class="dtseo-trend-svg" role="img" aria-label="Historical Performance and Structure Scores">'
 			. $grid
 			. '<polyline fill="none" stroke="#0ea66c" stroke-width="2" stroke-dasharray="4 3" points="' . implode( ' ', $struct_coords ) . '"/>'
 			. '<polyline fill="none" stroke="#0052cc" stroke-width="2.5" points="' . implode( ' ', $perf_coords ) . '"/>'
@@ -898,7 +898,7 @@ class Pagespeed {
 		}
 
 		$url          = (string) ( $result['url'] ?? home_url( '/' ) );
-		$suppress_key = 'useoa_alert_cool_' . substr( md5( $url ), 0, 12 );
+		$suppress_key = 'dtseo_alert_cool_' . substr( md5( $url ), 0, 12 );
 
 		$alerts = self::get_alert_log();
 		array_unshift(
@@ -920,8 +920,8 @@ class Pagespeed {
 				$to = (string) get_option( 'admin_email', '' );
 			}
 			if ( is_email( $to ) ) {
-				$subject = sprintf( '[Ultimate SEO Assistant Alert] Performance Regression on %s', wp_parse_url( $url, PHP_URL_HOST ) ?: home_url() );
-				$body    = "Ultimate SEO Assistant detected a performance regression:\n\n"
+				$subject = sprintf( '[Digitaluna Technical SEO Assistant Alert] Performance Regression on %s', wp_parse_url( $url, PHP_URL_HOST ) ?: home_url() );
+				$body    = "Digitaluna Technical SEO Assistant detected a performance regression:\n\n"
 					. 'URL: ' . $url . "\n"
 					. 'Grade: ' . (string) ( $result['grade'] ?? self::score_to_grade( $score ) ) . "\n"
 					. 'Performance Score: ' . $score . "/100\n"
@@ -934,7 +934,7 @@ class Pagespeed {
 			}
 		}
 
-		update_option( ULTIMATE_SEO_ASSISTANT_ALERTS_KEY, array_slice( $alerts, 0, self::MAX_ALERTS ), false );
+		update_option( DIGITALUNA_TECHNICAL_SEO_ASSISTANT_ALERTS_KEY, array_slice( $alerts, 0, self::MAX_ALERTS ), false );
 	}
 
 	/**
@@ -981,7 +981,7 @@ class Pagespeed {
 
 		$overview = self::get_page_overview( $history );
 		$lines    = array(
-			'Ultimate SEO Assistant Weekly Performance Digest',
+			'Digitaluna Technical SEO Assistant Weekly Performance Digest',
 			'Site: ' . get_bloginfo( 'name' ) . ' (' . home_url( '/' ) . ')',
 			sprintf(
 				'Overview (%d test runs): Typical %s (%d/100) | Best %s (%d) | Worst %s (%d)',
@@ -1013,7 +1013,7 @@ class Pagespeed {
 
 		wp_mail(
 			$to,
-			sprintf( '[Ultimate SEO Assistant] Weekly Performance Digest - %s', get_bloginfo( 'name' ) ),
+			sprintf( '[Digitaluna Technical SEO Assistant] Weekly Performance Digest - %s', get_bloginfo( 'name' ) ),
 			implode( "\n", $lines )
 		);
 	}
@@ -1070,7 +1070,7 @@ class Pagespeed {
 	 * @return array<int, array<string, mixed>>
 	 */
 	public static function get_history() {
-		$history = get_option( ULTIMATE_SEO_ASSISTANT_HISTORY_KEY, array() );
+		$history = get_option( DIGITALUNA_TECHNICAL_SEO_ASSISTANT_HISTORY_KEY, array() );
 		return is_array( $history ) ? $history : array();
 	}
 
@@ -1080,7 +1080,7 @@ class Pagespeed {
 	 * @return array<int, array<string, mixed>>
 	 */
 	public static function get_alert_log() {
-		$key  = defined( 'ULTIMATE_SEO_ASSISTANT_ALERTS_KEY' ) ? ULTIMATE_SEO_ASSISTANT_ALERTS_KEY : 'ultimate_seo_assistant_alert_log';
+		$key  = defined( 'DIGITALUNA_TECHNICAL_SEO_ASSISTANT_ALERTS_KEY' ) ? DIGITALUNA_TECHNICAL_SEO_ASSISTANT_ALERTS_KEY : 'digitaluna_technical_seo_assistant_alert_log';
 		$logs = get_option( $key, array() );
 		return is_array( $logs ) ? $logs : array();
 	}
@@ -1094,6 +1094,6 @@ class Pagespeed {
 		$history = self::get_history();
 		array_unshift( $history, $entry );
 		$history = array_slice( $history, 0, self::MAX_HISTORY );
-		update_option( ULTIMATE_SEO_ASSISTANT_HISTORY_KEY, $history, false );
+		update_option( DIGITALUNA_TECHNICAL_SEO_ASSISTANT_HISTORY_KEY, $history, false );
 	}
 }

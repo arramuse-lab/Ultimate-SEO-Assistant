@@ -1,16 +1,16 @@
 <?php
 /**
- * Centralized options schema, sanitization, and JSON import/export for Ultimate SEO Assistant.
+ * Centralized options schema, sanitization, and JSON import/export for Digitaluna Technical SEO Assistant.
  *
- * @package Ultimate_SEO_Assistant
+ * @package Digitaluna_Technical_SEO_Assistant
  */
 
-namespace Ultimate_SEO_Assistant;
+namespace Digitaluna_Technical_SEO_Assistant;
 
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Manages all Ultimate SEO Assistant plugin configuration inside a single wp_options row.
+ * Manages all Digitaluna Technical SEO Assistant plugin configuration inside a single wp_options row.
  */
 class Options {
 
@@ -162,7 +162,7 @@ class Options {
 			return self::$cache;
 		}
 
-		$saved = get_option( ULTIMATE_SEO_ASSISTANT_OPTION_KEY, array() );
+		$saved = get_option( DIGITALUNA_TECHNICAL_SEO_ASSISTANT_OPTION_KEY, array() );
 		if ( ! is_array( $saved ) ) {
 			$saved = array();
 		}
@@ -692,20 +692,20 @@ class Options {
 		}
 
 		if ( ! empty( $new['db_schedule_enabled'] ) ) {
-			if ( ! wp_next_scheduled( 'ultimate_seo_assistant_db_maintenance_cron' ) ) {
-				wp_schedule_event( time() + HOUR_IN_SECONDS, 'weekly', 'ultimate_seo_assistant_db_maintenance_cron' );
+			if ( ! wp_next_scheduled( 'digitaluna_technical_seo_assistant_db_maintenance_cron' ) ) {
+				wp_schedule_event( time() + HOUR_IN_SECONDS, 'weekly', 'digitaluna_technical_seo_assistant_db_maintenance_cron' );
 			}
 		} else {
-			wp_clear_scheduled_hook( 'ultimate_seo_assistant_db_maintenance_cron' );
+			wp_clear_scheduled_hook( 'digitaluna_technical_seo_assistant_db_maintenance_cron' );
 		}
 
 		// Schedule daily CSS disk garbage collection only when CSS disk features are enabled.
 		if ( ! empty( $new['minify_css'] ) || ! empty( $new['combine_css'] ) ) {
-			if ( ! wp_next_scheduled( 'ultimate_seo_assistant_assets_gc_cron' ) ) {
-				wp_schedule_event( time() + DAY_IN_SECONDS, 'daily', 'ultimate_seo_assistant_assets_gc_cron' );
+			if ( ! wp_next_scheduled( 'digitaluna_technical_seo_assistant_assets_gc_cron' ) ) {
+				wp_schedule_event( time() + DAY_IN_SECONDS, 'daily', 'digitaluna_technical_seo_assistant_assets_gc_cron' );
 			}
 		} else {
-			wp_clear_scheduled_hook( 'ultimate_seo_assistant_assets_gc_cron' );
+			wp_clear_scheduled_hook( 'digitaluna_technical_seo_assistant_assets_gc_cron' );
 		}
 
 		// Sync scheduled performance monitoring cron.
@@ -713,23 +713,23 @@ class Options {
 		$new_mon_freq = (string) ( $new['monitor_frequency'] ?? 'weekly' );
 		if ( ! empty( $new['monitor_enabled'] ) ) {
 			if ( $old_mon_freq !== $new_mon_freq ) {
-				wp_clear_scheduled_hook( 'ultimate_seo_assistant_monitor_cron' );
+				wp_clear_scheduled_hook( 'digitaluna_technical_seo_assistant_monitor_cron' );
 			}
-			if ( ! wp_next_scheduled( 'ultimate_seo_assistant_monitor_cron' ) ) {
-				$recurrence = 'monthly' === $new_mon_freq ? 'ultimate_seo_assistant_monthly' : $new_mon_freq;
-				wp_schedule_event( time() + HOUR_IN_SECONDS, $recurrence, 'ultimate_seo_assistant_monitor_cron' );
+			if ( ! wp_next_scheduled( 'digitaluna_technical_seo_assistant_monitor_cron' ) ) {
+				$recurrence = 'monthly' === $new_mon_freq ? 'digitaluna_technical_seo_assistant_monthly' : $new_mon_freq;
+				wp_schedule_event( time() + HOUR_IN_SECONDS, $recurrence, 'digitaluna_technical_seo_assistant_monitor_cron' );
 			}
 		} else {
-			wp_clear_scheduled_hook( 'ultimate_seo_assistant_monitor_cron' );
+			wp_clear_scheduled_hook( 'digitaluna_technical_seo_assistant_monitor_cron' );
 		}
 
 		// Sync weekly performance digest email cron.
 		if ( ! empty( $new['weekly_digest_enabled'] ) ) {
-			if ( ! wp_next_scheduled( 'ultimate_seo_assistant_weekly_digest_cron' ) ) {
-				wp_schedule_event( time() + DAY_IN_SECONDS, 'weekly', 'ultimate_seo_assistant_weekly_digest_cron' );
+			if ( ! wp_next_scheduled( 'digitaluna_technical_seo_assistant_weekly_digest_cron' ) ) {
+				wp_schedule_event( time() + DAY_IN_SECONDS, 'weekly', 'digitaluna_technical_seo_assistant_weekly_digest_cron' );
 			}
 		} else {
-			wp_clear_scheduled_hook( 'ultimate_seo_assistant_weekly_digest_cron' );
+			wp_clear_scheduled_hook( 'digitaluna_technical_seo_assistant_weekly_digest_cron' );
 		}
 
 		$asset_keys = array(
@@ -763,8 +763,8 @@ class Options {
 		}
 
 		$payload = array(
-			'plugin'   => 'ultimate-seo-assistant',
-			'version'  => ULTIMATE_SEO_ASSISTANT_VERSION,
+			'plugin'   => 'digitaluna-technical-seo-assistant',
+			'version'  => DIGITALUNA_TECHNICAL_SEO_ASSISTANT_VERSION,
 			'exported' => gmdate( 'c' ),
 			'settings' => $data,
 		);
@@ -791,7 +791,7 @@ class Options {
 		$settings['_active_tab'] = 'all';
 		$clean                   = self::sanitize( $settings );
 
-		update_option( ULTIMATE_SEO_ASSISTANT_OPTION_KEY, $clean, false );
+		update_option( DIGITALUNA_TECHNICAL_SEO_ASSISTANT_OPTION_KEY, $clean, false );
 		self::flush_cache();
 
 		return true;

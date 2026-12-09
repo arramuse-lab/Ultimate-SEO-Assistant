@@ -1,16 +1,16 @@
 /**
- * Ultimate SEO Assistant - Post Editor Search Appearance Metabox Live SERP Preview
+ * Digitaluna Technical SEO Assistant - Post Editor Search Appearance Metabox Live SERP Preview
  */
 (function () {
 	'use strict';
 
 	function initMetaboxPreview() {
-		var titleInput = document.getElementById('ultimate_seo_assistant_seo_title');
-		var descInput = document.getElementById('ultimate_seo_assistant_seo_desc');
-		var titlePreview = document.getElementById('useoa-serp-title');
-		var descPreview = document.getElementById('useoa-serp-desc');
-		var titleCount = document.getElementById('useoa-title-count');
-		var descCount = document.getElementById('useoa-desc-count');
+		var titleInput = document.getElementById('digitaluna_technical_seo_assistant_seo_title');
+		var descInput = document.getElementById('digitaluna_technical_seo_assistant_seo_desc');
+		var titlePreview = document.getElementById('dtseo-serp-title');
+		var descPreview = document.getElementById('dtseo-serp-desc');
+		var titleCount = document.getElementById('dtseo-title-count');
+		var descCount = document.getElementById('dtseo-desc-count');
 
 		if (titleInput && titlePreview && titleCount) {
 			titleInput.addEventListener('input', function () {

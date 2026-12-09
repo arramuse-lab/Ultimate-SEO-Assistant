@@ -1,15 +1,15 @@
 <p align="center">
-  <img src="admin/images/logo.png" alt="Ultimate SEO Assistant Logo" width="128" height="128">
+  <img src="admin/images/logo.png" alt="Digitaluna Technical SEO Assistant Logo" width="128" height="128">
 </p>
 
-<h1 align="center">Ultimate SEO Assistant</h1>
+<h1 align="center">Digitaluna Technical SEO Assistant</h1>
 
 <p align="center">
   Technical SEO, WordPress Core XML sitemap controls, Core Web Vitals optimization, universal PHP WebP image conversion, and Google PageSpeed Insights &amp; GTmetrix performance testing in one lightweight plugin.
 </p>
 
 <p align="center">
-  By <a href="https://github.com/arramuse-lab/ultimate-seo-assistant"><strong>Komara</strong></a>
+  By <a href="https://github.com/arramuse-lab/Ultimate-SEO-Assistant"><strong>Komara</strong></a>
 </p>
 
 <p align="center">
@@ -21,7 +21,7 @@
   <img src="https://img.shields.io/badge/Caching%20Conflicts-Zero-0B1A4A?style=flat-square" alt="Zero Caching Conflicts">
 </p>
 
-> **Disclaimer:** Ultimate SEO Assistant is an independent open-source WordPress plugin and is not affiliated with or endorsed by Google, Facebook or GTmetrix.
+> **Disclaimer:** Digitaluna Technical SEO Assistant is an independent open-source WordPress plugin and is not affiliated with or endorsed by Google, Facebook or GTmetrix.
 
 ---
 
@@ -31,8 +31,8 @@
 - **Zero Page Caching Conflicts:** Runs cleanly alongside NGINX FastCGI Cache, LiteSpeed Cache, Cloudflare APO, Varnish, or any caching plugin without touching `advanced-cache.php` or `object-cache.php`.
 - **Zero Custom REST API:** Uses native WordPress Settings API (`options.php`), `admin-post.php`, and nonce-verified `admin-ajax.php` with zero extra REST endpoints.
 - **Zero Frontend Stamps & Zero Telemetry:** Emits clean standard HTML resource hints, SEO metadata, and XML sitemaps, with no vendor attributes, no HTML comment stamps, no promotional banners, and no telemetry.
-- **Scoped Admin Interface:** Pure HTML, Vanilla CSS (strictly scoped to `.useoa-wrap` and `.useoa-metabox`), and Vanilla JS loaded only on plugin screens (zero React/SPA bundles, zero Chart.js overhead, pure inline SVG charts).
-- **Universal Hosting Compatibility:** Pure-PHP HTML and CSS minification (generated CSS stored strictly in `wp-content/uploads/ultimate-seo-assistant/`) plus native PHP `GD` / `Imagick` image compression and WebP conversion, with no external CLI binaries required.
+- **Scoped Admin Interface:** Pure HTML, Vanilla CSS (strictly scoped to `.dtseo-wrap` and `.dtseo-metabox`), and Vanilla JS loaded only on plugin screens (zero React/SPA bundles, zero Chart.js overhead, pure inline SVG charts).
+- **Universal Hosting Compatibility:** Pure-PHP HTML and CSS minification (generated CSS stored strictly in `wp-content/uploads/digitaluna-technical-seo-assistant/`) plus native PHP `GD` / `Imagick` image compression and WebP conversion, with no external CLI binaries required.
 - **5-Plugin SEO Auto-Yield:** Automatically pauses duplicate SEO meta, Schema output, and XML sitemap customization if Yoast SEO, Rank Math, All in One SEO, SEOPress, or The SEO Framework is active.
 
 ---
@@ -101,14 +101,14 @@
 
 ### 8. Tools, WP-CLI & Clean Uninstall
 - Portable **JSON Settings Export / Import** (auto-strips API keys and OAuth secrets by default) and **1-Click Reset to Defaults**.
-- Native **WP-CLI Commands** (`wp ultimate-seo-assistant status`, `clear-assets`, `db-cleanup`, `export`, `import`).
+- Native **WP-CLI Commands** (`wp digitaluna-technical-seo-assistant status`, `clear-assets`, `db-cleanup`, `export`, `import`).
 - Complete **Uninstall Cleanup** (`uninstall.php`) removing `.htaccess` markers, generated CSS assets, cron jobs, plugin options, alert logs, and post meta when deleted.
 
 ---
 
 ## Performance Recommendations Coverage Matrix
 
-| Performance Audit Category | Covered Recommendations | Ultimate SEO Assistant Module |
+| Performance Audit Category | Covered Recommendations | Digitaluna Technical SEO Assistant Module |
 | :--- | :--- | :--- |
 | **Core Web Vitals (LCP)** | Preload LCP image, Do not lazy-load LCP image, Reduce initial server response time | Media + Environment |
 | **Core Web Vitals (CLS)** | Explicit `width` & `height` on `<img>` elements, Font `display=swap` | Media + Frontend |
@@ -123,28 +123,28 @@
 ## Installation
 
 ### Option A: Upload Release ZIP (Recommended)
-1. Download the latest release archive from the [GitHub Releases](https://github.com/arramuse-lab/ultimate-seo-assistant/releases) page.
+1. Download the latest release archive from the [GitHub Releases](https://github.com/arramuse-lab/Ultimate-SEO-Assistant/releases) page.
 2. In your WordPress Admin dashboard, go to **Plugins > Add New > Upload Plugin**.
-3. Upload `ultimate-seo-assistant.zip`, click **Install Now**, and click **Activate**.
+3. Upload `digitaluna-technical-seo-assistant.zip`, click **Install Now**, and click **Activate**.
 4. Open **SEO Assistant** in the WordPress sidebar to configure Search Console, Search Appearance, XML Sitemap, Environment, Frontend, Media, and PageSpeed & GTmetrix settings.
 
 ### Option B: Manual / Git Clone
 ```bash
 cd wp-content/plugins
-git clone https://github.com/arramuse-lab/ultimate-seo-assistant.git ultimate-seo-assistant
+git clone https://github.com/arramuse-lab/Ultimate-SEO-Assistant.git digitaluna-technical-seo-assistant
 ```
-Then activate **Ultimate SEO Assistant** from **Plugins > Installed Plugins**.
+Then activate **Digitaluna Technical SEO Assistant** from **Plugins > Installed Plugins**.
 
 ---
 
 ## WP-CLI Commands
 
 ```bash
-wp ultimate-seo-assistant status
-wp ultimate-seo-assistant clear-assets
-wp ultimate-seo-assistant db-cleanup
-wp ultimate-seo-assistant export > ultimate-seo-assistant-settings.json
-wp ultimate-seo-assistant import ultimate-seo-assistant-settings.json
+wp digitaluna-technical-seo-assistant status
+wp digitaluna-technical-seo-assistant clear-assets
+wp digitaluna-technical-seo-assistant db-cleanup
+wp digitaluna-technical-seo-assistant export > digitaluna-technical-seo-assistant-settings.json
+wp digitaluna-technical-seo-assistant import digitaluna-technical-seo-assistant-settings.json
 ```
 
 ---
@@ -152,7 +152,7 @@ wp ultimate-seo-assistant import ultimate-seo-assistant-settings.json
 ## Requirements
 
 - WordPress **6.9** or higher
-- PHP **7.4** or higher (tested up to PHP 8.3 and WordPress 7.1)
+- PHP **7.4** or higher (tested up to PHP 8.3 and WordPress 7.2)
 - PHP `GD` or `Imagick` extension (optional, required only for image compression and WebP generation)
 
 ## License
