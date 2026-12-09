@@ -6,10 +6,18 @@
 	'use strict';
 
 	function loadYouTubeIframe(container) {
+		if (container.getAttribute('data-yt-loaded') === '1') {
+			return;
+		}
 		var videoId = container.getAttribute('data-yt-id');
 		if (!videoId) {
 			return;
 		}
+
+		container.setAttribute('data-yt-loaded', '1');
+		container.removeAttribute('data-yt-id');
+		container.removeAttribute('role');
+		container.removeAttribute('tabindex');
 
 		var iframe = document.createElement('iframe');
 		iframe.src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(videoId) + '?autoplay=1&rel=0';

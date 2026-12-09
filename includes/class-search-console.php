@@ -194,9 +194,13 @@ class Search_Console {
 		if ( ! is_wp_error( $response ) && 200 === (int) wp_remote_retrieve_response_code( $response ) ) {
 			$body = json_decode( (string) wp_remote_retrieve_body( $response ), true );
 			if ( is_array( $body ) && ! empty( $body['access_token'] ) ) {
+				$existing_tokens = get_option( self::TOKEN_OPTION, array() );
+				$prev_refresh    = is_array( $existing_tokens ) ? (string) ( $existing_tokens['refresh_token'] ?? '' ) : '';
+				$new_refresh     = ! empty( $body['refresh_token'] ) ? (string) $body['refresh_token'] : $prev_refresh;
+
 				$tokens = array(
 					'access_token'  => sanitize_text_field( (string) $body['access_token'] ),
-					'refresh_token' => sanitize_text_field( (string) ( $body['refresh_token'] ?? '' ) ),
+					'refresh_token' => sanitize_text_field( $new_refresh ),
 					'expires_at'    => time() + (int) ( $body['expires_in'] ?? 3500 ),
 					'connected_at'  => current_time( 'mysql' ),
 				);
@@ -426,14 +430,46 @@ class Search_Console {
 			);
 		}
 
-		$count = count( $rows );
+		$count       = count( $rows );
+		$total_ctr   = $impressions > 0 ? round( ( $clicks / $impressions ) * 100, 1 ) . '%' : '0%';
+		$avg_pos     = $count > 0 ? round( $pos_sum / $count, 1 ) : 0;
+
+		// Fetch true site-wide 28-day summary totals (without dimensions) so totals are not limited to the top 10 queries.
+		$summary_resp = wp_remote_post(
+			$endpoint,
+			array(
+				'timeout' => 20,
+				'headers' => array(
+					'Authorization' => 'Bearer ' . $token,
+					'Content-Type'  => 'application/json',
+				),
+				'body'    => wp_json_encode(
+					array(
+						'startDate' => $start,
+						'endDate'   => $end,
+					)
+				),
+			)
+		);
+
+		if ( ! is_wp_error( $summary_resp ) && 200 === (int) wp_remote_retrieve_response_code( $summary_resp ) ) {
+			$summary_body = json_decode( (string) wp_remote_retrieve_body( $summary_resp ), true );
+			$summary_row  = is_array( $summary_body['rows'][0] ?? null ) ? $summary_body['rows'][0] : null;
+			if ( is_array( $summary_row ) ) {
+				$clicks      = (int) ( $summary_row['clicks'] ?? $clicks );
+				$impressions = (int) ( $summary_row['impressions'] ?? $impressions );
+				$total_ctr   = round( (float) ( $summary_row['ctr'] ?? 0 ) * 100, 1 ) . '%';
+				$avg_pos     = round( (float) ( $summary_row['position'] ?? $avg_pos ), 1 );
+			}
+		}
+
 		$stats = array(
 			'fetched_at'  => current_time( 'mysql' ),
 			'period'      => $start . ' → ' . $end,
 			'clicks'      => $clicks,
 			'impressions' => $impressions,
-			'ctr'         => $impressions > 0 ? round( ( $clicks / $impressions ) * 100, 1 ) . '%' : '0%',
-			'position'    => $count > 0 ? round( $pos_sum / $count, 1 ) : 0,
+			'ctr'         => $total_ctr,
+			'position'    => $avg_pos,
 			'queries'     => $queries,
 		);
 

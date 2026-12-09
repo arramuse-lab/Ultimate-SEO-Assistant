@@ -268,7 +268,7 @@ class Admin {
 		$extra    = array(
 			'location'   => isset( $_POST['location'] ) ? sanitize_text_field( wp_unslash( $_POST['location'] ) ) : (string) Options::get( 'gtmetrix_location', '1' ),
 			'connection' => isset( $_POST['connection'] ) ? sanitize_key( wp_unslash( $_POST['connection'] ) ) : (string) Options::get( 'gtmetrix_connection', 'unthrottled' ),
-			'adblock'    => ! empty( $_POST['adblock'] ) ? 1 : (int) Options::get( 'gtmetrix_adblock', 0 ),
+			'adblock'    => isset( $_POST['adblock'] ) ? ( ! empty( $_POST['adblock'] ) ? 1 : 0 ) : (int) Options::get( 'gtmetrix_adblock', 0 ),
 		);
 
 		$result = Pagespeed::run_test( $url, $strategy, $engine, $extra );

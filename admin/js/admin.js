@@ -369,14 +369,17 @@
 				return;
 			}
 			var val = input.value || '';
-			if (navigator.clipboard && navigator.clipboard.writeText) {
-				navigator.clipboard.writeText(val).then(function () {
-					showToast('Copied to clipboard.', 'success');
-				});
-			} else {
+			var fallbackCopy = function () {
 				input.select();
 				document.execCommand('copy');
 				showToast('Copied to clipboard.', 'success');
+			};
+			if (navigator.clipboard && navigator.clipboard.writeText) {
+				navigator.clipboard.writeText(val).then(function () {
+					showToast('Copied to clipboard.', 'success');
+				}).catch(fallbackCopy);
+			} else {
+				fallbackCopy();
 			}
 		});
 	});

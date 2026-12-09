@@ -29,7 +29,7 @@ class Minifier {
 		$index        = 0;
 
 		// Protect <pre>, <code>, <textarea>, <script>, <style>, and conditional comments.
-		$protected_pattern = '/(<(?:pre|code|textarea|script|style)\b[^>]*>[\s\S]*?<\/(?:pre|code|textarea|script|style)>|<!--\[if[\s\S]*?<!\[endif\]-->)/i';
+		$protected_pattern = '/(<(pre|code|textarea|script|style)\b[^>]*>[\s\S]*?<\/\2>|<!--\[if[\s\S]*?<!\[endif\]-->)/i';
 
 		$html = preg_replace_callback(
 			$protected_pattern,
@@ -58,7 +58,7 @@ class Minifier {
 	}
 
 	/**
-	 * Minify CSS safely (preserves quoted strings, data URIs, and calc() operators).
+	 * Minify CSS safely (preserves quoted strings, data URIs, descendant pseudo-classes, and calc() operators).
 	 *
 	 * @param string $css      Raw CSS content.
 	 * @param string $base_url Optional source stylesheet URL for rebasing relative url().
@@ -73,13 +73,17 @@ class Minifier {
 			$css = self::rewrite_css_urls( $css, $base_url );
 		}
 
-		// Protect quoted strings and url(...) from aggressive whitespace stripping.
+		// Strip /* ... */ comments and protect quoted strings + url(...) in a single lexical pass
+		// so apostrophes/quotes inside comments never swallow CSS rules and /* inside strings stays intact.
 		$tokens = array();
 		$idx    = 0;
 
 		$css = preg_replace_callback(
-			'/(?:"(?:\\\\.|[^"\\\\])*"|\'(?:\\\\.|[^\'\\\\])*\'|url\(\s*[^)]+\s*\))/i',
+			'/\/\*[\s\S]*?\*\/|"(?:\\\\.|[^"\\\\])*"|\'(?:\\\\.|[^\'\\\\])*\'|url\(\s*(?:"(?:\\\\.|[^"\\\\])*"|\'(?:\\\\.|[^\'\\\\])*\'|[^)]+)\s*\)/i',
 			static function ( array $m ) use ( &$tokens, &$idx ): string {
+				if ( 0 === strpos( $m[0], '/*' ) ) {
+					return '';
+				}
 				$key            = '__DTSEO_CSS_' . ( $idx++ ) . '__';
 				$tokens[ $key ] = $m[0];
 				return $key;
@@ -87,25 +91,29 @@ class Minifier {
 			$css
 		) ?? $css;
 
-		// Strip /* ... */ comments.
-		$css = preg_replace( '/\/\*[\s\S]*?\*\//', '', $css ) ?? $css;
-
 		// Protect calc(...) / clamp(...) / min(...) / max(...) expressions so +/- spacing stays valid.
-		$css = preg_replace_callback(
+		$calc_tokens = array();
+		$css         = preg_replace_callback(
 			'/\b(?:calc|clamp|min|max)\((?:[^()]+|\((?:[^()]+|\([^()]*\))*\))*\)/i',
-			static function ( array $m ) use ( &$tokens, &$idx ): string {
-				$normalized     = preg_replace( '/\s+/', ' ', $m[0] ) ?? $m[0];
-				$key            = '__DTSEO_CSS_' . ( $idx++ ) . '__';
-				$tokens[ $key ] = $normalized;
+			static function ( array $m ) use ( &$calc_tokens, &$idx ): string {
+				$normalized          = preg_replace( '/\s+/', ' ', $m[0] ) ?? $m[0];
+				$key                 = '__DTSEO_CALC_' . ( $idx++ ) . '__';
+				$calc_tokens[ $key ] = $normalized;
 				return $key;
 			},
 			$css
 		) ?? $css;
 
-		// Collapse whitespace and trim around CSS punctuation.
+		// Collapse whitespace and trim around CSS punctuation while preserving space before ':'
+		// so descendant pseudo-class selectors (e.g. ".card :hover", ".nav :not(.active)") remain valid.
 		$css = preg_replace( '/\s+/', ' ', $css ) ?? $css;
-		$css = preg_replace( '/\s*([\{\};:,>~])\s*/', '$1', $css ) ?? $css;
+		$css = preg_replace( '/(?<!:)\s*([\{\};,>~])\s*/', '$1', $css ) ?? $css;
+		$css = preg_replace( '/:\s+(?=[^;\}])/', ':', $css ) ?? $css;
 		$css = str_replace( ';}', '}', $css );
+
+		if ( ! empty( $calc_tokens ) ) {
+			$css = strtr( $css, $calc_tokens );
+		}
 
 		if ( ! empty( $tokens ) ) {
 			$css = strtr( $css, $tokens );

@@ -314,6 +314,9 @@ class Media {
 		try {
 			if ( extension_loaded( 'imagick' ) && class_exists( '\Imagick' ) && method_exists( '\Imagick', 'queryFormats' ) && ! empty( \Imagick::queryFormats( 'WEBP' ) ) ) {
 				$im = new \Imagick( $filepath );
+				if ( method_exists( $im, 'autoOrient' ) ) {
+					$im->autoOrient();
+				}
 				$im->setImageFormat( 'webp' );
 				$im->setImageCompressionQuality( $quality );
 				$im->stripImage();
@@ -545,7 +548,7 @@ class Media {
 		) ?? $html;
 
 		$html = preg_replace_callback(
-			'/<img\b[^>]*src=["\']([^"\']+\.(?:jpe?g|png)(?:\?[^"\']*)?)["\'][^>]*>/i',
+			'/<img\b[^>]*\ssrc\s*=\s*["\']([^"\']+\.(?:jpe?g|png)(?:\?[^"\']*)?)["\'][^>]*>/i',
 			static function ( $m ) {
 				$img_tag = $m[0];
 				$src_url = html_entity_decode( $m[1], ENT_QUOTES, 'UTF-8' );
@@ -560,7 +563,46 @@ class Media {
 					return $img_tag;
 				}
 
-				$source = '<source type="image/webp" srcset="' . esc_url( $webp_url ) . '">';
+				$source_srcset = esc_url( $webp_url );
+				$sizes_attr    = '';
+
+				if ( preg_match( '/\ssrcset\s*=\s*(["\'])([^"\']+)\1/i', $img_tag, $srcset_m ) ) {
+					$raw_srcset    = html_entity_decode( $srcset_m[2], ENT_QUOTES, 'UTF-8' );
+					$webp_entries  = array();
+					$srcset_parts  = array_map( 'trim', explode( ',', $raw_srcset ) );
+
+					foreach ( $srcset_parts as $part ) {
+						if ( '' === $part ) {
+							continue;
+						}
+						$tokens = preg_split( '/\s+/', $part, 2 );
+						if ( ! is_array( $tokens ) || empty( $tokens[0] ) ) {
+							continue;
+						}
+						$cand_url = $tokens[0];
+						$desc     = isset( $tokens[1] ) ? ' ' . trim( $tokens[1] ) : '';
+						if ( ! preg_match( '/\.(?:jpe?g|png)(?:\?.*)?$/i', $cand_url ) ) {
+							continue;
+						}
+						$cand_local = Frontend::url_to_local_path( $cand_url );
+						if ( false !== $cand_local && file_exists( $cand_local . '.webp' ) ) {
+							$cand_webp = preg_replace( '/(\.(?:jpe?g|png))(\?.*)?$/i', '$1.webp$2', $cand_url );
+							if ( is_string( $cand_webp ) ) {
+								$webp_entries[] = esc_url( $cand_webp ) . esc_attr( $desc );
+							}
+						}
+					}
+
+					if ( ! empty( $webp_entries ) ) {
+						$source_srcset = implode( ', ', $webp_entries );
+						if ( preg_match( '/\ssizes\s*=\s*(["\'])([^"\']+)\1/i', $img_tag, $sizes_m ) ) {
+							$sizes_val  = html_entity_decode( $sizes_m[2], ENT_QUOTES, 'UTF-8' );
+							$sizes_attr = ' sizes="' . esc_attr( $sizes_val ) . '"';
+						}
+					}
+				}
+
+				$source = '<source type="image/webp" srcset="' . $source_srcset . '"' . $sizes_attr . '>';
 				return '<picture>' . $source . $img_tag . '</picture>';
 			},
 			$html
@@ -602,10 +644,10 @@ class Media {
 			'/<img\b[^>]*>/i',
 			static function ( $m ) use ( &$dim_cache ) {
 				$tag = $m[0];
-				if ( preg_match( '/\bwidth\s*=/i', $tag ) && preg_match( '/\bheight\s*=/i', $tag ) ) {
+				if ( preg_match( '/\swidth\s*=/i', $tag ) && preg_match( '/\sheight\s*=/i', $tag ) ) {
 					return $tag;
 				}
-				if ( ! preg_match( '/\bsrc=["\']([^"\']+)["\']/i', $tag, $src_m ) ) {
+				if ( ! preg_match( '/\ssrc\s*=\s*["\']([^"\']+)["\']/i', $tag, $src_m ) ) {
 					return $tag;
 				}
 
@@ -629,10 +671,10 @@ class Media {
 				$w   = $dim_cache[ $local ][0];
 				$h   = $dim_cache[ $local ][1];
 				$add = '';
-				if ( ! preg_match( '/\bwidth\s*=/i', $tag ) ) {
+				if ( ! preg_match( '/\swidth\s*=/i', $tag ) ) {
 					$add .= ' width="' . $w . '"';
 				}
-				if ( ! preg_match( '/\bheight\s*=/i', $tag ) ) {
+				if ( ! preg_match( '/\sheight\s*=/i', $tag ) ) {
 					$add .= ' height="' . $h . '"';
 				}
 
@@ -677,15 +719,15 @@ class Media {
 				$tag = $m[0];
 
 				// If an image is marked fetchpriority="high", remove any conflicting loading="lazy".
-				if ( preg_match( '/\bfetchpriority\s*=\s*["\']high["\']/i', $tag ) ) {
-					$tag = preg_replace( '/\s+\bloading\s*=\s*["\']lazy["\']/i', '', $tag ) ?? $tag;
+				if ( preg_match( '/\sfetchpriority\s*=\s*["\']high["\']/i', $tag ) ) {
+					$tag = preg_replace( '/\s+loading\s*=\s*["\']lazy["\']/i', '', $tag ) ?? $tag;
 				}
 
 				// Deduplicate repeated loading="..." or decoding="..." attributes (keep first occurrence).
 				foreach ( array( 'loading', 'decoding' ) as $attr ) {
 					$seen = false;
 					$tag  = preg_replace_callback(
-						'/\s+\b' . $attr . '\s*=\s*["\'][^"\']*["\']/i',
+						'/\s+' . $attr . '\s*=\s*["\'][^"\']*["\']/i',
 						static function ( $am ) use ( &$seen ) {
 							if ( $seen ) {
 								return '';
@@ -721,14 +763,14 @@ class Media {
 			return true;
 		}
 
-		if ( preg_match( '/\bsrc\s*=\s*["\']([^"\']+)["\']/i', $tag, $sm ) ) {
+		if ( preg_match( '/\ssrc\s*=\s*["\']([^"\']+)["\']/i', $tag, $sm ) ) {
 			$src = strtolower( html_entity_decode( $sm[1], ENT_QUOTES, 'UTF-8' ) );
 			if ( 0 === strpos( $src, 'data:' ) || false !== strpos( $src, '.svg' ) || false !== strpos( $src, 'gravatar.com/avatar' ) || false !== strpos( $src, 'facebook.com/tr' ) ) {
 				return true;
 			}
 		}
 
-		if ( preg_match( '/\bclass\s*=\s*["\']([^"\']+)["\']/i', $tag, $cm ) ) {
+		if ( preg_match( '/\sclass\s*=\s*["\']([^"\']+)["\']/i', $tag, $cm ) ) {
 			$cls = ' ' . strtolower( $cm[1] ) . ' ';
 			foreach ( array( ' avatar ', ' custom-logo ', ' site-logo ', ' emoji ', ' wp-smiley ' ) as $marker ) {
 				if ( false !== strpos( $cls, $marker ) ) {
@@ -737,7 +779,7 @@ class Media {
 			}
 		}
 
-		if ( preg_match( '/\bstyle\s*=\s*["\']([^"\']+)["\']/i', $tag, $stm ) ) {
+		if ( preg_match( '/\sstyle\s*=\s*["\']([^"\']+)["\']/i', $tag, $stm ) ) {
 			$style = strtolower( $stm[1] );
 			if ( false !== strpos( $style, 'display:none' ) || false !== strpos( $style, 'display: none' ) ) {
 				return true;
@@ -747,10 +789,10 @@ class Media {
 			}
 		}
 
-		if ( preg_match( '/\bwidth\s*=\s*["\']([0-9]+)["\']/i', $tag, $wm ) && (int) $wm[1] > 0 && (int) $wm[1] < 200 ) {
+		if ( preg_match( '/\swidth\s*=\s*["\']([0-9]+)["\']/i', $tag, $wm ) && (int) $wm[1] > 0 && (int) $wm[1] < 200 ) {
 			return true;
 		}
-		if ( preg_match( '/\bheight\s*=\s*["\']([0-9]+)["\']/i', $tag, $hm ) && (int) $hm[1] > 0 && (int) $hm[1] < 120 ) {
+		if ( preg_match( '/\sheight\s*=\s*["\']([0-9]+)["\']/i', $tag, $hm ) && (int) $hm[1] > 0 && (int) $hm[1] < 120 ) {
 			return true;
 		}
 
@@ -786,7 +828,7 @@ class Media {
 		$first_content_url = '';
 		$fallback_high_url = '';
 
-		if ( preg_match_all( '/<img\b[^>]*\bsrc\s*=\s*["\']([^"\']+)["\'][^>]*>/i', $scan_html, $imgs, PREG_SET_ORDER ) ) {
+		if ( preg_match_all( '/<img\b[^>]*\ssrc\s*=\s*["\']([^"\']+)["\'][^>]*>/i', $scan_html, $imgs, PREG_SET_ORDER ) ) {
 			foreach ( $imgs as $im ) {
 				$tag = $im[0];
 				$src = html_entity_decode( $im[1], ENT_QUOTES, 'UTF-8' );
@@ -794,7 +836,7 @@ class Media {
 					continue;
 				}
 
-				$is_high    = (bool) preg_match( '/\bfetchpriority\s*=\s*["\']high["\']/i', $tag );
+				$is_high    = (bool) preg_match( '/\sfetchpriority\s*=\s*["\']high["\']/i', $tag );
 				$is_non_lcp = self::is_non_lcp_image( $tag, false );
 
 				if ( $is_high && ! $is_non_lcp && '' === $high_priority_url ) {
@@ -802,13 +844,13 @@ class Media {
 					break;
 				}
 
-				if ( ! $is_non_lcp && '' === $featured_url && preg_match( '/\bclass\s*=\s*["\'][^"\']*\b(?:wp-post-image|attachment-post-thumbnail)\b/i', $tag ) ) {
+				if ( ! $is_non_lcp && '' === $featured_url && preg_match( '/\sclass\s*=\s*["\'][^"\']*\b(?:wp-post-image|attachment-post-thumbnail)\b/i', $tag ) ) {
 					$featured_url = $src;
 				}
 
 				if ( ! $is_non_lcp && '' === $first_content_url ) {
 					$skip = false;
-					if ( preg_match( '/\bclass=["\']([^"\']+)["\']/i', $tag, $cm ) ) {
+					if ( preg_match( '/\sclass\s*=\s*["\']([^"\']+)["\']/i', $tag, $cm ) ) {
 						$cls_list = preg_split( '/\s+/', trim( $cm[1] ) ) ?: array();
 						foreach ( $excluded as $ex ) {
 							if ( '' !== $ex && in_array( $ex, $cls_list, true ) ) {
@@ -822,7 +864,7 @@ class Media {
 					}
 				}
 
-				if ( $is_high && '' === $fallback_high_url && ! preg_match( '/\bwidth\s*=\s*["\']1["\']/i', $tag ) ) {
+				if ( $is_high && '' === $fallback_high_url && ! preg_match( '/\swidth\s*=\s*["\']1["\']/i', $tag ) ) {
 					$fallback_high_url = $src;
 				}
 			}
@@ -868,12 +910,12 @@ class Media {
 		}
 
 		return preg_replace_callback(
-			'/<iframe\b[^>]*src=["\'](?:https?:)?\/\/(?:www\.)?(?:youtube\.com|youtube-nocookie\.com)\/embed\/([a-zA-Z0-9_-]{11})(?:\?[^"\']*)?["\'][^>]*>\s*<\/iframe>/i',
+			'/<iframe\b[^>]*\ssrc\s*=\s*["\'](?:https?:)?\/\/(?:www\.)?(?:youtube\.com|youtube-nocookie\.com)\/embed\/([a-zA-Z0-9_-]{11})(?:\?[^"\']*)?["\'][^>]*>\s*<\/iframe>/i',
 			static function ( $m ) {
 				$tag      = $m[0];
 				$video_id = $m[1];
 				$title    = __( 'Play YouTube video', 'digitaluna-technical-seo-assistant' );
-				if ( preg_match( '/\btitle=["\']([^"\']+)["\']/i', $tag, $tm ) ) {
+				if ( preg_match( '/\stitle\s*=\s*["\']([^"\']+)["\']/i', $tag, $tm ) ) {
 					$title = html_entity_decode( $tm[1], ENT_QUOTES, 'UTF-8' );
 				}
 
@@ -892,7 +934,11 @@ class Media {
 	 * Register native browser Lazy Loading & LCP First-Image protection hooks.
 	 */
 	private function register_lazy_load_hooks(): void {
-		if ( Options::is_enabled( 'lazy_load_images' ) ) {
+		if (
+			Options::is_enabled( 'lazy_load_images' ) ||
+			Options::is_enabled( 'lazy_load_iframes' ) ||
+			Options::is_enabled( 'lazy_load_videos' )
+		) {
 			add_filter( 'the_content', array( $this, 'filter_html_media' ), 999 );
 		}
 		if ( Options::is_enabled( 'lazy_load_thumbnails' ) ) {
@@ -924,10 +970,12 @@ class Media {
 
 		$excluded_classes = (array) Options::get( 'lazy_load_exclude_classes', array() );
 		$lcp_skip_count   = (int) Options::get( 'lazy_load_lcp_skip', 1 );
-		$is_avatar_filter = function_exists( 'current_filter' ) && 'get_avatar' === current_filter();
+		$current_hook     = function_exists( 'current_filter' ) ? (string) current_filter() : '';
+		$is_avatar_filter = 'get_avatar' === $current_hook;
+		$process_images   = ( 'the_content' !== $current_hook ) || Options::is_enabled( 'lazy_load_images' );
 
 		// Process <img> tags.
-		if ( false !== stripos( $html, '<img' ) ) {
+		if ( $process_images && false !== stripos( $html, '<img' ) ) {
 			$html = preg_replace_callback(
 				'/<img\b[^>]*>/i',
 				function ( array $m ) use ( $excluded_classes, $lcp_skip_count, $is_avatar_filter ): string {
@@ -943,19 +991,19 @@ class Media {
 
 						// Protect above-the-fold LCP image(s): force eager + high fetchpriority.
 						if ( $this->image_counter <= $lcp_skip_count ) {
-							$tag = preg_replace( '/\s+\bloading\s*=\s*["\'][^"\']*["\']/i', '', $tag ) ?? $tag;
-							$tag = preg_replace( '/\s+\bdecoding\s*=\s*["\'][^"\']*["\']/i', '', $tag ) ?? $tag;
-							if ( ! preg_match( '/\bfetchpriority\s*=/i', $tag ) ) {
+							$tag = preg_replace( '/\s+loading\s*=\s*["\'][^"\']*["\']/i', '', $tag ) ?? $tag;
+							$tag = preg_replace( '/\s+decoding\s*=\s*["\'][^"\']*["\']/i', '', $tag ) ?? $tag;
+							if ( ! preg_match( '/\sfetchpriority\s*=/i', $tag ) ) {
 								$tag = preg_replace( '/<img\b/i', '<img fetchpriority="high" loading="eager" decoding="sync"', $tag, 1 ) ?? $tag;
 							}
 							return $tag;
 						}
 					}
 
-					if ( ! preg_match( '/\bloading\s*=/i', $tag ) ) {
+					if ( ! preg_match( '/\sloading\s*=/i', $tag ) ) {
 						$tag = preg_replace( '/<img\b/i', '<img loading="lazy"', $tag, 1 ) ?? $tag;
 					}
-					if ( ! preg_match( '/\bdecoding\s*=/i', $tag ) ) {
+					if ( ! preg_match( '/\sdecoding\s*=/i', $tag ) ) {
 						$tag = preg_replace( '/<img\b/i', '<img decoding="async"', $tag, 1 ) ?? $tag;
 					}
 

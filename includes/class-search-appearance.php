@@ -142,7 +142,34 @@ class Search_Appearance {
 	 * @return string
 	 */
 	public function resolve_title() {
-		if ( is_front_page() || is_home() ) {
+		if ( is_front_page() ) {
+			if ( is_singular() ) {
+				$front_post = get_queried_object();
+				if ( $front_post instanceof \WP_Post ) {
+					$custom = trim( (string) get_post_meta( $front_post->ID, '_digitaluna_technical_seo_assistant_seo_title', true ) );
+					if ( '' !== $custom ) {
+						return $this->parse_vars( $custom, $front_post );
+					}
+				}
+			}
+
+			$template = (string) Options::get( 'seo_home_title', '{site_title} {separator} {tagline}' );
+			return $this->parse_vars( $template );
+		}
+
+		if ( is_home() ) {
+			$posts_page_id = (int) get_option( 'page_for_posts', 0 );
+			$posts_page    = $posts_page_id > 0 ? get_post( $posts_page_id ) : null;
+			if ( $posts_page instanceof \WP_Post ) {
+				$custom = trim( (string) get_post_meta( $posts_page->ID, '_digitaluna_technical_seo_assistant_seo_title', true ) );
+				if ( '' !== $custom ) {
+					return $this->parse_vars( $custom, $posts_page );
+				}
+
+				$template = (string) Options::get( 'seo_page_title', '{title} {separator} {site_title}' );
+				return $this->parse_vars( $template, $posts_page );
+			}
+
 			$template = (string) Options::get( 'seo_home_title', '{site_title} {separator} {tagline}' );
 			return $this->parse_vars( $template );
 		}
@@ -177,9 +204,36 @@ class Search_Appearance {
 	public function resolve_description() {
 		$raw = '';
 
-		if ( is_front_page() || is_home() ) {
-			$template = (string) Options::get( 'seo_home_description', '{tagline}' );
-			$raw      = $this->parse_vars( $template );
+		if ( is_front_page() ) {
+			if ( is_singular() ) {
+				$front_post = get_queried_object();
+				if ( $front_post instanceof \WP_Post ) {
+					$custom = trim( (string) get_post_meta( $front_post->ID, '_digitaluna_technical_seo_assistant_seo_desc', true ) );
+					if ( '' !== $custom ) {
+						$raw = $this->parse_vars( $custom, $front_post );
+					}
+				}
+			}
+
+			if ( '' === $raw ) {
+				$template = (string) Options::get( 'seo_home_description', '{tagline}' );
+				$raw      = $this->parse_vars( $template );
+			}
+		} elseif ( is_home() ) {
+			$posts_page_id = (int) get_option( 'page_for_posts', 0 );
+			$posts_page    = $posts_page_id > 0 ? get_post( $posts_page_id ) : null;
+			if ( $posts_page instanceof \WP_Post ) {
+				$custom = trim( (string) get_post_meta( $posts_page->ID, '_digitaluna_technical_seo_assistant_seo_desc', true ) );
+				if ( '' !== $custom ) {
+					$raw = $this->parse_vars( $custom, $posts_page );
+				} else {
+					$template = (string) Options::get( 'seo_page_description', '{excerpt}' );
+					$raw      = $this->parse_vars( $template, $posts_page );
+				}
+			} else {
+				$template = (string) Options::get( 'seo_home_description', '{tagline}' );
+				$raw      = $this->parse_vars( $template );
+			}
 		} elseif ( is_singular() ) {
 			$post = get_queried_object();
 			if ( $post instanceof \WP_Post ) {
@@ -229,6 +283,17 @@ class Search_Appearance {
 		} elseif ( is_date() && Options::is_enabled( 'seo_noindex_date' ) ) {
 			$robots['noindex'] = true;
 			$robots['follow']  = true;
+		} elseif ( is_home() && ! is_front_page() ) {
+			$posts_page_id = (int) get_option( 'page_for_posts', 0 );
+			if ( $posts_page_id > 0 ) {
+				$post_noindex = ! empty( get_post_meta( $posts_page_id, '_digitaluna_technical_seo_assistant_seo_noindex', true ) );
+				if ( $post_noindex || Options::is_enabled( 'seo_page_noindex' ) ) {
+					$robots['noindex'] = true;
+				}
+				if ( ! empty( get_post_meta( $posts_page_id, '_digitaluna_technical_seo_assistant_seo_nofollow', true ) ) ) {
+					$robots['nofollow'] = true;
+				}
+			}
 		} elseif ( is_singular() ) {
 			$post = get_queried_object();
 			if ( $post instanceof \WP_Post ) {
@@ -550,7 +615,7 @@ class Search_Appearance {
 			<p class="dtseo-metabox-field">
 				<label for="digitaluna_technical_seo_assistant_seo_title">
 					<?php esc_html_e( 'SEO Title', 'digitaluna-technical-seo-assistant' ); ?>
-					<span id="dtseo-title-count" class="dtseo-metabox-count"><?php echo esc_html( strlen( $seo_title ) ); ?>/60</span>
+					<span id="dtseo-title-count" class="dtseo-metabox-count"><?php echo esc_html( (string) ( function_exists( 'mb_strlen' ) ? mb_strlen( $seo_title, 'UTF-8' ) : strlen( $seo_title ) ) ); ?>/60</span>
 				</label>
 				<input type="text" id="digitaluna_technical_seo_assistant_seo_title" name="digitaluna_technical_seo_assistant_seo_title" value="<?php echo esc_attr( $seo_title ); ?>" class="widefat" placeholder="<?php echo esc_attr( $preview_title ); ?>">
 			</p>
@@ -558,7 +623,7 @@ class Search_Appearance {
 			<p class="dtseo-metabox-field">
 				<label for="digitaluna_technical_seo_assistant_seo_desc">
 					<?php esc_html_e( 'Meta Description', 'digitaluna-technical-seo-assistant' ); ?>
-					<span id="dtseo-desc-count" class="dtseo-metabox-count"><?php echo esc_html( strlen( $seo_desc ) ); ?>/160</span>
+					<span id="dtseo-desc-count" class="dtseo-metabox-count"><?php echo esc_html( (string) ( function_exists( 'mb_strlen' ) ? mb_strlen( $seo_desc, 'UTF-8' ) : strlen( $seo_desc ) ) ); ?>/160</span>
 				</label>
 				<textarea id="digitaluna_technical_seo_assistant_seo_desc" name="digitaluna_technical_seo_assistant_seo_desc" rows="3" class="widefat" placeholder="<?php esc_attr_e( 'Summarize this page in 140-160 characters...', 'digitaluna-technical-seo-assistant' ); ?>"><?php echo esc_textarea( $seo_desc ); ?></textarea>
 			</p>
@@ -730,6 +795,14 @@ class Search_Appearance {
 			return (string) get_pagenum_link( $paged );
 		}
 
+		if ( is_home() && ! is_front_page() ) {
+			$posts_page_id = (int) get_option( 'page_for_posts', 0 );
+			if ( $posts_page_id > 0 ) {
+				$custom = trim( (string) get_post_meta( $posts_page_id, '_digitaluna_technical_seo_assistant_seo_canonical', true ) );
+				return '' !== $custom ? $custom : (string) get_permalink( $posts_page_id );
+			}
+		}
+
 		if ( is_front_page() || is_home() ) {
 			return trailingslashit( home_url( '/' ) );
 		}
@@ -755,6 +828,19 @@ class Search_Appearance {
 			return (string) get_author_posts_url( (int) get_queried_object_id() );
 		}
 
+		if ( is_date() ) {
+			$year = (int) get_query_var( 'year' );
+			if ( $year > 0 ) {
+				if ( is_day() ) {
+					return (string) get_day_link( $year, (int) get_query_var( 'monthnum' ), (int) get_query_var( 'day' ) );
+				}
+				if ( is_month() ) {
+					return (string) get_month_link( $year, (int) get_query_var( 'monthnum' ) );
+				}
+				return (string) get_year_link( $year );
+			}
+		}
+
 		return '';
 	}
 
@@ -768,6 +854,14 @@ class Search_Appearance {
 			$post = get_queried_object();
 			if ( $post instanceof \WP_Post && has_post_thumbnail( $post->ID ) ) {
 				$thumb = get_the_post_thumbnail_url( $post->ID, 'large' );
+				if ( is_string( $thumb ) && '' !== $thumb ) {
+					return $thumb;
+				}
+			}
+		} elseif ( is_home() && ! is_front_page() ) {
+			$posts_page_id = (int) get_option( 'page_for_posts', 0 );
+			if ( $posts_page_id > 0 && has_post_thumbnail( $posts_page_id ) ) {
+				$thumb = get_the_post_thumbnail_url( $posts_page_id, 'large' );
 				if ( is_string( $thumb ) && '' !== $thumb ) {
 					return $thumb;
 				}

@@ -25,6 +25,20 @@ class Fonts_Dns {
 	private $google_fonts_detected = false;
 
 	/**
+	 * Accumulated Google Fonts CSS2 family queries across passes.
+	 *
+	 * @var array<int, string>
+	 */
+	private $combined_css2_families = array();
+
+	/**
+	 * Accumulated Google Fonts CSS1 family queries across passes.
+	 *
+	 * @var array<int, string>
+	 */
+	private $combined_css1_families = array();
+
+	/**
 	 * Register native WordPress font and resource hint hooks on public views.
 	 */
 	public function register_hooks() {
@@ -64,10 +78,9 @@ class Fonts_Dns {
 		$css2_families   = array();
 		$css1_families   = array();
 		$matched_handles = array();
-		$own_handles     = array(
-			'digitaluna-technical-seo-assistant-google-fonts-css2',
-			'digitaluna-technical-seo-assistant-google-fonts-css',
-		);
+		$css2_handle     = 'digitaluna-technical-seo-assistant-google-fonts-css2';
+		$css1_handle     = 'digitaluna-technical-seo-assistant-google-fonts-css';
+		$own_handles     = array( $css2_handle, $css1_handle );
 
 		foreach ( $wp_styles->queue as $handle ) {
 			if ( in_array( $handle, $own_handles, true ) || ! isset( $wp_styles->registered[ $handle ] ) ) {
@@ -117,17 +130,31 @@ class Fonts_Dns {
 		}
 
 		if ( ! empty( $css2_families ) ) {
-			$unique_css2 = array_values( array_unique( $css2_families ) );
-			$url         = 'https://fonts.googleapis.com/css2?family=' . implode( '&family=', $unique_css2 ) . '&display=swap';
-			// phpcs:ignore WordPress.WP.EnqueuedResourceParameters.MissingVersion -- Google Fonts API ignores arbitrary version queries.
-			wp_enqueue_style( 'digitaluna-technical-seo-assistant-google-fonts-css2', esc_url_raw( $url ), array(), null );
+			$this->combined_css2_families = array_values( array_unique( array_merge( $this->combined_css2_families, $css2_families ) ) );
+			$url                          = esc_url_raw( 'https://fonts.googleapis.com/css2?family=' . implode( '&family=', $this->combined_css2_families ) . '&display=swap' );
+			if ( isset( $wp_styles->registered[ $css2_handle ] ) ) {
+				$wp_styles->registered[ $css2_handle ]->src = $url;
+				if ( ! in_array( $css2_handle, $wp_styles->queue, true ) ) {
+					wp_enqueue_style( $css2_handle );
+				}
+			} else {
+				// phpcs:ignore WordPress.WP.EnqueuedResourceParameters.MissingVersion -- Google Fonts API ignores arbitrary version queries.
+				wp_enqueue_style( $css2_handle, $url, array(), null );
+			}
 		}
 
 		if ( ! empty( $css1_families ) ) {
-			$unique_css1 = array_values( array_unique( $css1_families ) );
-			$url         = 'https://fonts.googleapis.com/css?family=' . rawurlencode( implode( '|', $unique_css1 ) ) . '&display=swap';
-			// phpcs:ignore WordPress.WP.EnqueuedResourceParameters.MissingVersion -- Google Fonts API ignores arbitrary version queries.
-			wp_enqueue_style( 'digitaluna-technical-seo-assistant-google-fonts-css', esc_url_raw( $url ), array(), null );
+			$this->combined_css1_families = array_values( array_unique( array_merge( $this->combined_css1_families, $css1_families ) ) );
+			$url                          = esc_url_raw( 'https://fonts.googleapis.com/css?family=' . rawurlencode( implode( '|', $this->combined_css1_families ) ) . '&display=swap' );
+			if ( isset( $wp_styles->registered[ $css1_handle ] ) ) {
+				$wp_styles->registered[ $css1_handle ]->src = $url;
+				if ( ! in_array( $css1_handle, $wp_styles->queue, true ) ) {
+					wp_enqueue_style( $css1_handle );
+				}
+			} else {
+				// phpcs:ignore WordPress.WP.EnqueuedResourceParameters.MissingVersion -- Google Fonts API ignores arbitrary version queries.
+				wp_enqueue_style( $css1_handle, $url, array(), null );
+			}
 		}
 	}
 

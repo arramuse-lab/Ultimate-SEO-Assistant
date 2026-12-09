@@ -31,15 +31,12 @@ class Frontend {
 	);
 
 	/**
-	 * Built-in JS handles never deferred or delayed.
+	 * Built-in JS handles never deferred to prevent core or plugin regressions.
 	 *
 	 * @var array<int, string>
 	 */
 	private $default_js_exclude = array(
 		'admin-bar',
-		'jquery',
-		'jquery-core',
-		'jquery-migrate',
 		'wp-i18n',
 		'wp-hooks',
 		'digitaluna-technical-seo-assistant-delay-loader',
@@ -258,17 +255,17 @@ class Frontend {
 		}
 
 		$excluded = array_merge(
-			array(
-				'admin-bar',
-				'digitaluna-technical-seo-assistant-delay-loader',
-				'digitaluna-technical-seo-assistant-youtube-facade',
-			),
+			$this->default_js_exclude,
 			(array) Options::get( 'defer_js_exclude', array() )
 		);
 		$excluded = (array) apply_filters( 'digitaluna_technical_seo_assistant_defer_js_exclude', $excluded );
 
-		if ( in_array( (string) $handle, $excluded, true ) ) {
-			return $tag;
+		$handle_str = (string) $handle;
+		foreach ( $excluded as $token ) {
+			$token = trim( (string) $token );
+			if ( '' !== $token && ( $token === $handle_str || false !== stripos( $src, $token ) ) ) {
+				return $tag;
+			}
 		}
 
 		if ( ! class_exists( '\WP_HTML_Tag_Processor' ) ) {
@@ -440,10 +437,17 @@ class Frontend {
 				continue;
 			}
 
+			// phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
+			$raw = @file_get_contents( $local );
+			if ( ! is_string( $raw ) || '' === trim( $raw ) || false !== stripos( $raw, '@import' ) ) {
+				continue;
+			}
+
 			$targets[]     = array(
 				'handle' => $handle,
 				'path'   => $local,
 				'url'    => self::normalize_asset_url( $obj->src ),
+				'raw'    => $raw,
 			);
 			$hash_inputs[] = $local . '|' . (int) filemtime( $local );
 		}
@@ -458,13 +462,8 @@ class Frontend {
 		if ( false === $bundle_url ) {
 			$combined = '';
 			foreach ( $targets as $item ) {
-				// phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
-				$raw = @file_get_contents( $item['path'] );
-				if ( ! is_string( $raw ) ) {
-					continue;
-				}
 				// Strip @charset rules that are only valid at top of file.
-				$raw       = preg_replace( '/@charset\s+["\'][^"\']+["\']\s*;/i', '', $raw ) ?? $raw;
+				$raw       = preg_replace( '/@charset\s+["\'][^"\']+["\']\s*;/i', '', $item['raw'] ) ?? $item['raw'];
 				$combined .= Minifier::minify_css( $raw, $item['url'] ) . "\n";
 			}
 
@@ -478,19 +477,28 @@ class Frontend {
 			}
 		}
 
-		// Suppress individual stylesheet <link> tags while preserving any attached inline styles.
+		// Collect any attached inline styles in order so they print after the combined stylesheet.
+		$collected_after = array();
 		foreach ( $targets as $item ) {
 			$handle = $item['handle'];
-			if ( ! empty( $wp_styles->registered[ $handle ]->extra['after'] ) ) {
-				$wp_styles->registered[ $handle ]->src = false;
-			} else {
-				wp_dequeue_style( $handle );
+			$after  = $wp_styles->get_data( $handle, 'after' );
+			if ( is_array( $after ) && ! empty( $after ) ) {
+				foreach ( $after as $inline_css ) {
+					if ( is_string( $inline_css ) && '' !== trim( $inline_css ) ) {
+						$collected_after[] = $inline_css;
+					}
+				}
 			}
+			wp_dequeue_style( $handle );
 		}
 
 		// Enqueue combined static CSS cleanly through WordPress Core.
 		// phpcs:ignore WordPress.WP.EnqueuedResourceParameters.MissingVersion -- Content-hashed filename provides cache busting.
 		wp_enqueue_style( 'digitaluna-technical-seo-assistant-combined-css', $bundle_url, array(), null, 'all' );
+
+		if ( ! empty( $collected_after ) ) {
+			wp_add_inline_style( 'digitaluna-technical-seo-assistant-combined-css', implode( "\n", $collected_after ) );
+		}
 	}
 
 	/**
@@ -539,6 +547,17 @@ class Frontend {
 
 			$obj = $wp_styles->registered[ $handle ];
 			if ( empty( $obj->src ) || ! is_string( $obj->src ) ) {
+				continue;
+			}
+
+			$skip = false;
+			foreach ( $excluded as $token ) {
+				if ( '' !== $token && ( $token === $handle || false !== strpos( $obj->src, $token ) ) ) {
+					$skip = true;
+					break;
+				}
+			}
+			if ( $skip ) {
 				continue;
 			}
 
@@ -722,7 +741,8 @@ class Frontend {
 		$processor = new \WP_HTML_Tag_Processor( $html );
 
 		while ( $processor->next_tag( 'SCRIPT' ) ) {
-			$type = $processor->get_attribute( 'type' );
+			$type      = $processor->get_attribute( 'type' );
+			$norm_type = '';
 			if ( is_string( $type ) && '' !== trim( $type ) ) {
 				$norm_type = strtolower( trim( $type ) );
 				if ( ! in_array( $norm_type, array( 'text/javascript', 'application/javascript', 'module' ), true ) ) {
@@ -772,6 +792,9 @@ class Frontend {
 				continue;
 			}
 
+			if ( 'module' === $norm_type ) {
+				$processor->set_attribute( 'data-dtseo-type', 'module' );
+			}
 			$processor->set_attribute( 'type', 'text/dtseo-delayed' );
 			if ( '' !== $src ) {
 				$processor->set_attribute( 'data-dtseo-src', $src );
