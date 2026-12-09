@@ -152,7 +152,7 @@ wp digitaluna-technical-seo-assistant import digitaluna-technical-seo-assistant-
 ## Requirements
 
 - WordPress **6.9** or higher
-- PHP **7.4** or higher (tested up to PHP 8.3 and WordPress 7.1)
+- PHP **7.4** or higher (tested up to PHP 8.3 and WordPress 7.2)
 - PHP `GD` or `Imagick` extension (optional, required only for image compression and WebP generation)
 
 ## License
