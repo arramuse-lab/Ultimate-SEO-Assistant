@@ -1,5 +1,5 @@
 /**
- * Ultimate SEO Assistant - Lightweight YouTube Facade Loader
+ * Digitaluna Technical SEO Assistant - Lightweight YouTube Facade Loader
  * Replaces placeholder thumbnails with privacy-enhanced YouTube embeds on click or keyboard activation.
  */
 (function () {
@@ -22,7 +22,7 @@
 	}
 
 	function initFacades() {
-		var facades = document.querySelectorAll('.useoa-yt-facade');
+		var facades = document.querySelectorAll('.dtseo-yt-facade');
 		if (!facades.length) {
 			return;
 		}

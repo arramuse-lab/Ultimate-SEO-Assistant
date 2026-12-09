@@ -5,10 +5,10 @@
  * Uses native WordPress style enqueuing (wp_enqueue_style / wp_dequeue_style) and
  * the core wp_resource_hints filter with zero raw stylesheet tags.
  *
- * @package Ultimate_SEO_Assistant
+ * @package Digitaluna_Technical_SEO_Assistant
  */
 
-namespace Ultimate_SEO_Assistant;
+namespace Digitaluna_Technical_SEO_Assistant;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -65,8 +65,8 @@ class Fonts_Dns {
 		$css1_families   = array();
 		$matched_handles = array();
 		$own_handles     = array(
-			'ultimate-seo-assistant-google-fonts-css2',
-			'ultimate-seo-assistant-google-fonts-css',
+			'digitaluna-technical-seo-assistant-google-fonts-css2',
+			'digitaluna-technical-seo-assistant-google-fonts-css',
 		);
 
 		foreach ( $wp_styles->queue as $handle ) {
@@ -120,14 +120,14 @@ class Fonts_Dns {
 			$unique_css2 = array_values( array_unique( $css2_families ) );
 			$url         = 'https://fonts.googleapis.com/css2?family=' . implode( '&family=', $unique_css2 ) . '&display=swap';
 			// phpcs:ignore WordPress.WP.EnqueuedResourceParameters.MissingVersion -- Google Fonts API ignores arbitrary version queries.
-			wp_enqueue_style( 'ultimate-seo-assistant-google-fonts-css2', esc_url_raw( $url ), array(), null );
+			wp_enqueue_style( 'digitaluna-technical-seo-assistant-google-fonts-css2', esc_url_raw( $url ), array(), null );
 		}
 
 		if ( ! empty( $css1_families ) ) {
 			$unique_css1 = array_values( array_unique( $css1_families ) );
 			$url         = 'https://fonts.googleapis.com/css?family=' . rawurlencode( implode( '|', $unique_css1 ) ) . '&display=swap';
 			// phpcs:ignore WordPress.WP.EnqueuedResourceParameters.MissingVersion -- Google Fonts API ignores arbitrary version queries.
-			wp_enqueue_style( 'ultimate-seo-assistant-google-fonts-css', esc_url_raw( $url ), array(), null );
+			wp_enqueue_style( 'digitaluna-technical-seo-assistant-google-fonts-css', esc_url_raw( $url ), array(), null );
 		}
 	}
 

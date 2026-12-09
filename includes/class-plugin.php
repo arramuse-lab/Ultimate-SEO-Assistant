@@ -2,10 +2,10 @@
 /**
  * Main plugin orchestrator wiring all non-cache SEO and speed optimization modules.
  *
- * @package Ultimate_SEO_Assistant
+ * @package Digitaluna_Technical_SEO_Assistant
  */
 
-namespace Ultimate_SEO_Assistant;
+namespace Digitaluna_Technical_SEO_Assistant;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -34,7 +34,7 @@ class Plugin {
 	}
 
 	/**
-	 * Wire up all Ultimate SEO Assistant modules (strictly zero page caching, zero REST API, zero telemetry).
+	 * Wire up all Digitaluna Technical SEO Assistant modules (strictly zero page caching, zero REST API, zero telemetry).
 	 */
 	public function init() {
 		// SEO & Search Engine modules.

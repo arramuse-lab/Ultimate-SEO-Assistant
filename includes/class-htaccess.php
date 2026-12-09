@@ -1,11 +1,11 @@
 <?php
 /**
- * Safe Apache / LiteSpeed .htaccess marker manager for Ultimate SEO Assistant.
+ * Safe Apache / LiteSpeed .htaccess marker manager for Digitaluna Technical SEO Assistant.
  *
- * @package Ultimate_SEO_Assistant
+ * @package Digitaluna_Technical_SEO_Assistant
  */
 
-namespace Ultimate_SEO_Assistant;
+namespace Digitaluna_Technical_SEO_Assistant;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -20,11 +20,11 @@ class Htaccess {
 	 * @var array<string, string>
 	 */
 	private static $markers = array(
-		'gzip'            => 'Ultimate SEO Assistant GZIP',
-		'browser_caching' => 'Ultimate SEO Assistant Browser Caching',
-		'keep_alive'      => 'Ultimate SEO Assistant Keep-Alive',
-		'https'           => 'Ultimate SEO Assistant HTTPS',
-		'webp'            => 'Ultimate SEO Assistant WebP',
+		'gzip'            => 'Digitaluna Technical SEO Assistant GZIP',
+		'browser_caching' => 'Digitaluna Technical SEO Assistant Browser Caching',
+		'keep_alive'      => 'Digitaluna Technical SEO Assistant Keep-Alive',
+		'https'           => 'Digitaluna Technical SEO Assistant HTTPS',
+		'webp'            => 'Digitaluna Technical SEO Assistant WebP',
 	);
 
 	/**
@@ -119,7 +119,7 @@ class Htaccess {
 	}
 
 	/**
-	 * Remove every Ultimate SEO Assistant marker block from .htaccess (used during uninstall/reset).
+	 * Remove every Digitaluna Technical SEO Assistant marker block from .htaccess (used during uninstall/reset).
 	 */
 	public static function remove_all_blocks() {
 		foreach ( array_keys( self::$markers ) as $block ) {

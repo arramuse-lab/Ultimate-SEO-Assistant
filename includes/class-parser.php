@@ -5,10 +5,10 @@
  * Strictly transforms HTML via WordPress Core's managed wp_template_enhancement_output_buffer
  * filter without opening unclosed output buffers or writing page caches.
  *
- * @package Ultimate_SEO_Assistant
+ * @package Digitaluna_Technical_SEO_Assistant
  */
 
-namespace Ultimate_SEO_Assistant;
+namespace Digitaluna_Technical_SEO_Assistant;
 
 defined( 'ABSPATH' ) || exit;
 

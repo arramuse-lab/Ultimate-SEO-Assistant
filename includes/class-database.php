@@ -2,10 +2,10 @@
 /**
  * Scheduled and on-demand WordPress database maintenance.
  *
- * @package Ultimate_SEO_Assistant
+ * @package Digitaluna_Technical_SEO_Assistant
  */
 
-namespace Ultimate_SEO_Assistant;
+namespace Digitaluna_Technical_SEO_Assistant;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -33,7 +33,7 @@ class Database {
 	 * Register cron hook for scheduled database maintenance.
 	 */
 	public function register_hooks(): void {
-		add_action( 'ultimate_seo_assistant_db_maintenance_cron', array( $this, 'run_scheduled' ) );
+		add_action( 'digitaluna_technical_seo_assistant_db_maintenance_cron', array( $this, 'run_scheduled' ) );
 	}
 
 	/**
@@ -106,7 +106,7 @@ class Database {
 			}
 		}
 
-		update_option( 'ultimate_seo_assistant_last_db_cleanup', current_time( 'mysql' ), false );
+		update_option( 'digitaluna_technical_seo_assistant_last_db_cleanup', current_time( 'mysql' ), false );
 
 		return $results;
 	}
@@ -324,7 +324,7 @@ class Database {
 			)
 		);
 
-		$excluded = (array) apply_filters( 'ultimate_seo_assistant_db_optimize_exclude_tables', array() );
+		$excluded = (array) apply_filters( 'digitaluna_technical_seo_assistant_db_optimize_exclude_tables', array() );
 		$count    = 0;
 
 		foreach ( $tables as $table ) {

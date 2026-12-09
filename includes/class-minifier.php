@@ -2,10 +2,10 @@
 /**
  * Pure-PHP HTML and CSS minifier with zero external vendor dependencies.
  *
- * @package Ultimate_SEO_Assistant
+ * @package Digitaluna_Technical_SEO_Assistant
  */
 
-namespace Ultimate_SEO_Assistant;
+namespace Digitaluna_Technical_SEO_Assistant;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -34,7 +34,7 @@ class Minifier {
 		$html = preg_replace_callback(
 			$protected_pattern,
 			static function ( array $matches ) use ( &$placeholders, &$index ): string {
-				$token                  = '<!--USEOA_HOLD_' . ( $index++ ) . '-->';
+				$token                  = '<!--DTSEO_HOLD_' . ( $index++ ) . '-->';
 				$placeholders[ $token ] = $matches[0];
 				return $token;
 			},
@@ -42,7 +42,7 @@ class Minifier {
 		) ?? $html;
 
 		// Remove standard HTML comments (keeping our temporary tokens).
-		$html = preg_replace( '/<!--(?!USEOA_HOLD_\d+-->)[\s\S]*?-->/', '', $html ) ?? $html;
+		$html = preg_replace( '/<!--(?!DTSEO_HOLD_\d+-->)[\s\S]*?-->/', '', $html ) ?? $html;
 
 		// Collapse redundant whitespace safely without gluing inline text nodes.
 		$html = preg_replace( '/[ \t]+/', ' ', $html ) ?? $html;
@@ -80,7 +80,7 @@ class Minifier {
 		$css = preg_replace_callback(
 			'/(?:"(?:\\\\.|[^"\\\\])*"|\'(?:\\\\.|[^\'\\\\])*\'|url\(\s*[^)]+\s*\))/i',
 			static function ( array $m ) use ( &$tokens, &$idx ): string {
-				$key            = '__USEOA_CSS_' . ( $idx++ ) . '__';
+				$key            = '__DTSEO_CSS_' . ( $idx++ ) . '__';
 				$tokens[ $key ] = $m[0];
 				return $key;
 			},
@@ -95,7 +95,7 @@ class Minifier {
 			'/\b(?:calc|clamp|min|max)\((?:[^()]+|\((?:[^()]+|\([^()]*\))*\))*\)/i',
 			static function ( array $m ) use ( &$tokens, &$idx ): string {
 				$normalized     = preg_replace( '/\s+/', ' ', $m[0] ) ?? $m[0];
-				$key            = '__USEOA_CSS_' . ( $idx++ ) . '__';
+				$key            = '__DTSEO_CSS_' . ( $idx++ ) . '__';
 				$tokens[ $key ] = $normalized;
 				return $key;
 			},

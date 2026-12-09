@@ -1,5 +1,5 @@
 /**
- * Ultimate SEO Assistant - Delayed Third-Party JavaScript Loader
+ * Digitaluna Technical SEO Assistant - Delayed Third-Party JavaScript Loader
  * Passive-only interaction trigger (bfcache-safe, zero unload listeners).
  */
 (function () {
@@ -18,17 +18,17 @@
 			window.removeEventListener(eventName, loadDelayedScripts, { passive: true });
 		});
 
-		var placeholders = document.querySelectorAll('script[type="text/useoa-delayed"]');
+		var placeholders = document.querySelectorAll('script[type="text/dtseo-delayed"]');
 		if (!placeholders.length) {
 			return;
 		}
 
 		placeholders.forEach(function (placeholder) {
 			var script = document.createElement('script');
-			var delayedSrc = placeholder.getAttribute('data-useoa-src');
+			var delayedSrc = placeholder.getAttribute('data-dtseo-src');
 
 			Array.prototype.slice.call(placeholder.attributes).forEach(function (attr) {
-				if (attr.name === 'type' || attr.name === 'data-useoa-src') {
+				if (attr.name === 'type' || attr.name === 'data-dtseo-src') {
 					return;
 				}
 				if (delayedSrc && attr.name === 'async') {

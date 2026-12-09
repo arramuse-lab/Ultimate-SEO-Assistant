@@ -6,10 +6,10 @@
  * wp_add_inline_style, WP_HTML_Tag_Processor) with zero raw <script>/<style>/<link rel="stylesheet">
  * tags and zero generated JavaScript files on disk.
  *
- * @package Ultimate_SEO_Assistant
+ * @package Digitaluna_Technical_SEO_Assistant
  */
 
-namespace Ultimate_SEO_Assistant;
+namespace Digitaluna_Technical_SEO_Assistant;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -26,8 +26,8 @@ class Frontend {
 	private $default_css_exclude = array(
 		'admin-bar',
 		'dashicons',
-		'ultimate-seo-assistant-combined-css',
-		'ultimate-seo-assistant-youtube-facade',
+		'digitaluna-technical-seo-assistant-combined-css',
+		'digitaluna-technical-seo-assistant-youtube-facade',
 	);
 
 	/**
@@ -42,8 +42,8 @@ class Frontend {
 		'jquery-migrate',
 		'wp-i18n',
 		'wp-hooks',
-		'ultimate-seo-assistant-delay-loader',
-		'ultimate-seo-assistant-youtube-facade',
+		'digitaluna-technical-seo-assistant-delay-loader',
+		'digitaluna-technical-seo-assistant-youtube-facade',
 	);
 
 	/**
@@ -51,7 +51,7 @@ class Frontend {
 	 */
 	public function register_hooks() {
 		// Daily disk cap check for generated CSS files (only scheduled when CSS disk features are enabled).
-		add_action( 'ultimate_seo_assistant_assets_gc_cron', array( Assets_Store::class, 'maybe_garbage_collect' ) );
+		add_action( 'digitaluna_technical_seo_assistant_assets_gc_cron', array( Assets_Store::class, 'maybe_garbage_collect' ) );
 
 		// Disable emojis globally (head + feeds + email + TinyMCE) when enabled.
 		if ( Options::is_enabled( 'disable_emojis' ) ) {
@@ -119,10 +119,10 @@ class Frontend {
 	 */
 	public function enqueue_delay_loader() {
 		wp_enqueue_script(
-			'ultimate-seo-assistant-delay-loader',
-			ULTIMATE_SEO_ASSISTANT_URL . 'assets/js/delay-loader.js',
+			'digitaluna-technical-seo-assistant-delay-loader',
+			DIGITALUNA_TECHNICAL_SEO_ASSISTANT_URL . 'assets/js/delay-loader.js',
 			array(),
-			ULTIMATE_SEO_ASSISTANT_VERSION,
+			DIGITALUNA_TECHNICAL_SEO_ASSISTANT_VERSION,
 			array(
 				'in_footer' => true,
 				'strategy'  => 'defer',
@@ -260,12 +260,12 @@ class Frontend {
 		$excluded = array_merge(
 			array(
 				'admin-bar',
-				'ultimate-seo-assistant-delay-loader',
-				'ultimate-seo-assistant-youtube-facade',
+				'digitaluna-technical-seo-assistant-delay-loader',
+				'digitaluna-technical-seo-assistant-youtube-facade',
 			),
 			(array) Options::get( 'defer_js_exclude', array() )
 		);
-		$excluded = (array) apply_filters( 'ultimate_seo_assistant_defer_js_exclude', $excluded );
+		$excluded = (array) apply_filters( 'digitaluna_technical_seo_assistant_defer_js_exclude', $excluded );
 
 		if ( in_array( (string) $handle, $excluded, true ) ) {
 			return $tag;
@@ -305,8 +305,8 @@ class Frontend {
 
 		static $inlined_total = 0;
 
-		$max_bytes       = (int) apply_filters( 'ultimate_seo_assistant_inline_css_max_bytes', 4096 );
-		$max_total_bytes = (int) apply_filters( 'ultimate_seo_assistant_inline_css_max_total_bytes', 16384 );
+		$max_bytes       = (int) apply_filters( 'digitaluna_technical_seo_assistant_inline_css_max_bytes', 4096 );
+		$max_total_bytes = (int) apply_filters( 'digitaluna_technical_seo_assistant_inline_css_max_total_bytes', 16384 );
 		$excluded        = array_merge(
 			$this->default_css_exclude,
 			(array) Options::get( 'minify_css_exclude', array() )
@@ -400,7 +400,7 @@ class Frontend {
 			$this->default_css_exclude,
 			(array) Options::get( 'combine_css_exclude', array() )
 		);
-		$excluded_tokens = (array) apply_filters( 'ultimate_seo_assistant_combine_css_exclude', $excluded_tokens );
+		$excluded_tokens = (array) apply_filters( 'digitaluna_technical_seo_assistant_combine_css_exclude', $excluded_tokens );
 
 		$targets     = array();
 		$hash_inputs = array();
@@ -490,7 +490,7 @@ class Frontend {
 
 		// Enqueue combined static CSS cleanly through WordPress Core.
 		// phpcs:ignore WordPress.WP.EnqueuedResourceParameters.MissingVersion -- Content-hashed filename provides cache busting.
-		wp_enqueue_style( 'ultimate-seo-assistant-combined-css', $bundle_url, array(), null, 'all' );
+		wp_enqueue_style( 'digitaluna-technical-seo-assistant-combined-css', $bundle_url, array(), null, 'all' );
 	}
 
 	/**
@@ -503,7 +503,7 @@ class Frontend {
 	 * @return string
 	 */
 	public function maybe_preload_combined_css( $html, $handle = '', $href = '', $media = '' ) {
-		if ( 'ultimate-seo-assistant-combined-css' !== (string) $handle || ! is_string( $href ) || '' === $href ) {
+		if ( 'digitaluna-technical-seo-assistant-combined-css' !== (string) $handle || ! is_string( $href ) || '' === $href ) {
 			return (string) $html;
 		}
 
@@ -524,7 +524,7 @@ class Frontend {
 			$this->default_css_exclude,
 			(array) Options::get( 'minify_css_exclude', array() )
 		);
-		$excluded = (array) apply_filters( 'ultimate_seo_assistant_minify_css_exclude', $excluded );
+		$excluded = (array) apply_filters( 'digitaluna_technical_seo_assistant_minify_css_exclude', $excluded );
 
 		$assets_dir      = Assets_Store::dir();
 		$assets_dir_real = '' !== $assets_dir ? realpath( $assets_dir ) : false;
@@ -642,7 +642,7 @@ class Frontend {
 		}
 
 		$plugins_url_path = (string) wp_parse_url( plugins_url(), PHP_URL_PATH );
-		$plugins_dir      = dirname( untrailingslashit( plugin_dir_path( ULTIMATE_SEO_ASSISTANT_FILE ) ) );
+		$plugins_dir      = dirname( untrailingslashit( plugin_dir_path( DIGITALUNA_TECHNICAL_SEO_ASSISTANT_FILE ) ) );
 		if ( '' !== $plugins_url_path && '' !== $plugins_dir ) {
 			$mappings[] = array(
 				'url_path' => $plugins_url_path,
@@ -734,10 +734,10 @@ class Frontend {
 			$id   = (string) ( $processor->get_attribute( 'id' ) ?? '' );
 			$body = method_exists( $processor, 'get_modifiable_text' ) ? (string) $processor->get_modifiable_text() : '';
 
-			// Never delay core jQuery or Ultimate SEO Assistant own scripts.
+			// Never delay core jQuery or Digitaluna Technical SEO Assistant own scripts.
 			if (
-				preg_match( '/jquery(?:-core|-migrate)?(?:\.min)?\.js|ultimate-seo-assistant/i', $src ) ||
-				preg_match( '/jquery(?:-core|-migrate)?|ultimate-seo-assistant/i', $id )
+				preg_match( '/jquery(?:-core|-migrate)?(?:\.min)?\.js|digitaluna-technical-seo-assistant/i', $src ) ||
+				preg_match( '/jquery(?:-core|-migrate)?|digitaluna-technical-seo-assistant/i', $id )
 			) {
 				continue;
 			}
@@ -772,9 +772,9 @@ class Frontend {
 				continue;
 			}
 
-			$processor->set_attribute( 'type', 'text/useoa-delayed' );
+			$processor->set_attribute( 'type', 'text/dtseo-delayed' );
 			if ( '' !== $src ) {
-				$processor->set_attribute( 'data-useoa-src', $src );
+				$processor->set_attribute( 'data-dtseo-src', $src );
 				$processor->remove_attribute( 'src' );
 			}
 		}

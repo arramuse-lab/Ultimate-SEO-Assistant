@@ -1,7 +1,7 @@
 /**
- * Ultimate SEO Assistant - Lightweight YouTube Facade Styles
+ * Digitaluna Technical SEO Assistant - Lightweight YouTube Facade Styles
  */
-.useoa-yt-facade {
+.dtseo-yt-facade {
 	position: relative;
 	display: block;
 	width: 100%;
@@ -12,14 +12,14 @@
 	border-radius: 8px;
 }
 
-.useoa-yt-facade img {
+.dtseo-yt-facade img {
 	width: 100%;
 	height: 100%;
 	object-fit: cover;
 	display: block;
 }
 
-.useoa-yt-play {
+.dtseo-yt-play {
 	position: absolute;
 	top: 50%;
 	left: 50%;
@@ -30,7 +30,7 @@
 	border-radius: 12px;
 }
 
-.useoa-yt-play::before {
+.dtseo-yt-play::before {
 	content: "";
 	position: absolute;
 	top: 50%;
@@ -41,7 +41,7 @@
 	border-color: transparent transparent transparent #ffffff;
 }
 
-.useoa-yt-facade iframe {
+.dtseo-yt-facade iframe {
 	position: absolute;
 	inset: 0;
 	width: 100%;

@@ -5,10 +5,10 @@
  *
  * Zero external shell binary dependencies, compatible with all WordPress hosting environments.
  *
- * @package Ultimate_SEO_Assistant
+ * @package Digitaluna_Technical_SEO_Assistant
  */
 
-namespace Ultimate_SEO_Assistant;
+namespace Digitaluna_Technical_SEO_Assistant;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -70,17 +70,17 @@ class Media {
 	 */
 	public function enqueue_youtube_facade_assets() {
 		wp_enqueue_style(
-			'ultimate-seo-assistant-youtube-facade',
-			ULTIMATE_SEO_ASSISTANT_URL . 'assets/css/youtube-facade.css',
+			'digitaluna-technical-seo-assistant-youtube-facade',
+			DIGITALUNA_TECHNICAL_SEO_ASSISTANT_URL . 'assets/css/youtube-facade.css',
 			array(),
-			ULTIMATE_SEO_ASSISTANT_VERSION
+			DIGITALUNA_TECHNICAL_SEO_ASSISTANT_VERSION
 		);
 
 		wp_enqueue_script(
-			'ultimate-seo-assistant-youtube-facade',
-			ULTIMATE_SEO_ASSISTANT_URL . 'assets/js/youtube-facade.js',
+			'digitaluna-technical-seo-assistant-youtube-facade',
+			DIGITALUNA_TECHNICAL_SEO_ASSISTANT_URL . 'assets/js/youtube-facade.js',
 			array(),
-			ULTIMATE_SEO_ASSISTANT_VERSION,
+			DIGITALUNA_TECHNICAL_SEO_ASSISTANT_VERSION,
 			array(
 				'in_footer' => true,
 				'strategy'  => 'defer',
@@ -202,7 +202,7 @@ class Media {
 		if ( extension_loaded( 'gd' ) && function_exists( 'gd_info' ) ) {
 			$drivers[] = 'GD';
 		}
-		return empty( $drivers ) ? __( 'None', 'ultimate-seo-assistant' ) : implode( ' + ', $drivers );
+		return empty( $drivers ) ? __( 'None', 'digitaluna-technical-seo-assistant' ) : implode( ' + ', $drivers );
 	}
 
 	/**
@@ -269,8 +269,8 @@ class Media {
 				$ext_mime = 'image/jpeg';
 			}
 
-			$tmp   = preg_replace( '/(\.[^.]+)$/', '.useoa-tmp$1', $path );
-			$tmp   = ( is_string( $tmp ) && $tmp !== $path ) ? $tmp : ( $path . '.useoa-tmp.jpg' );
+			$tmp   = preg_replace( '/(\.[^.]+)$/', '.dtseo-tmp$1', $path );
+			$tmp   = ( is_string( $tmp ) && $tmp !== $path ) ? $tmp : ( $path . '.dtseo-tmp.jpg' );
 			$saved = $editor->save( $tmp, $ext_mime );
 			if ( ! is_wp_error( $saved ) && ! empty( $saved['path'] ) && file_exists( $saved['path'] ) ) {
 				$after = (int) filesize( $saved['path'] );
@@ -286,7 +286,7 @@ class Media {
 		}
 
 		// Mark processed even if original was already optimal so batch optimization advances.
-		update_post_meta( $attachment_id, '_ultimate_seo_assistant_optimized', $level );
+		update_post_meta( $attachment_id, '_digitaluna_technical_seo_assistant_optimized', $level );
 		return true;
 	}
 
@@ -401,7 +401,7 @@ class Media {
 			}
 		}
 
-		update_post_meta( $attachment_id, '_ultimate_seo_assistant_webp_generated', 1 );
+		update_post_meta( $attachment_id, '_digitaluna_technical_seo_assistant_webp_generated', 1 );
 		return $created;
 	}
 
@@ -451,14 +451,14 @@ class Media {
 		$compressed = (int) $wpdb->get_var(
 			$wpdb->prepare(
 				"SELECT COUNT(DISTINCT post_id) FROM {$wpdb->postmeta} WHERE meta_key = %s",
-				'_ultimate_seo_assistant_optimized'
+				'_digitaluna_technical_seo_assistant_optimized'
 			)
 		);
 
 		$webp = (int) $wpdb->get_var(
 			$wpdb->prepare(
 				"SELECT COUNT(DISTINCT post_id) FROM {$wpdb->postmeta} WHERE meta_key = %s",
-				'_ultimate_seo_assistant_webp_generated'
+				'_digitaluna_technical_seo_assistant_webp_generated'
 			)
 		);
 		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
@@ -478,7 +478,7 @@ class Media {
 	 * @return array{processed:int,remaining:int,done:bool}
 	 */
 	public function process_batch( string $mode, int $limit = 5 ): array {
-		$meta_key = 'webp' === $mode ? '_ultimate_seo_assistant_webp_generated' : '_ultimate_seo_assistant_optimized';
+		$meta_key = 'webp' === $mode ? '_digitaluna_technical_seo_assistant_webp_generated' : '_digitaluna_technical_seo_assistant_optimized';
 
 		$query = new \WP_Query(
 			array(
@@ -537,7 +537,7 @@ class Media {
 		$html      = preg_replace_callback(
 			'/<(picture|script|noscript|template)\b[^>]*>[\s\S]*?<\/\1>/i',
 			static function ( $m ) use ( &$protected, &$idx ) {
-				$token               = '<!--USEOA_PIC_' . ( $idx++ ) . '-->';
+				$token               = '<!--DTSEO_PIC_' . ( $idx++ ) . '-->';
 				$protected[ $token ] = $m[0];
 				return $token;
 			},
@@ -589,7 +589,7 @@ class Media {
 		$html      = preg_replace_callback(
 			'/<(script|noscript|template)\b[^>]*>[\s\S]*?<\/\1>/i',
 			static function ( $m ) use ( &$protected, &$idx ) {
-				$token               = '<!--USEOA_DIM_' . ( $idx++ ) . '-->';
+				$token               = '<!--DTSEO_DIM_' . ( $idx++ ) . '-->';
 				$protected[ $token ] = $m[0];
 				return $token;
 			},
@@ -664,7 +664,7 @@ class Media {
 		$html      = preg_replace_callback(
 			'/<(script|noscript|template)\b[^>]*>[\s\S]*?<\/\1>/i',
 			static function ( $m ) use ( &$protected, &$idx ) {
-				$token               = '<!--USEOA_NORM_' . ( $idx++ ) . '-->';
+				$token               = '<!--DTSEO_NORM_' . ( $idx++ ) . '-->';
 				$protected[ $token ] = $m[0];
 				return $token;
 			},
@@ -872,16 +872,16 @@ class Media {
 			static function ( $m ) {
 				$tag      = $m[0];
 				$video_id = $m[1];
-				$title    = __( 'Play YouTube video', 'ultimate-seo-assistant' );
+				$title    = __( 'Play YouTube video', 'digitaluna-technical-seo-assistant' );
 				if ( preg_match( '/\btitle=["\']([^"\']+)["\']/i', $tag, $tm ) ) {
 					$title = html_entity_decode( $tm[1], ENT_QUOTES, 'UTF-8' );
 				}
 
 				$thumb = 'https://i.ytimg.com/vi/' . rawurlencode( $video_id ) . '/hqdefault.jpg';
 
-				return '<div class="useoa-yt-facade" data-yt-id="' . esc_attr( $video_id ) . '" role="button" tabindex="0" aria-label="' . esc_attr( $title ) . '">'
+				return '<div class="dtseo-yt-facade" data-yt-id="' . esc_attr( $video_id ) . '" role="button" tabindex="0" aria-label="' . esc_attr( $title ) . '">'
 					. '<img src="' . esc_url( $thumb ) . '" alt="' . esc_attr( $title ) . '" loading="lazy" decoding="async" width="480" height="360">'
-					. '<span class="useoa-yt-play" aria-hidden="true"></span>'
+					. '<span class="dtseo-yt-play" aria-hidden="true"></span>'
 					. '</div>';
 			},
 			$html

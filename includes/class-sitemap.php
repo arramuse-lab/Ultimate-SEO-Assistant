@@ -1,15 +1,15 @@
 <?php
 /**
- * WordPress Core XML Sitemaps Enhancer for Ultimate SEO Assistant.
+ * WordPress Core XML Sitemaps Enhancer for Digitaluna Technical SEO Assistant.
  *
  * Extends WordPress Core's built-in XML Sitemaps cleanly via official wp_sitemaps_*
  * filters (compatible with both plain and pretty permalinks), auto-yields to dedicated
  * SEO plugins, and never disables core sitemaps or outputs raw <style> tags.
  *
- * @package Ultimate_SEO_Assistant
+ * @package Digitaluna_Technical_SEO_Assistant
  */
 
-namespace Ultimate_SEO_Assistant;
+namespace Digitaluna_Technical_SEO_Assistant;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -36,7 +36,7 @@ class Sitemap {
 	}
 
 	/**
-	 * Determine whether Ultimate SEO Assistant sitemap customizations should apply.
+	 * Determine whether Digitaluna Technical SEO Assistant sitemap customizations should apply.
 	 * Opt-in by default and automatically yields when a dedicated SEO plugin is active.
 	 *
 	 * @return bool
@@ -255,7 +255,7 @@ class Sitemap {
 		$noindex_ids = $wpdb->get_col(
 			$wpdb->prepare(
 				"SELECT post_id FROM {$wpdb->postmeta} WHERE meta_key = %s AND meta_value = %s",
-				'_ultimate_seo_assistant_seo_noindex',
+				'_digitaluna_technical_seo_assistant_seo_noindex',
 				'1'
 			)
 		);

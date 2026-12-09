@@ -6,15 +6,15 @@
  * under the plugin slug folder (never writes JavaScript or executable code, and
  * never falls back to hardcoded paths).
  *
- * @package Ultimate_SEO_Assistant
+ * @package Digitaluna_Technical_SEO_Assistant
  */
 
-namespace Ultimate_SEO_Assistant;
+namespace Digitaluna_Technical_SEO_Assistant;
 
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Disk storage manager for wp_upload_dir()['basedir'] . '/ultimate-seo-assistant/'.
+ * Disk storage manager for wp_upload_dir()['basedir'] . '/digitaluna-technical-seo-assistant/'.
  */
 class Assets_Store {
 
@@ -26,7 +26,7 @@ class Assets_Store {
 	/**
 	 * Subdirectory name inside WordPress uploads directory matching the plugin slug.
 	 */
-	const SUBDIR = 'ultimate-seo-assistant';
+	const SUBDIR = 'digitaluna-technical-seo-assistant';
 
 	/**
 	 * Get absolute directory path for generated CSS assets (with trailing slash),
