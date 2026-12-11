@@ -8,17 +8,22 @@ Stable tag: 1.0.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Technical SEO, XML sitemap controls, Core Web Vitals optimization, WebP conversion, and PageSpeed Insights & GTmetrix performance testing.
+Maximize On-Page & Off-Page SEO with technical SEO, XML sitemaps, Core Web Vitals, native WebP, and PageSpeed & GTmetrix testing.
 
 == Description ==
 
-**Digitaluna Technical SEO Assistant** is a lightweight WordPress plugin that combines essential technical SEO controls, frontend performance tuning, universal PHP image optimization, and on-demand performance testing in one modular dashboard.
+**Digitaluna Technical SEO Assistant** is a lightweight WordPress plugin designed to help your website maximize both **On-Page SEO** and **Off-Page SEO** performance. It combines essential technical SEO controls, frontend speed tuning, universal PHP image optimization, external search & social discoverability tools, and on-demand performance testing in one modular dashboard.
 
 Built specifically for modern WordPress (6.9+), it integrates with WordPress core APIs — including the Settings API, Core XML Sitemaps, and the native template enhancement output buffer — without adding page caching conflicts, custom REST API endpoints, or third-party telemetry.
 
 By [Komara](https://github.com/arramuse-lab/Ultimate-SEO-Assistant).
 
 *Note: Digitaluna Technical SEO Assistant is an independent open-source plugin and is not affiliated with or endorsed by Google, YouTube, or GTmetrix.*
+
+= Built for On-Page & Off-Page SEO =
+
+* **On-Page SEO & Technical Foundation:** Optimize every page for search engines and users with dynamic title and meta description templates, a per-post SEO metabox with live Google snippet previews, custom canonical URLs, `noindex`/`nofollow` directives, connected Schema.org `@graph` JSON-LD structured data, WordPress Core XML Sitemap enhancements, and Core Web Vitals tuning (HTML/CSS minification, script defer/delay, LCP hero preloading, CLS dimension fixes, and native WebP delivery).
+* **Off-Page SEO & External Visibility Readiness:** Strengthen how your website performs across external platforms, social shares, and referring backlinks with rich Open Graph and Twitter/X Cards for higher link-share CTR, structured `Organization`/`Person` Knowledge Graph entity markup, clean canonical consolidation to protect backlink equity, multi-engine webmaster verification (Google Search Console, Bing, Yandex, Pinterest, Baidu), one-click XML sitemap submission, and 28-day Search Console performance tracking (clicks, impressions, CTR, average position, and top queries).
 
 = Key Features =
 
@@ -64,6 +69,18 @@ No. Image compression and WebP conversion run natively using standard PHP `GD` o
 = Does Digitaluna Technical SEO Assistant collect visitor data or send telemetry? =
 
 No. The plugin collects zero telemetry and makes no background tracking calls. External API requests occur only when an administrator runs a test, enables scheduled monitoring, or authorizes Google Search Console.
+
+== Screenshots ==
+
+1. Dashboard Overview — SEO & Core Web Vitals Readiness summary, active module counters, server capabilities, media library stats, and latest performance score.
+2. Google Search Console & Webmaster Verification — Multi-engine verification tags (Google, Bing, Yandex, Pinterest, Baidu), self-hosted OAuth 2.0 connection, one-click XML sitemap submission, and 28-day Search Performance analytics.
+3. Search Appearance, Schema & Social Metadata — Dynamic title and meta description templates, live Google search preview, Schema.org `@graph` JSON-LD, Open Graph & Twitter/X Cards, and archive indexing controls.
+4. WordPress Core XML Sitemap Controls — Opt-in native `wp_sitemaps_*` enhancements with selective post types and taxonomies, post ID exclusions, automatic `noindex` filtering, and active XML sitemap index overview.
+5. Environment & Server Optimization — GZIP compression, browser caching, HTTP Keep-Alive, HTTPS enforcement, static CDN origin rewriting, Heartbeat API intervals, and scheduled or on-demand Database Maintenance.
+6. Frontend Optimization — Pure-PHP HTML & CSS minification, inline small CSS, render-blocking JS deferral, user-interaction third-party script delay, Google Fonts combining, resource hints, and WordPress bloat cleanup.
+7. Universal Media Optimization — Native lazy loading, above-the-fold LCP hero image preload, automatic `width`/`height` CLS dimensions, clickable YouTube facades, PHP GD/Imagick compression, and native WebP conversion.
+8. PageSpeed Insights & GTmetrix Analyzer — Letter grade, Performance and Structure scores, Lab Core Web Vitals, Chrome UX Report (CrUX) real-user field data (including INP), waterfall payload summary, and historical SVG trend chart.
+9. Per-Post Search Appearance Metabox — Live Google search result snippet preview, SEO title and meta description character counters, custom canonical URL, and `noindex`/`nofollow` toggles in the post editor.
 
 == Privacy ==
 
