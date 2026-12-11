@@ -129,18 +129,37 @@
 
 ## Installation
 
-### Option A: Upload Release ZIP (Recommended)
-1. Download the latest release archive from the [GitHub Releases](https://github.com/arramuse-lab/Ultimate-SEO-Assistant/releases) page.
-2. In your WordPress Admin dashboard, go to **Plugins > Add New > Upload Plugin**.
-3. Upload `digitaluna-technical-seo-assistant.zip`, click **Install Now**, and click **Activate**.
-4. Open **SEO Assistant** in the WordPress sidebar to configure Search Console, Search Appearance, XML Sitemap, Environment, Frontend, Media, and PageSpeed & GTmetrix settings.
+![Digitaluna Technical SEO Assistant — WordPress Installation Walkthrough](docs/screenshots/12-installation-guide.png)
 
-### Option B: Manual / Git Clone
+### Option A: WordPress.org Plugin Directory (Recommended)
+1. Log in to your WordPress Admin dashboard and go to **Plugins > Add New Plugin**.
+2. Search for **Digitaluna Technical SEO Assistant**.
+3. Click **Install Now**, then click **Activate**.
+4. Click **Settings** under the plugin name or open **SEO Assistant** in the WordPress admin sidebar.
+
+### Option B: Upload Release ZIP
+1. Download `digitaluna-technical-seo-assistant.zip` from [WordPress.org](https://wordpress.org/plugins/digitaluna-technical-seo-assistant/) or the [GitHub Releases](https://github.com/arramuse-lab/Ultimate-SEO-Assistant/releases) page.
+2. In your WordPress Admin dashboard, go to **Plugins > Add New Plugin > Upload Plugin**.
+3. Choose `digitaluna-technical-seo-assistant.zip`, click **Install Now**, and click **Activate Plugin**.
+
+### Option C: WP-CLI
+```bash
+wp plugin install digitaluna-technical-seo-assistant --activate
+```
+
+### Option D: Manual FTP / SFTP or Git Clone
 ```bash
 cd wp-content/plugins
 git clone https://github.com/arramuse-lab/Ultimate-SEO-Assistant.git digitaluna-technical-seo-assistant
 ```
 Then activate **Digitaluna Technical SEO Assistant** from **Plugins > Installed Plugins**.
+
+### Post-Installation Setup Checklist
+1. **Dashboard Overview:** Open **SEO Assistant** to verify PHP version, `GD`/`Imagick` WebP support, and `.htaccess` writability.
+2. **Search Console:** Add your HTML verification tag (Google, Bing, Yandex, Pinterest, Baidu) or connect self-hosted Google OAuth 2.0 for 1-click XML sitemap submission and 28-day Search Performance metrics.
+3. **Search Appearance:** Configure title/description templates, Schema.org `@graph` JSON-LD, and Open Graph / Twitter Cards (automatically yields to Yoast SEO, Rank Math, AIOSEO, SEOPress, or The SEO Framework when active).
+4. **XML Sitemap, Environment, Frontend & Media:** Enable only the optimizations suited to your hosting stack.
+5. **Purge Cache & Verify:** Clear any server, CDN, or page cache once after saving settings, then run a baseline test in the **PageSpeed & GTmetrix** tab.
 
 ---
 

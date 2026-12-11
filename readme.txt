@@ -48,9 +48,42 @@ By [Komara](https://github.com/arramuse-lab/Ultimate-SEO-Assistant).
 
 == Installation ==
 
-1. Upload the `digitaluna-technical-seo-assistant` folder to `/wp-content/plugins/` or install the ZIP archive through **Plugins -> Add New -> Upload Plugin**.
-2. Activate **Digitaluna Technical SEO Assistant** from the WordPress **Plugins** screen.
-3. Open **SEO Assistant** in the WordPress admin sidebar to configure each module.
+*Tip: See **Screenshot 10** in the Screenshots section for a visual step-by-step installation walkthrough inside the WordPress Admin dashboard.*
+
+= Minimum Requirements =
+
+* **WordPress:** 6.9 or higher (tested up to 7.2)
+* **PHP:** 7.4 or higher (tested up to PHP 8.3)
+* **Image Extension (Optional):** PHP `GD` or `Imagick` with WebP support (only needed for native image compression and WebP conversion)
+* **Write Access (Optional):** Writable `.htaccess` on Apache/LiteSpeed servers if you enable optional `.htaccess` rules, and writable `wp-content/uploads/` for minified CSS generation
+
+= Method 1: Automatic Installation from WordPress Admin (Recommended) =
+
+1. Log in to your WordPress Admin dashboard and navigate to **Plugins -> Add New Plugin**.
+2. Type **Digitaluna Technical SEO Assistant** into the **Search plugins...** box.
+3. Locate **Digitaluna Technical SEO Assistant** by Komara and click **Install Now**.
+4. Once installation completes, click **Activate**.
+5. Click **Settings** under the plugin name (or open **SEO Assistant** in the WordPress admin sidebar).
+
+= Method 2: Manual Upload via WordPress Admin (ZIP File) =
+
+1. Download the `digitaluna-technical-seo-assistant.zip` archive from WordPress.org or the GitHub Releases page.
+2. In your WordPress Admin dashboard, go to **Plugins -> Add New Plugin** and click **Upload Plugin** at the top of the screen.
+3. Click **Choose File**, select `digitaluna-technical-seo-assistant.zip`, and click **Install Now**.
+4. When the upload finishes, click **Activate Plugin**.
+
+= Method 3: Manual Installation via FTP / SFTP or WP-CLI =
+
+* **Via FTP / SFTP:** Extract `digitaluna-technical-seo-assistant.zip` locally, upload the entire `digitaluna-technical-seo-assistant` folder to `/wp-content/plugins/` on your server, then go to **Plugins -> Installed Plugins** and click **Activate**.
+* **Via WP-CLI:** Run `wp plugin install digitaluna-technical-seo-assistant --activate` from your WordPress root directory.
+
+= Recommended Post-Installation Checklist =
+
+1. **Dashboard Overview:** Open **SEO Assistant** in your WordPress sidebar to verify PHP version, `GD`/`Imagick` WebP readiness, and `.htaccess` status.
+2. **Search Console:** Paste your HTML verification tag for Google, Bing, Yandex, Pinterest, or Baidu (and optionally connect self-hosted Google OAuth 2.0 for one-click sitemap submission and 28-day analytics).
+3. **Search Appearance & Auto-Yield:** Configure title templates, Schema.org `@graph` JSON-LD, and Open Graph / Twitter Cards. If you already use Yoast SEO, Rank Math, AIOSEO, SEOPress, or The SEO Framework, Auto-Yield prevents duplicate meta tags automatically.
+4. **XML Sitemap, Environment, Frontend & Media:** Enable only the optimizations suited to your hosting stack (for example, Core XML Sitemap filters, HTML/CSS minification, JS defer/delay, LCP hero preload, or native WebP conversion).
+5. **Purge Cache & Verify:** Clear any server, CDN, or page cache once after saving your settings, then run a baseline test in the **PageSpeed & GTmetrix** tab.
 
 == Frequently Asked Questions ==
 
@@ -81,6 +114,7 @@ No. The plugin collects zero telemetry and makes no background tracking calls. E
 7. Universal Media Optimization — Native lazy loading, above-the-fold LCP hero image preload, automatic `width`/`height` CLS dimensions, clickable YouTube facades, PHP GD/Imagick compression, and native WebP conversion.
 8. PageSpeed Insights & GTmetrix Analyzer — Letter grade, Performance and Structure scores, Lab Core Web Vitals, Chrome UX Report (CrUX) real-user field data (including INP), waterfall payload summary, and historical SVG trend chart.
 9. Per-Post Search Appearance Metabox — Live Google search result snippet preview, SEO title and meta description character counters, custom canonical URL, and `noindex`/`nofollow` toggles in the post editor.
+10. Installation Walkthrough — Step-by-step guide to installing via WordPress.org Plugin Directory, ZIP upload, or WP-CLI, activating the plugin, and completing initial setup.
 
 == Privacy ==
 
