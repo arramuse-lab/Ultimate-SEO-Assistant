@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  By <a href="https://github.com/arramuse-lab/Ultimate-SEO-Assistant"><strong>Komara</strong></a>
+  By <a href="https://github.com/arramuse-lab/Ultimate-SEO-Assistant"><strong>Komara</strong></a> &amp; <strong>Cahyono Adi Putra</strong>
 </p>
 
 <p align="center">
