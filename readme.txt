@@ -16,7 +16,7 @@ Maximize On-Page & Off-Page SEO with technical SEO, XML sitemaps, Core Web Vital
 
 Built specifically for modern WordPress (6.9+), it integrates with WordPress core APIs — including the Settings API, Core XML Sitemaps, and the native template enhancement output buffer — without adding page caching conflicts, custom REST API endpoints, or third-party telemetry.
 
-By [Komara](https://github.com/arramuse-lab/Ultimate-SEO-Assistant).
+By [Komara](https://github.com/arramuse-lab/Ultimate-SEO-Assistant) & Cahyono Adi Putra
 
 *Note: Digitaluna Technical SEO Assistant is an independent open-source plugin and is not affiliated with or endorsed by Google, YouTube, or GTmetrix.*
 
