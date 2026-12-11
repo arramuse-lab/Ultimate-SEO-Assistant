@@ -5,7 +5,7 @@
 <h1 align="center">Digitaluna Technical SEO Assistant</h1>
 
 <p align="center">
-  Technical SEO, WordPress Core XML sitemap controls, Core Web Vitals optimization, universal PHP WebP image conversion, and Google PageSpeed Insights &amp; GTmetrix performance testing in one lightweight plugin.
+  Maximize both <strong>On-Page SEO</strong> and <strong>Off-Page SEO</strong> performance with technical SEO, WordPress Core XML sitemap controls, Core Web Vitals optimization, universal PHP WebP image conversion, and Google PageSpeed Insights &amp; GTmetrix performance testing in one lightweight plugin.
 </p>
 
 <p align="center">
@@ -22,6 +22,13 @@
 </p>
 
 > **Disclaimer:** Digitaluna Technical SEO Assistant is an independent open-source WordPress plugin and is not affiliated with or endorsed by Google, Facebook or GTmetrix.
+
+---
+
+## Built for On-Page & Off-Page SEO
+
+- **On-Page SEO & Technical Foundation:** Fine-tune page titles, meta descriptions, live Google search snippet previews, canonical URLs, `noindex`/`nofollow` directives, Schema.org `@graph` JSON-LD structured data, WordPress Core XML Sitemaps, and Core Web Vitals signals (LCP, CLS, INP) through HTML/CSS minification, script defer/delay, and native WebP optimization.
+- **Off-Page SEO & External Visibility Readiness:** Strengthen external search visibility, social share CTR, and backlink equity with rich Open Graph & Twitter/X Cards, verified `Organization`/`Person` Knowledge Graph brand markup, clean canonical consolidation, multi-engine webmaster verification (Google, Bing, Yandex, Pinterest, Baidu), one-click XML sitemap submission, and 28-day Google Search Console analytics.
 
 ---
 
