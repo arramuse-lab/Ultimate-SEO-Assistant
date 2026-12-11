@@ -1,4 +1,4 @@
-=== Digitaluna Technical SEO Assistant ===
+=== Digitaluna Technical SEO Assistant – Site Speed, On-Page & Off-Page ===
 Contributors: arramuse
 Tags: seo, performance, core web vitals, sitemap, webp
 Requires at least: 6.9
