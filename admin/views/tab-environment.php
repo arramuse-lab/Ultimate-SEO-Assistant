@@ -127,6 +127,17 @@ $dtseo_db_task_labels = array(
 			</label>
 		</div>
 
+		<div class="dtseo-toggle-row">
+			<div class="dtseo-toggle-info">
+				<label for="dtseo_security_headers"><?php esc_html_e( 'Add HTTP Security Headers (.htaccess)', 'digitaluna-technical-seo-assistant' ); ?></label>
+				<p><?php esc_html_e( 'Writes X-Content-Type-Options, X-Frame-Options (SAMEORIGIN), Referrer-Policy, and Permissions-Policy headers in .htaccess to harden clickjacking and MIME-sniffing protection.', 'digitaluna-technical-seo-assistant' ); ?></p>
+			</div>
+			<label class="dtseo-switch">
+				<input type="checkbox" id="dtseo_security_headers" name="<?php echo esc_attr( DIGITALUNA_TECHNICAL_SEO_ASSISTANT_OPTION_KEY ); ?>[security_headers]" value="1" <?php checked( ! empty( $dtseo_opts['security_headers'] ) ); ?>>
+				<span class="dtseo-switch-track"></span>
+			</label>
+		</div>
+
 		<div class="dtseo-field dtseo-mt-12">
 			<label for="dtseo_cdn_url"><?php esc_html_e( 'Content Delivery Network (CDN) Origin URL (Optional)', 'digitaluna-technical-seo-assistant' ); ?></label>
 			<input type="url" id="dtseo_cdn_url" name="<?php echo esc_attr( DIGITALUNA_TECHNICAL_SEO_ASSISTANT_OPTION_KEY ); ?>[cdn_url]" value="<?php echo esc_attr( (string) $dtseo_opts['cdn_url'] ); ?>" class="dtseo-input" placeholder="https://cdn.example.com">

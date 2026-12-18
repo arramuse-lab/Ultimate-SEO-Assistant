@@ -20,11 +20,12 @@ class Htaccess {
 	 * @var array<string, string>
 	 */
 	private static $markers = array(
-		'gzip'            => 'Digitaluna Technical SEO Assistant GZIP',
-		'browser_caching' => 'Digitaluna Technical SEO Assistant Browser Caching',
-		'keep_alive'      => 'Digitaluna Technical SEO Assistant Keep-Alive',
-		'https'           => 'Digitaluna Technical SEO Assistant HTTPS',
-		'webp'            => 'Digitaluna Technical SEO Assistant WebP',
+		'gzip'             => 'Digitaluna Technical SEO Assistant GZIP',
+		'browser_caching'  => 'Digitaluna Technical SEO Assistant Browser Caching',
+		'keep_alive'       => 'Digitaluna Technical SEO Assistant Keep-Alive',
+		'https'            => 'Digitaluna Technical SEO Assistant HTTPS',
+		'security_headers' => 'Digitaluna Technical SEO Assistant Security Headers',
+		'webp'             => 'Digitaluna Technical SEO Assistant WebP',
 	);
 
 	/**
@@ -197,6 +198,16 @@ class Htaccess {
 					'  RewriteCond %{HTTP:X-Forwarded-Proto} !https',
 					'  RewriteCond %{HTTPS} off',
 					'  RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]',
+					'</IfModule>',
+				);
+
+			case 'security_headers':
+				return array(
+					'<IfModule mod_headers.c>',
+					'  Header always set X-Content-Type-Options "nosniff"',
+					'  Header always set X-Frame-Options "SAMEORIGIN"',
+					'  Header always set Referrer-Policy "strict-origin-when-cross-origin"',
+					'  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"',
 					'</IfModule>',
 				);
 

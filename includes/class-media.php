@@ -772,7 +772,20 @@ class Media {
 
 		if ( preg_match( '/\sclass\s*=\s*["\']([^"\']+)["\']/i', $tag, $cm ) ) {
 			$cls = ' ' . strtolower( $cm[1] ) . ' ';
-			foreach ( array( ' avatar ', ' custom-logo ', ' site-logo ', ' emoji ', ' wp-smiley ' ) as $marker ) {
+			foreach (
+				array(
+					' avatar ',
+					' custom-logo ',
+					' site-logo ',
+					' is-logo-image ',
+					' header-image ',
+					' emoji ',
+					' wp-smiley ',
+					' n2-arrow-normal-img ',
+					' n2-arrow-hover-img ',
+					' nextend-shadow-image ',
+				) as $marker
+			) {
 				if ( false !== strpos( $cls, $marker ) ) {
 					return true;
 				}
@@ -822,11 +835,23 @@ class Media {
 		// Strip <script>, <noscript>, and <template> so hidden tracking pixels are never picked as LCP.
 		$scan_html = preg_replace( '/<(script|noscript|template)\b[^>]*>[\s\S]*?<\/\1>/i', '', $scan_html ) ?? $scan_html;
 
-		$excluded          = (array) Options::get( 'lazy_load_exclude_classes', array() );
+		// Never exclude eager hero/slider images tagged with lazy-opt-out classes (skip-lazy, no-lazy).
+		$raw_excluded      = (array) Options::get( 'lazy_load_exclude_classes', array() );
+		$lazy_optout_names = array( 'no-lazy', 'skip-lazy', 'jetpack-lazy-image', 'eager', 'nolazy' );
+		$excluded          = array_values(
+			array_filter(
+				$raw_excluded,
+				static function ( $cls ) use ( $lazy_optout_names ) {
+					return is_string( $cls ) && '' !== trim( $cls ) && ! in_array( strtolower( trim( $cls ) ), $lazy_optout_names, true );
+				}
+			)
+		);
+
 		$high_priority_url = '';
 		$featured_url      = '';
 		$first_content_url = '';
 		$fallback_high_url = '';
+		$matched_tags      = array();
 
 		if ( preg_match_all( '/<img\b[^>]*\ssrc\s*=\s*["\']([^"\']+)["\'][^>]*>/i', $scan_html, $imgs, PREG_SET_ORDER ) ) {
 			foreach ( $imgs as $im ) {
@@ -840,17 +865,19 @@ class Media {
 				$is_non_lcp = self::is_non_lcp_image( $tag, false );
 
 				if ( $is_high && ! $is_non_lcp && '' === $high_priority_url ) {
-					$high_priority_url = $src;
+					$high_priority_url             = $src;
+					$matched_tags['high_priority'] = $tag;
 					break;
 				}
 
 				if ( ! $is_non_lcp && '' === $featured_url && preg_match( '/\sclass\s*=\s*["\'][^"\']*\b(?:wp-post-image|attachment-post-thumbnail)\b/i', $tag ) ) {
-					$featured_url = $src;
+					$featured_url             = $src;
+					$matched_tags['featured'] = $tag;
 				}
 
 				if ( ! $is_non_lcp && '' === $first_content_url ) {
 					$skip = false;
-					if ( preg_match( '/\sclass\s*=\s*["\']([^"\']+)["\']/i', $tag, $cm ) ) {
+					if ( ! empty( $excluded ) && preg_match( '/\sclass\s*=\s*["\']([^"\']+)["\']/i', $tag, $cm ) ) {
 						$cls_list = preg_split( '/\s+/', trim( $cm[1] ) ) ?: array();
 						foreach ( $excluded as $ex ) {
 							if ( '' !== $ex && in_array( $ex, $cls_list, true ) ) {
@@ -860,24 +887,50 @@ class Media {
 						}
 					}
 					if ( ! $skip ) {
-						$first_content_url = $src;
+						$first_content_url             = $src;
+						$matched_tags['first_content'] = $tag;
 					}
 				}
 
 				if ( $is_high && '' === $fallback_high_url && ! preg_match( '/\swidth\s*=\s*["\']1["\']/i', $tag ) ) {
-					$fallback_high_url = $src;
+					$fallback_high_url             = $src;
+					$matched_tags['fallback_high'] = $tag;
 				}
 			}
 		}
 
-		$lcp_url = '' !== $high_priority_url
-			? $high_priority_url
-			: ( '' !== $featured_url
-				? $featured_url
-				: ( '' !== $first_content_url ? $first_content_url : $fallback_high_url ) );
+		$lcp_url = '';
+		$lcp_tag = '';
+		if ( '' !== $high_priority_url ) {
+			$lcp_url = $high_priority_url;
+			$lcp_tag = $matched_tags['high_priority'] ?? '';
+		} elseif ( '' !== $featured_url ) {
+			$lcp_url = $featured_url;
+			$lcp_tag = $matched_tags['featured'] ?? '';
+		} elseif ( '' !== $first_content_url ) {
+			$lcp_url = $first_content_url;
+			$lcp_tag = $matched_tags['first_content'] ?? '';
+		} elseif ( '' !== $fallback_high_url ) {
+			$lcp_url = $fallback_high_url;
+			$lcp_tag = $matched_tags['fallback_high'] ?? '';
+		}
 
 		if ( '' === $lcp_url || 0 === stripos( $lcp_url, 'data:' ) ) {
 			return $html;
+		}
+
+		// Ensure the selected LCP <img> itself is never left with loading="lazy" and receives fetchpriority="high".
+		if ( '' !== $lcp_tag ) {
+			$updated_lcp_tag = preg_replace( '/\s+loading\s*=\s*["\']lazy["\']/i', '', $lcp_tag ) ?? $lcp_tag;
+			if ( ! preg_match( '/\sfetchpriority\s*=/i', $updated_lcp_tag ) ) {
+				$updated_lcp_tag = preg_replace( '/<img\b/i', '<img fetchpriority="high"', $updated_lcp_tag, 1 ) ?? $updated_lcp_tag;
+			}
+			if ( $updated_lcp_tag !== $lcp_tag ) {
+				$pos = strpos( $html, $lcp_tag );
+				if ( false !== $pos ) {
+					$html = substr_replace( $html, $updated_lcp_tag, $pos, strlen( $lcp_tag ) );
+				}
+			}
 		}
 
 		// Prefer sidecar .webp URL when WebP delivery is active and file exists locally.
@@ -981,15 +1034,13 @@ class Media {
 				function ( array $m ) use ( $excluded_classes, $lcp_skip_count, $is_avatar_filter ): string {
 					$tag = $m[0];
 
-					if ( $this->has_excluded_class( $tag, $excluded_classes ) ) {
-						return $tag;
-					}
+					$is_excluded = $this->has_excluded_class( $tag, $excluded_classes );
 
 					// Never let avatars, icons, tracking pixels, or small logos consume LCP hero priority.
 					if ( ! self::is_non_lcp_image( $tag, $is_avatar_filter ) ) {
 						$this->image_counter++;
 
-						// Protect above-the-fold LCP image(s): force eager + high fetchpriority.
+						// Protect above-the-fold LCP image(s): force eager + high fetchpriority even if marked skip-lazy.
 						if ( $this->image_counter <= $lcp_skip_count ) {
 							$tag = preg_replace( '/\s+loading\s*=\s*["\'][^"\']*["\']/i', '', $tag ) ?? $tag;
 							$tag = preg_replace( '/\s+decoding\s*=\s*["\'][^"\']*["\']/i', '', $tag ) ?? $tag;
@@ -998,6 +1049,10 @@ class Media {
 							}
 							return $tag;
 						}
+					}
+
+					if ( $is_excluded ) {
+						return $tag;
 					}
 
 					if ( ! preg_match( '/\sloading\s*=/i', $tag ) ) {

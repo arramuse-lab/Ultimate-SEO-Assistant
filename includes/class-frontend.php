@@ -153,6 +153,20 @@ class Frontend {
 		remove_action( 'wp_head', 'rest_output_link_wp_head', 10 );
 		remove_action( 'wp_head', 'adjacent_posts_rel_link_wp_head', 10 );
 		add_filter( 'the_generator', '__return_empty_string' );
+
+		// Also remove third-party page builder generator tags (e.g. WPBakery Page Builder).
+		add_action(
+			'init',
+			static function () {
+				if ( function_exists( 'visual_composer' ) ) {
+					$vc = visual_composer();
+					if ( is_object( $vc ) && method_exists( $vc, 'addMetaData' ) ) {
+						remove_action( 'wp_head', array( $vc, 'addMetaData' ) );
+					}
+				}
+			},
+			100
+		);
 	}
 
 	/**
@@ -502,7 +516,55 @@ class Frontend {
 	}
 
 	/**
+	 * Detect active third-party CSS minification/combining plugins that rewrite stylesheet hrefs
+	 * in an output buffer (which would cause a <link rel="preload"> URL mismatch and double download).
+	 *
+	 * @return string Detected plugin name, or empty string if none.
+	 */
+	public static function detect_external_css_minifier(): string {
+		// WP Fastest Cache (Minify CSS / Minify CSS Plus / Combine CSS).
+		if ( class_exists( 'WpFastestCache', false ) ) {
+			$wpfc_raw = get_option( 'WpFastestCache', '' );
+			$wpfc     = is_string( $wpfc_raw ) ? json_decode( $wpfc_raw, true ) : ( is_array( $wpfc_raw ) ? $wpfc_raw : array() );
+			if (
+				is_array( $wpfc ) &&
+				(
+					! empty( $wpfc['wpFastestCacheMinifyCss'] ) ||
+					! empty( $wpfc['wpFastestCacheMinifyCssPowerFul'] ) ||
+					! empty( $wpfc['wpFastestCacheCombineCss'] )
+				)
+			) {
+				return 'WP Fastest Cache';
+			}
+		}
+
+		// Autoptimize CSS optimization.
+		if ( defined( 'AUTOPTIMIZE_PLUGIN_VERSION' ) && ! empty( get_option( 'autoptimize_css' ) ) ) {
+			return 'Autoptimize';
+		}
+
+		// LiteSpeed Cache CSS minify/combine.
+		if (
+			defined( 'LSCWP_V' ) &&
+			( ! empty( get_option( 'litespeed.conf.optm-css_min' ) ) || ! empty( get_option( 'litespeed.conf.optm-css_comb' ) ) )
+		) {
+			return 'LiteSpeed Cache';
+		}
+
+		// WP Rocket CSS minify/combine.
+		if ( defined( 'WP_ROCKET_VERSION' ) ) {
+			$rocket = get_option( 'wp_rocket_settings', array() );
+			if ( is_array( $rocket ) && ( ! empty( $rocket['minify_css'] ) || ! empty( $rocket['minify_concatenate_css'] ) ) ) {
+				return 'WP Rocket';
+			}
+		}
+
+		return '';
+	}
+
+	/**
 	 * Prepend a <link rel="preload" as="style"> hint before the enqueued combined CSS stylesheet.
+	 * Automatically skips when an external CSS minifier will rewrite the stylesheet URL.
 	 *
 	 * @param mixed $html   Stylesheet HTML tag.
 	 * @param mixed $handle Stylesheet handle.
@@ -512,6 +574,10 @@ class Frontend {
 	 */
 	public function maybe_preload_combined_css( $html, $handle = '', $href = '', $media = '' ) {
 		if ( 'digitaluna-technical-seo-assistant-combined-css' !== (string) $handle || ! is_string( $href ) || '' === $href ) {
+			return (string) $html;
+		}
+
+		if ( '' !== self::detect_external_css_minifier() ) {
 			return (string) $html;
 		}
 
@@ -729,7 +795,7 @@ class Frontend {
 		$keywords = (array) Options::get( 'delay_js_keywords', array() );
 		$keywords = array_values( array_filter( array_map( 'trim', $keywords ) ) );
 		if ( empty( $keywords ) ) {
-			return $html;
+			return self::strip_unused_delay_loader_tag( $html );
 		}
 
 		// Automatically pair inline fbq() calls when fbevents is delayed to prevent ReferenceError.
@@ -738,7 +804,8 @@ class Frontend {
 			$keywords[] = 'fbq(';
 		}
 
-		$processor = new \WP_HTML_Tag_Processor( $html );
+		$processor     = new \WP_HTML_Tag_Processor( $html );
+		$delayed_count = 0;
 
 		while ( $processor->next_tag( 'SCRIPT' ) ) {
 			$type      = $processor->get_attribute( 'type' );
@@ -800,9 +867,29 @@ class Frontend {
 				$processor->set_attribute( 'data-dtseo-src', $src );
 				$processor->remove_attribute( 'src' );
 			}
+			$delayed_count++;
 		}
 
-		return $processor->get_updated_html();
+		$updated = $processor->get_updated_html();
+		if ( 0 === $delayed_count ) {
+			return self::strip_unused_delay_loader_tag( $updated );
+		}
+
+		return $updated;
+	}
+
+	/**
+	 * Remove the enqueued delay-loader.js script tag when no scripts on the current page were delayed.
+	 *
+	 * @param string $html Rendered HTML document.
+	 * @return string
+	 */
+	private static function strip_unused_delay_loader_tag( string $html ): string {
+		return preg_replace(
+			'/<script\b[^>]*\bid=["\']digitaluna-technical-seo-assistant-delay-loader-js["\'][^>]*>\s*<\/script>\s*/i',
+			'',
+			$html
+		) ?? $html;
 	}
 
 	/**

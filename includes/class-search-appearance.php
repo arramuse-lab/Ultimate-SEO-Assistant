@@ -35,6 +35,11 @@ class Search_Appearance {
 		add_filter( 'wp_robots', array( $this, 'filter_wp_robots' ), 20 );
 		add_action( 'wp_head', array( $this, 'output_head_meta' ), 2 );
 		add_filter( 'get_canonical_url', array( $this, 'filter_singular_canonical' ), 20, 2 );
+
+		// Prevent duplicate/conflicting Open Graph & Twitter Card tags from Jetpack when ours are active.
+		if ( Options::is_enabled( 'seo_open_graph' ) || Options::is_enabled( 'seo_twitter_cards' ) ) {
+			add_filter( 'jetpack_enable_open_graph', '__return_false', 99 );
+		}
 	}
 
 	/**
@@ -205,19 +210,21 @@ class Search_Appearance {
 		$raw = '';
 
 		if ( is_front_page() ) {
-			if ( is_singular() ) {
-				$front_post = get_queried_object();
-				if ( $front_post instanceof \WP_Post ) {
-					$custom = trim( (string) get_post_meta( $front_post->ID, '_digitaluna_technical_seo_assistant_seo_desc', true ) );
-					if ( '' !== $custom ) {
-						$raw = $this->parse_vars( $custom, $front_post );
-					}
+			$front_post = is_singular() ? get_queried_object() : null;
+			if ( $front_post instanceof \WP_Post ) {
+				$custom = trim( (string) get_post_meta( $front_post->ID, '_digitaluna_technical_seo_assistant_seo_desc', true ) );
+				if ( '' !== $custom ) {
+					$raw = $this->parse_vars( $custom, $front_post );
 				}
 			}
 
 			if ( '' === $raw ) {
 				$template = (string) Options::get( 'seo_home_description', '{tagline}' );
-				$raw      = $this->parse_vars( $template );
+				$raw      = $this->parse_vars( $template, $front_post instanceof \WP_Post ? $front_post : null );
+			}
+
+			if ( '' === $raw && $front_post instanceof \WP_Post ) {
+				$raw = $this->extract_post_excerpt( $front_post );
 			}
 		} elseif ( is_home() ) {
 			$posts_page_id = (int) get_option( 'page_for_posts', 0 );
@@ -447,12 +454,12 @@ class Search_Appearance {
 		$nodes[] = $identity;
 
 		// 2. WebSite node with SearchAction.
-		$nodes[] = array(
+		$site_desc    = trim( html_entity_decode( (string) get_bloginfo( 'description' ), ENT_QUOTES, 'UTF-8' ) );
+		$website_node = array(
 			'@type'           => 'WebSite',
 			'@id'             => $home_url . '#website',
 			'url'             => $home_url,
 			'name'            => $site_name,
-			'description'     => html_entity_decode( (string) get_bloginfo( 'description' ), ENT_QUOTES, 'UTF-8' ),
 			'publisher'       => array( '@id' => $home_url . '#identity' ),
 			'potentialAction' => array(
 				'@type'       => 'SearchAction',
@@ -460,17 +467,24 @@ class Search_Appearance {
 				'query-input' => 'required name=search_term_string',
 			),
 		);
+		if ( '' !== $site_desc ) {
+			$website_node['description'] = $site_desc;
+		}
+		$nodes[] = $website_node;
 
 		// 3. WebPage / CollectionPage node.
 		if ( '' !== $url ) {
 			$webpage = array(
-				'@type'       => is_archive() ? 'CollectionPage' : 'WebPage',
-				'@id'         => $url . '#webpage',
-				'url'         => $url,
-				'name'        => $title,
-				'isPartOf'    => array( '@id' => $home_url . '#website' ),
-				'description' => $description,
+				'@type'    => is_archive() ? 'CollectionPage' : 'WebPage',
+				'@id'      => $url . '#webpage',
+				'url'      => $url,
+				'name'     => $title,
+				'isPartOf' => array( '@id' => $home_url . '#website' ),
 			);
+
+			if ( '' !== $description ) {
+				$webpage['description'] = $description;
+			}
 
 			if ( '' !== $image_url ) {
 				$webpage['primaryImageOfPage'] = array(
@@ -526,7 +540,6 @@ class Search_Appearance {
 						'@type'            => 'BlogPosting',
 						'@id'              => $url . '#article',
 						'headline'         => $post_headline,
-						'description'      => $description,
 						'datePublished'    => get_the_date( 'c', $post ),
 						'dateModified'     => get_the_modified_date( 'c', $post ),
 						'author'           => array(
@@ -537,6 +550,10 @@ class Search_Appearance {
 						'publisher'        => array( '@id' => $home_url . '#identity' ),
 						'mainEntityOfPage' => array( '@id' => $url . '#webpage' ),
 					);
+
+					if ( '' !== $description ) {
+						$article['description'] = $description;
+					}
 
 					if ( '' !== $image_url ) {
 						$article['image'] = array( $image_url );
@@ -758,7 +775,8 @@ class Search_Appearance {
 	}
 
 	/**
-	 * Extract clean text summary from manual excerpt or post content.
+	 * Extract clean text summary from manual excerpt or post content,
+	 * safely handling page-builder enclosing shortcodes (WPBakery, Divi, Fusion).
 	 *
 	 * @param \WP_Post $post Post object.
 	 * @return string
@@ -773,7 +791,16 @@ class Search_Appearance {
 			$content = excerpt_remove_blocks( $content );
 		}
 
-		return wp_strip_all_tags( strip_shortcodes( $content ) );
+		$plain = trim( wp_strip_all_tags( strip_shortcodes( $content ) ) );
+		if ( '' !== $plain ) {
+			return $plain;
+		}
+
+		// Fallback for page builders (e.g. WPBakery [vc_row], Divi [et_pb_section]) whose enclosing shortcodes wrap all text.
+		$unwrapped = preg_replace( '/\[(vc_raw_html|vc_raw_js|style|script)\b[^\]]*\][\s\S]*?\[\/\1\]/i', ' ', $content ) ?? $content;
+		$unwrapped = preg_replace( '/\[\/?[a-zA-Z0-9_-]+(?:\s[^\]]*)?\]/', ' ', $unwrapped ) ?? $unwrapped;
+		$unwrapped = preg_replace( '/<\/(?:h[1-6]|p|div|li|tr|td|th|blockquote)>|<br\s*\/?>/i', '$0 ', $unwrapped ) ?? $unwrapped;
+		return trim( wp_strip_all_tags( $unwrapped ) );
 	}
 
 	/**
@@ -874,7 +901,19 @@ class Search_Appearance {
 		}
 
 		$logo = trim( (string) Options::get( 'seo_kg_logo', '' ) );
-		return $logo;
+		if ( '' !== $logo ) {
+			return $logo;
+		}
+
+		if ( function_exists( 'has_custom_logo' ) && has_custom_logo() ) {
+			$logo_id = (int) get_theme_mod( 'custom_logo' );
+			$src     = $logo_id > 0 ? wp_get_attachment_image_url( $logo_id, 'full' ) : '';
+			if ( is_string( $src ) && '' !== $src ) {
+				return $src;
+			}
+		}
+
+		return '';
 	}
 
 	/**

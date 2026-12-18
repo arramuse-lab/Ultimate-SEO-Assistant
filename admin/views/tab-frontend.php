@@ -46,6 +46,15 @@ return static function ( $dtseo_opts ) {
 	<article class="dtseo-card">
 		<div class="dtseo-card-head">
 			<h3><?php esc_html_e( 'CSS Optimization', 'digitaluna-technical-seo-assistant' ); ?></h3>
+			<?php $dtseo_ext_css_minifier = \Digitaluna_Technical_SEO_Assistant\Frontend::detect_external_css_minifier(); ?>
+			<?php if ( '' !== $dtseo_ext_css_minifier ) : ?>
+				<span class="dtseo-badge dtseo-badge--warn">
+					<?php
+					/* translators: %s: third-party caching/minification plugin name */
+					printf( esc_html__( '%s CSS minify detected — combined CSS preload auto-yields to avoid double downloads', 'digitaluna-technical-seo-assistant' ), esc_html( $dtseo_ext_css_minifier ) );
+					?>
+				</span>
+			<?php endif; ?>
 		</div>
 
 		<div class="dtseo-toggle-row">

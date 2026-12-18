@@ -4,7 +4,7 @@ Tags: seo, performance, core web vitals, sitemap, webp
 Requires at least: 6.9
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.0.0
+Stable tag: 1.0.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -132,11 +132,26 @@ This plugin connects to external third-party services only when specific optiona
 
 == Changelog ==
 
+= 1.0.1 =
+* Fixed duplicate and conflicting Open Graph / Twitter Card meta tags when Jetpack is active by automatically disabling Jetpack's Open Graph generator while Digitaluna social tags are enabled.
+* Fixed social share image resolution (`og:image` / `twitter:image`) to fall back to the active WordPress Site Custom Logo when no featured image, default social image, or Knowledge Graph logo is set.
+* Fixed automatic meta description extraction on page-builder pages (WPBakery, Divi, Fusion) where enclosing shortcodes previously resulted in empty descriptions, added static front page excerpt fallback when site tagline is empty, and omitted empty `description` fields from Schema.org `@graph` JSON-LD nodes.
+* Fixed combined CSS `<link rel="preload">` mismatch when third-party CSS minifiers (WP Fastest Cache, Autoptimize, LiteSpeed Cache, WP Rocket) rewrite stylesheet URLs, preventing double CSS downloads and displaying an admin compatibility notice.
+* Fixed `delay-loader.js` being loaded on pages with zero delayed scripts by automatically stripping the unused loader tag when no matching scripts are delayed.
+* Fixed LCP hero image detection and lazy-load protection so above-the-fold slider/hero images tagged with `skip-lazy` or `no-lazy` are no longer skipped from LCP preloading or left with conflicting `loading="lazy"` attributes, and added GeneratePress/Smart Slider non-LCP UI image markers.
+* Enhanced Clean Head Bloat to also remove the WPBakery Page Builder `<meta name="generator">` tag when present.
+* Added optional `.htaccess` HTTP Security Headers (`X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, and `Permissions-Policy`) under Environment Optimization.
+
 = 1.0.0 =
 * Initial release of Digitaluna Technical SEO Assistant built for WordPress 6.9+ with native template enhancement output buffer support, WordPress Core XML Sitemap enhancements, native WordPress Settings API dashboard, zero page-cache conflicts, zero custom REST API routes, and universal PHP GD/Imagick media optimization.
 * Includes Search Console verification and optional self-hosted Google OAuth 2.0 integration, Search Appearance templates, per-post SEO metabox with live SERP preview, Schema.org `@graph` JSON-LD with BreadcrumbList, Open Graph & Twitter Cards, and 5-plugin SEO Auto-Yield.
 * Includes Frontend & Media optimization: pure-PHP HTML and CSS minification, inline small local CSS, CSS combining and preloading, JS defer and interaction-based third-party script delay, Google Fonts optimization, LCP hero image preload, automatic missing image width/height attributes, lightweight YouTube facades, image resizing/compression, and native WebP generation.
 * Includes PageSpeed Insights v5 and GTmetrix REST API v2.0 performance testing: Letter Grade (A-F), Performance and Structure scores, CrUX real-user field data (including INP), page weight/request waterfall summary, 16-point optimization readiness checklist, historical inline SVG trend chart, scheduled monitoring, regression email alerts, weekly performance digest, CSV export, JSON portability, and WP-CLI commands.
+
+== Upgrade Notice ==
+
+= 1.0.1 =
+Recommended maintenance and compatibility release: fixes Jetpack Open Graph conflicts, custom logo OG image fallback, WPBakery/page-builder meta descriptions, third-party CSS minifier preload conflicts, unused delay-loader.js removal, LCP hero image detection for sliders, and adds optional .htaccess HTTP Security Headers.
 
 == Resources ==
 
