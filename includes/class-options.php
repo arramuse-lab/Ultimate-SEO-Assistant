@@ -79,6 +79,7 @@ class Options {
 			'keep_alive'                   => 0,
 			'enforce_https'                => 0,
 			'fix_insecure_content'         => 0,
+			'security_headers'             => 0,
 			'cdn_url'                      => '',
 			'heartbeat_post'               => 60,
 			'heartbeat_dashboard'          => 60,
@@ -263,6 +264,7 @@ class Options {
 			'keep_alive',
 			'enforce_https',
 			'fix_insecure_content',
+			'security_headers',
 			'db_schedule_enabled',
 			'db_delete_revisions',
 			'db_delete_auto_drafts',
@@ -547,6 +549,7 @@ class Options {
 				'keep_alive',
 				'enforce_https',
 				'fix_insecure_content',
+				'security_headers',
 				'cdn_url',
 				'heartbeat_post',
 				'heartbeat_dashboard',
@@ -685,6 +688,10 @@ class Options {
 			Htaccess::toggle_block( 'https', ! empty( $new['enforce_https'] ) );
 		}
 
+		if ( (int) ( $old['security_headers'] ?? 0 ) !== (int) ( $new['security_headers'] ?? 0 ) ) {
+			Htaccess::toggle_block( 'security_headers', ! empty( $new['security_headers'] ) );
+		}
+
 		$old_webp_ht = ! empty( $old['webp_enabled'] ) && 'htaccess' === $old['webp_delivery_mode'];
 		$new_webp_ht = ! empty( $new['webp_enabled'] ) && 'htaccess' === $new['webp_delivery_mode'];
 		if ( $old_webp_ht !== $new_webp_ht ) {
@@ -815,6 +822,7 @@ class Options {
 			+ (int) ! empty( $opts['browser_caching'] )
 			+ (int) ! empty( $opts['keep_alive'] )
 			+ (int) ! empty( $opts['enforce_https'] )
+			+ (int) ! empty( $opts['security_headers'] )
 			+ (int) ! empty( $opts['cdn_url'] )
 			+ (int) ( (int) $opts['heartbeat_dashboard'] !== 60 || (int) $opts['heartbeat_frontend'] !== 60 || (int) $opts['heartbeat_post'] !== 60 )
 			+ (int) ! empty( $opts['db_schedule_enabled'] );
@@ -845,7 +853,7 @@ class Options {
 			),
 			'environment' => array(
 				'active' => $env_active,
-				'total'  => 7,
+				'total'  => 8,
 			),
 			'frontend'    => array(
 				'active' => $fe_active,
