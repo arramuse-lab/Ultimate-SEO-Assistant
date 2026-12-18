@@ -139,7 +139,7 @@ This plugin connects to external third-party services only when specific optiona
 * Fixed combined CSS `<link rel="preload">` mismatch when third-party CSS minifiers (WP Fastest Cache, Autoptimize, LiteSpeed Cache, WP Rocket) rewrite stylesheet URLs, preventing double CSS downloads and displaying an admin compatibility notice.
 * Fixed `delay-loader.js` being loaded on pages with zero delayed scripts by automatically stripping the unused loader tag when no matching scripts are delayed.
 * Fixed LCP hero image detection and lazy-load protection so above-the-fold slider/hero images tagged with `skip-lazy` or `no-lazy` are no longer skipped from LCP preloading or left with conflicting `loading="lazy"` attributes, and added GeneratePress/Smart Slider non-LCP UI image markers.
-* Enhanced Clean Head Bloat to also remove the WPBakery Page Builder `<meta name="generator">` tag when present.
+* Enhanced Clean Head Bloat to also remove Plugin Page Builder `<meta name="generator">` tags when present.
 * Added optional `.htaccess` HTTP Security Headers (`X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, and `Permissions-Policy`) under Environment Optimization.
 
 = 1.0.0 =
