@@ -154,7 +154,7 @@ class Frontend {
 		remove_action( 'wp_head', 'adjacent_posts_rel_link_wp_head', 10 );
 		add_filter( 'the_generator', '__return_empty_string' );
 
-		// Also remove third-party page builder generator tags (e.g. WPBakery Page Builder).
+		// Also remove Plugin Page Builder generator meta tags when present.
 		add_action(
 			'init',
 			static function () {
