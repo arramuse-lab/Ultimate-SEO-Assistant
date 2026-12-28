@@ -178,6 +178,9 @@
 	var state = {
 		filter: 'all',
 		device: 'desktop',
+		expanded: false,
+		allGroupsExpanded: false,
+		groupOpenState: {},
 		duplicates: Array.isArray(cfg.initialDuplicates) ? cfg.initialDuplicates : [],
 		duplicateQueryKey: '',
 		duplicateLoading: false,
@@ -186,6 +189,29 @@
 		lastReport: null,
 		listeners: []
 	};
+
+	function setExpanded(nextExpanded, persist) {
+		state.expanded = Boolean(nextExpanded);
+		var root = document.getElementById('dtseo-metabox-root');
+		var btn = document.getElementById('dtseo-expand-toggle');
+		var lbl = document.getElementById('dtseo-expand-label');
+		if (root) {
+			root.setAttribute('data-expanded', state.expanded ? 'true' : 'false');
+		}
+		if (btn) {
+			btn.setAttribute('aria-expanded', state.expanded ? 'true' : 'false');
+		}
+		if (lbl) {
+			lbl.textContent = state.expanded ? 'Collapse' : 'Expand';
+		}
+		if (persist) {
+			try {
+				window.localStorage.setItem('dtseo_mb_expanded', state.expanded ? '1' : '0');
+			} catch (e) {
+				// Ignore storage errors in private browsing.
+			}
+		}
+	}
 
 	function notifyListeners(report) {
 		state.lastReport = report;
@@ -2212,10 +2238,12 @@
 			hiddenRead.value = String(report.readScore);
 		}
 
-		// Scoreboard cards
+		// Scoreboard cards + animated SVG rings (circumference = 2 * pi * 15 = 94.25)
+		var RING_CIRC = 94.25;
 		var seoCard = document.getElementById('dtseo-seo-score-card');
 		var seoVal = document.getElementById('dtseo-seo-score-val');
 		var seoBand = document.getElementById('dtseo-seo-score-band');
+		var seoArc = document.getElementById('dtseo-seo-ring-arc');
 		setCardTone(seoCard, report.seoBand.tone);
 		if (seoVal) {
 			seoVal.textContent = String(report.seoScore);
@@ -2223,16 +2251,23 @@
 		if (seoBand) {
 			seoBand.textContent = report.seoBand.label;
 		}
+		if (seoArc) {
+			seoArc.setAttribute('stroke-dashoffset', (RING_CIRC * (1 - Math.max(0, Math.min(100, report.seoScore)) / 100)).toFixed(2));
+		}
 
 		var readCard = document.getElementById('dtseo-read-score-card');
 		var readVal = document.getElementById('dtseo-read-score-val');
 		var readBand = document.getElementById('dtseo-read-score-band');
+		var readArc = document.getElementById('dtseo-read-ring-arc');
 		setCardTone(readCard, report.readBand.tone);
 		if (readVal) {
 			readVal.textContent = String(report.readScore);
 		}
 		if (readBand) {
 			readBand.textContent = report.readBand.label;
+		}
+		if (readArc) {
+			readArc.setAttribute('stroke-dashoffset', (RING_CIRC * (1 - Math.max(0, Math.min(100, report.readScore)) / 100)).toFixed(2));
 		}
 
 		var hardTone = report.hardTotal === 0
@@ -2249,6 +2284,28 @@
 			hardBand.textContent = report.hardPass === report.hardTotal ? 'All passed' : (report.hardTotal - report.hardPass) + ' to fix';
 		}
 
+		// Live pulsing issue status pill in Eldora top bar
+		var totalBadCount = report.seoIndicators.filter(function (x) { return x.status === 'bad'; }).length
+			+ report.readabilityIndicators.filter(function (x) { return x.status === 'bad'; }).length;
+		var totalOkCount = report.seoIndicators.filter(function (x) { return x.status === 'ok'; }).length
+			+ report.readabilityIndicators.filter(function (x) { return x.status === 'ok'; }).length;
+		var liveTone = !report.input.focusKeyphrase
+			? 'neutral'
+			: (totalBadCount > 0 ? 'bad' : (totalOkCount > 0 ? 'ok' : 'good'));
+		setDotTone(document.getElementById('dtseo-live-pulse-dot'), liveTone);
+		var liveTextEl = document.getElementById('dtseo-live-issues-text');
+		if (liveTextEl) {
+			if (!report.input.focusKeyphrase) {
+				liveTextEl.textContent = 'Set focus keyphrase';
+			} else if (totalBadCount > 0) {
+				liveTextEl.textContent = totalBadCount + ' issue(s)';
+			} else if (totalOkCount > 0) {
+				liveTextEl.textContent = totalOkCount + ' suggestion(s)';
+			} else {
+				liveTextEl.textContent = 'All clear';
+			}
+		}
+
 		// Tab dots
 		setDotTone(document.getElementById('dtseo-tab-dot-seo'), report.seoBand.tone);
 		setDotTone(document.getElementById('dtseo-tab-dot-readability'), report.readBand.tone);
@@ -2257,16 +2314,30 @@
 		setDotTone(document.getElementById('dtseo-tab-dot-schema'), newsHasBad ? 'bad' : (newsHasOk ? 'ok' : 'good'));
 
 		// Quick stats
+		var elKw = document.getElementById('dtseo-stat-kw');
 		var elWords = document.getElementById('dtseo-stat-words');
 		var elHeadings = document.getElementById('dtseo-stat-headings');
 		var elLinks = document.getElementById('dtseo-stat-links');
 		var elImages = document.getElementById('dtseo-stat-images');
 		var elSchema = document.getElementById('dtseo-stat-schema');
+		if (elKw) { elKw.textContent = report.input.focusKeyphrase ? ('"' + report.input.focusKeyphrase + '"') : 'No focus keyphrase'; }
 		if (elWords) { elWords.textContent = String(report.stats.words); }
 		if (elHeadings) { elHeadings.textContent = String(report.stats.headings); }
 		if (elLinks) { elLinks.textContent = report.stats.internalLinks + '/' + report.stats.externalLinks; }
 		if (elImages) { elImages.textContent = String(report.stats.images); }
 		if (elSchema) { elSchema.textContent = report.schema.label; }
+
+		// Advanced accordion status badge
+		var advStatus = document.getElementById('dtseo-advanced-status');
+		if (advStatus) {
+			var nofollowEl = document.getElementById('digitaluna_technical_seo_assistant_seo_nofollow');
+			var hasNofollow = Boolean(nofollowEl && nofollowEl.checked);
+			var advParts = [];
+			if (report.input.noindex) { advParts.push('noindex'); }
+			if (hasNofollow) { advParts.push('nofollow'); }
+			if (report.input.canonical) { advParts.push('custom canonical'); }
+			advStatus.textContent = advParts.length ? advParts.join(' · ') : 'Default (index, follow)';
+		}
 
 		// Classic Publish Box indicator
 		setDotTone(document.getElementById('dtseo-pub-seo-dot'), report.seoBand.tone);
@@ -2340,8 +2411,18 @@
 		if (serpDatePrefix) {
 			serpDatePrefix.hidden = !report.input.previewDate;
 		}
-		if (serpUrl && report.input.slug && cfg.homeUrl && !cfg.isFrontPage) {
-			serpUrl.textContent = report.input.canonical || cfg.permalink || (cfg.homeUrl + report.input.slug + '/');
+		if (serpUrl) {
+			if (report.input.canonical) {
+				serpUrl.textContent = report.input.canonical;
+			} else if (report.input.slug && cfg.homeUrl && !cfg.isFrontPage) {
+				var livePermalink = String(cfg.permalink || (cfg.homeUrl + report.input.slug + '/'));
+				if (cfg.initialSlug && cfg.initialSlug !== report.input.slug && livePermalink.indexOf(cfg.initialSlug) !== -1) {
+					livePermalink = livePermalink.replace(cfg.initialSlug, report.input.slug);
+				} else if (!cfg.initialSlug && livePermalink.indexOf('?p=') === -1) {
+					livePermalink = cfg.homeUrl.replace(/\/?$/, '/') + report.input.slug + '/';
+				}
+				serpUrl.textContent = livePermalink;
+			}
 		}
 
 		// Title Pixel Meter
@@ -2374,7 +2455,7 @@
 			descMeterEl.style.width = Math.min(100, Math.round((report.effectiveDescLen / 156) * 100)) + '%';
 		}
 
-		// Render SEO Indicators grouped by SOP Sections A-E
+		// Render SEO Indicators grouped by SOP Sections A-E inside lightweight collapsible <details>
 		var seoContainer = document.getElementById('dtseo-seo-indicators');
 		var seoSummary = document.getElementById('dtseo-seo-counts-summary');
 		if (seoContainer) {
@@ -2413,14 +2494,32 @@
 				for (var gi = 0; gi < groupsOrder.length; gi++) {
 					var gName = groupsOrder[gi];
 					var gItems = groupsMap[gName];
-					var gWrap = createEl('div', 'dtseo-ind-group');
-					var gHead = createEl('div', 'dtseo-ind-group-head');
-					gHead.appendChild(createEl('span', '', gName));
-
-					var gCounts = createEl('span', 'dtseo-ind-group-counts');
 					var gBad = gItems.filter(function (x) { return x.status === 'bad'; }).length;
 					var gOk = gItems.filter(function (x) { return x.status === 'ok'; }).length;
 					var gGood = gItems.filter(function (x) { return x.status === 'good'; }).length;
+
+					var gWrap = createEl('details', 'dtseo-ind-group');
+					var shouldOpen = state.allGroupsExpanded
+						|| state.filter !== 'all'
+						|| (Object.prototype.hasOwnProperty.call(state.groupOpenState, gName)
+							? state.groupOpenState[gName]
+							: (gBad > 0 || gOk > 0));
+					if (shouldOpen) {
+						gWrap.open = true;
+					}
+					(function (groupKey, detailsEl) {
+						detailsEl.addEventListener('toggle', function () {
+							state.groupOpenState[groupKey] = detailsEl.open;
+						});
+					})(gName, gWrap);
+
+					var gHead = createEl('summary', 'dtseo-ind-group-head');
+					var gTitleWrap = createEl('span', 'dtseo-ind-group-title');
+					gTitleWrap.appendChild(createEl('span', 'dtseo-ind-caret', '▸'));
+					gTitleWrap.appendChild(createEl('span', '', gName));
+					gHead.appendChild(gTitleWrap);
+
+					var gCounts = createEl('span', 'dtseo-ind-group-counts');
 					if (gBad) { gCounts.appendChild(createEl('span', 'dtseo-cnt--bad', gBad + ' problem')); }
 					if (gOk) { gCounts.appendChild(createEl('span', 'dtseo-cnt--ok', gOk + ' OK')); }
 					if (gGood) { gCounts.appendChild(createEl('span', 'dtseo-cnt--good', gGood + ' good')); }
@@ -2715,6 +2814,36 @@
 		var root = document.getElementById('dtseo-metabox-root');
 		if (!root) {
 			return;
+		}
+
+		// Expand/Collapse main Eldora drawer (collapsed by default for lightweight footprint)
+		var savedExpand = false;
+		try {
+			savedExpand = window.localStorage.getItem('dtseo_mb_expanded') === '1';
+		} catch (e) {
+			savedExpand = false;
+		}
+		setExpanded(savedExpand, false);
+
+		var expandBtn = document.getElementById('dtseo-expand-toggle');
+		if (expandBtn) {
+			expandBtn.addEventListener('click', function () {
+				setExpanded(!state.expanded, true);
+			});
+		}
+
+		// Expand all / Collapse all indicator group accordions
+		var toggleGroupsBtn = document.getElementById('dtseo-toggle-all-groups');
+		if (toggleGroupsBtn) {
+			toggleGroupsBtn.addEventListener('click', function () {
+				state.allGroupsExpanded = !state.allGroupsExpanded;
+				state.groupOpenState = {};
+				toggleGroupsBtn.textContent = state.allGroupsExpanded ? 'Collapse all' : 'Expand all';
+				var detailsList = root.querySelectorAll('#dtseo-seo-indicators details.dtseo-ind-group');
+				for (var dg = 0; dg < detailsList.length; dg++) {
+					detailsList[dg].open = state.allGroupsExpanded;
+				}
+			});
 		}
 
 		// Tab navigation
@@ -3012,6 +3141,7 @@
 							type: 'button',
 							className: 'components-button is-secondary dtseo-gb-jump',
 							onClick: function () {
+								setExpanded(true, true);
 								var box = document.getElementById('digitaluna_technical_seo_assistant_seo_metabox');
 								if (box && typeof box.scrollIntoView === 'function') {
 									box.scrollIntoView({ behavior: 'smooth', block: 'start' });
