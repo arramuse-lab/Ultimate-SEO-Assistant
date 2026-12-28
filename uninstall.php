@@ -47,3 +47,11 @@ delete_metadata( 'post', 0, '_digitaluna_technical_seo_assistant_seo_desc', '', 
 delete_metadata( 'post', 0, '_digitaluna_technical_seo_assistant_seo_canonical', '', true );
 delete_metadata( 'post', 0, '_digitaluna_technical_seo_assistant_seo_noindex', '', true );
 delete_metadata( 'post', 0, '_digitaluna_technical_seo_assistant_seo_nofollow', '', true );
+delete_metadata( 'post', 0, '_digitaluna_technical_seo_assistant_focus_keyphrase', '', true );
+delete_metadata( 'post', 0, '_digitaluna_technical_seo_assistant_content_format', '', true );
+delete_metadata( 'post', 0, '_digitaluna_technical_seo_assistant_schema_page_type', '', true );
+delete_metadata( 'post', 0, '_digitaluna_technical_seo_assistant_schema_article_type', '', true );
+delete_metadata( 'post', 0, '_digitaluna_technical_seo_assistant_cornerstone', '', true );
+delete_metadata( 'post', 0, '_digitaluna_technical_seo_assistant_preview_date', '', true );
+delete_metadata( 'post', 0, '_digitaluna_technical_seo_assistant_seo_score', '', true );
+delete_metadata( 'post', 0, '_digitaluna_technical_seo_assistant_readability_score', '', true );
