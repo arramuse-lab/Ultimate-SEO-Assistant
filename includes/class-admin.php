@@ -55,6 +55,7 @@ class Admin {
 		add_action( 'wp_ajax_digitaluna_technical_seo_assistant_run_db_cleanup', array( $this, 'ajax_run_db_cleanup' ) );
 		add_action( 'wp_ajax_digitaluna_technical_seo_assistant_run_speed_test', array( $this, 'ajax_run_speed_test' ) );
 		add_action( 'wp_ajax_digitaluna_technical_seo_assistant_batch_media', array( $this, 'ajax_batch_media' ) );
+		add_action( 'wp_ajax_digitaluna_technical_seo_assistant_toggle_auto_max_seo', array( $this, 'ajax_toggle_auto_max_seo' ) );
 
 		// Native admin-post handlers for JSON Export, Import, Reset, and Performance CSV Export.
 		add_action( 'admin_post_digitaluna_technical_seo_assistant_export_settings', array( $this, 'handle_export' ) );
@@ -149,9 +150,13 @@ class Admin {
 					'clearing'     => __( 'Clearing...', 'digitaluna-technical-seo-assistant' ),
 					'cleaning'     => __( 'Cleaning database...', 'digitaluna-technical-seo-assistant' ),
 					'processing'   => __( 'Processing images...', 'digitaluna-technical-seo-assistant' ),
-					'done'         => __( 'Completed.', 'digitaluna-technical-seo-assistant' ),
-					'errorGeneric' => __( 'Request failed. Please try again.', 'digitaluna-technical-seo-assistant' ),
-					'confirmReset' => __( 'Reset all Digitaluna Technical SEO Assistant settings to defaults?', 'digitaluna-technical-seo-assistant' ),
+					'done'              => __( 'Completed.', 'digitaluna-technical-seo-assistant' ),
+					'errorGeneric'      => __( 'Request failed. Please try again.', 'digitaluna-technical-seo-assistant' ),
+					'confirmReset'      => __( 'Reset all Digitaluna Technical SEO Assistant settings to defaults?', 'digitaluna-technical-seo-assistant' ),
+					'applyingMaxSeo'    => __( 'Applying Auto Setting Max SEO...', 'digitaluna-technical-seo-assistant' ),
+					'restoringSettings' => __( 'Restoring previous SEO settings...', 'digitaluna-technical-seo-assistant' ),
+					'maxSeoOn'          => __( 'Max SEO Active', 'digitaluna-technical-seo-assistant' ),
+					'maxSeoOff'         => __( 'Off', 'digitaluna-technical-seo-assistant' ),
 				),
 			)
 		);
@@ -410,6 +415,7 @@ class Admin {
 		wp_clear_scheduled_hook( 'digitaluna_technical_seo_assistant_weekly_digest_cron' );
 
 		update_option( DIGITALUNA_TECHNICAL_SEO_ASSISTANT_OPTION_KEY, Options::defaults(), false );
+		delete_option( DIGITALUNA_TECHNICAL_SEO_ASSISTANT_MAX_SEO_BACKUP_KEY );
 		Options::flush_cache();
 
 		$redirect = add_query_arg(
@@ -423,5 +429,59 @@ class Admin {
 
 		wp_safe_redirect( $redirect );
 		exit;
+	}
+
+	/**
+	 * AJAX handler: Toggle "Auto Setting Max SEO" directly from the Dashboard readiness card.
+	 */
+	public function ajax_toggle_auto_max_seo(): void {
+		check_ajax_referer( 'digitaluna_technical_seo_assistant_admin_nonce', 'nonce' );
+
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_send_json_error( array( 'message' => __( 'Unauthorized.', 'digitaluna-technical-seo-assistant' ) ), 403 );
+		}
+
+		$enable = isset( $_POST['enabled'] ) && '1' === sanitize_text_field( wp_unslash( $_POST['enabled'] ) );
+		$result = Options::apply_auto_max_seo( $enable );
+		$sum    = $result['summary'];
+
+		$total_active = ( $sum['seo']['active'] ?? 0 ) + $sum['environment']['active'] + $sum['frontend']['active'] + $sum['media']['active'];
+		$total_all    = max( 1, ( $sum['seo']['total'] ?? 0 ) + $sum['environment']['total'] + $sum['frontend']['total'] + $sum['media']['total'] );
+		$pct          = (int) round( ( $total_active / $total_all ) * 100 );
+		$dash_offset  = (int) round( 251.2 - ( 251.2 * $pct / 100 ) );
+
+		$hero_text = sprintf(
+			/* translators: 1: active optimizations count, 2: total optimizations count */
+			__( '%1$d of %2$d core SEO and Core Web Vitals optimizations are currently active. Digitaluna Technical SEO Assistant operates without page-cache conflicts, custom REST endpoints, or background telemetry.', 'digitaluna-technical-seo-assistant' ),
+			(int) $total_active,
+			(int) $total_all
+		);
+
+		if ( $enable ) {
+			$message = sprintf(
+				/* translators: 1: active optimizations count, 2: total optimizations count */
+				__( 'Auto Setting Max SEO enabled (%1$d/%2$d optimizations active). Previous settings saved — toggle off anytime to restore.', 'digitaluna-technical-seo-assistant' ),
+				(int) $total_active,
+				(int) $total_all
+			);
+		} else {
+			$message = ! empty( $result['restored'] )
+				? __( 'Auto Setting Max SEO disabled. Your previous settings have been restored.', 'digitaluna-technical-seo-assistant' )
+				: __( 'Auto Setting Max SEO disabled and optimization presets reverted to defaults.', 'digitaluna-technical-seo-assistant' );
+		}
+
+		wp_send_json_success(
+			array(
+				'enabled'     => $enable,
+				'restored'    => ! empty( $result['restored'] ),
+				'summary'     => $sum,
+				'totalActive' => $total_active,
+				'totalAll'    => $total_all,
+				'pct'         => $pct,
+				'dashOffset'  => $dash_offset,
+				'heroText'    => $hero_text,
+				'message'     => $message,
+			)
+		);
 	}
 }

@@ -38,6 +38,7 @@ delete_option( 'digitaluna_technical_seo_assistant_alert_log' );
 delete_option( 'digitaluna_technical_seo_assistant_last_db_cleanup' );
 delete_option( 'digitaluna_technical_seo_assistant_gsc_tokens' );
 delete_option( 'digitaluna_technical_seo_assistant_gsc_stats_cache' );
+delete_option( 'digitaluna_technical_seo_assistant_max_seo_backup' );
 
 // Clean up attachment & post SEO meta keys.
 delete_metadata( 'post', 0, '_digitaluna_technical_seo_assistant_optimized', '', true );

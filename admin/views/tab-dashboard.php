@@ -26,6 +26,7 @@ $dtseo_latest_psi  = $dtseo_history[0] ?? null;
 
 $dtseo_category_cards = array(
 	array(
+		'key'    => 'seo',
 		'tab'    => 'search-console',
 		'title'  => __( 'SEO, Search Console & Sitemap', 'digitaluna-technical-seo-assistant' ),
 		'desc'   => __( 'Google Search Console connect, Search Appearance titles/schema, and WordPress Core XML Sitemap controls.', 'digitaluna-technical-seo-assistant' ),
@@ -34,6 +35,7 @@ $dtseo_category_cards = array(
 		'accent' => 'blue',
 	),
 	array(
+		'key'    => 'environment',
 		'tab'    => 'environment',
 		'title'  => __( 'Environment', 'digitaluna-technical-seo-assistant' ),
 		'desc'   => __( 'GZIP, Browser Caching (Immutable/ETag), Keep-Alive, CDN, Heartbeat API, Database hygiene, and HTTPS.', 'digitaluna-technical-seo-assistant' ),
@@ -42,6 +44,7 @@ $dtseo_category_cards = array(
 		'accent' => 'blue',
 	),
 	array(
+		'key'    => 'frontend',
 		'tab'    => 'frontend',
 		'title'  => __( 'Frontend', 'digitaluna-technical-seo-assistant' ),
 		'desc'   => __( 'HTML & CSS minification, Inline small CSS, Defer & Delay 3rd-party JS, Preconnect, Web Fonts, and bloat cleanup.', 'digitaluna-technical-seo-assistant' ),
@@ -50,6 +53,7 @@ $dtseo_category_cards = array(
 		'accent' => 'emerald',
 	),
 	array(
+		'key'    => 'media',
 		'tab'    => 'media',
 		'title'  => __( 'Media', 'digitaluna-technical-seo-assistant' ),
 		'desc'   => __( 'Lazy Load, LCP Preload, Explicit CLS Dimensions, YouTube Facades, GD/Imagick compression, and WebP.', 'digitaluna-technical-seo-assistant' ),
@@ -58,43 +62,65 @@ $dtseo_category_cards = array(
 		'accent' => 'crimson',
 	),
 );
+
+$dtseo_max_seo_on = ! empty( $dtseo_opts['auto_max_seo_enabled'] );
 ?>
 
 <section class="dtseo-section">
 	<div class="dtseo-hero-card">
-		<div class="dtseo-hero-copy">
-			<h2><?php esc_html_e( 'SEO & Core Web Vitals Readiness', 'digitaluna-technical-seo-assistant' ); ?></h2>
-			<p>
-				<?php
-				printf(
-					/* translators: 1: active optimizations count, 2: total optimizations count */
-					esc_html__( '%1$d of %2$d core SEO and Core Web Vitals optimizations are currently active. Digitaluna Technical SEO Assistant operates without page-cache conflicts, custom REST endpoints, or background telemetry.', 'digitaluna-technical-seo-assistant' ),
-					(int) $dtseo_total_active,
-					(int) $dtseo_total_all
-				);
-				?>
-			</p>
-			<div class="dtseo-hero-links">
-				<a class="dtseo-btn dtseo-btn-primary" href="<?php echo esc_url( admin_url( 'admin.php?page=' . \Digitaluna_Technical_SEO_Assistant\Admin::MENU_SLUG . '&tab=search-console' ) ); ?>">
-					<?php esc_html_e( 'Connect Search Console', 'digitaluna-technical-seo-assistant' ); ?>
-				</a>
-				<a class="dtseo-btn dtseo-btn-secondary" href="<?php echo esc_url( admin_url( 'admin.php?page=' . \Digitaluna_Technical_SEO_Assistant\Admin::MENU_SLUG . '&tab=sitemap' ) ); ?>">
-					<?php esc_html_e( 'XML Sitemap', 'digitaluna-technical-seo-assistant' ); ?>
-				</a>
-				<a class="dtseo-btn dtseo-btn-secondary" href="<?php echo esc_url( admin_url( 'admin.php?page=' . \Digitaluna_Technical_SEO_Assistant\Admin::MENU_SLUG . '&tab=pagespeed' ) ); ?>">
-					<?php esc_html_e( 'PageSpeed & GTmetrix', 'digitaluna-technical-seo-assistant' ); ?>
-				</a>
+		<div class="dtseo-hero-main">
+			<div class="dtseo-hero-copy">
+				<h2><?php esc_html_e( 'SEO & Core Web Vitals Readiness', 'digitaluna-technical-seo-assistant' ); ?></h2>
+				<p id="dtseo-hero-readiness-text">
+					<?php
+					printf(
+						/* translators: 1: active optimizations count, 2: total optimizations count */
+						esc_html__( '%1$d of %2$d core SEO and Core Web Vitals optimizations are currently active. Digitaluna Technical SEO Assistant operates without page-cache conflicts, custom REST endpoints, or background telemetry.', 'digitaluna-technical-seo-assistant' ),
+						(int) $dtseo_total_active,
+						(int) $dtseo_total_all
+					);
+					?>
+				</p>
+				<div class="dtseo-hero-links">
+					<a class="dtseo-btn dtseo-btn-primary" href="<?php echo esc_url( admin_url( 'admin.php?page=' . \Digitaluna_Technical_SEO_Assistant\Admin::MENU_SLUG . '&tab=search-console' ) ); ?>">
+						<?php esc_html_e( 'Connect Search Console', 'digitaluna-technical-seo-assistant' ); ?>
+					</a>
+					<a class="dtseo-btn dtseo-btn-secondary" href="<?php echo esc_url( admin_url( 'admin.php?page=' . \Digitaluna_Technical_SEO_Assistant\Admin::MENU_SLUG . '&tab=sitemap' ) ); ?>">
+						<?php esc_html_e( 'XML Sitemap', 'digitaluna-technical-seo-assistant' ); ?>
+					</a>
+					<a class="dtseo-btn dtseo-btn-secondary" href="<?php echo esc_url( admin_url( 'admin.php?page=' . \Digitaluna_Technical_SEO_Assistant\Admin::MENU_SLUG . '&tab=pagespeed' ) ); ?>">
+						<?php esc_html_e( 'PageSpeed & GTmetrix', 'digitaluna-technical-seo-assistant' ); ?>
+					</a>
+				</div>
+			</div>
+
+			<div class="dtseo-gauge" id="dtseo-gauge-wrap" aria-label="<?php echo esc_attr( sprintf( '%d%%', $dtseo_pct ) ); ?>">
+				<svg viewBox="0 0 100 100" class="dtseo-gauge-svg" aria-hidden="true">
+					<circle cx="50" cy="50" r="40" class="dtseo-gauge-track" />
+					<circle cx="50" cy="50" r="40" class="dtseo-gauge-fill" id="dtseo-gauge-fill" stroke-dasharray="251.2" stroke-dashoffset="<?php echo esc_attr( (string) $dtseo_dash_offset ); ?>" />
+				</svg>
+				<div class="dtseo-gauge-center">
+					<strong id="dtseo-gauge-pct"><?php echo esc_html( (string) $dtseo_pct ); ?>%</strong>
+					<span><?php esc_html_e( 'Active', 'digitaluna-technical-seo-assistant' ); ?></span>
+				</div>
 			</div>
 		</div>
 
-		<div class="dtseo-gauge" aria-label="<?php echo esc_attr( sprintf( '%d%%', $dtseo_pct ) ); ?>">
-			<svg viewBox="0 0 100 100" class="dtseo-gauge-svg" aria-hidden="true">
-				<circle cx="50" cy="50" r="40" class="dtseo-gauge-track" />
-				<circle cx="50" cy="50" r="40" class="dtseo-gauge-fill" stroke-dasharray="251.2" stroke-dashoffset="<?php echo esc_attr( (string) $dtseo_dash_offset ); ?>" />
-			</svg>
-			<div class="dtseo-gauge-center">
-				<strong><?php echo esc_html( (string) $dtseo_pct ); ?>%</strong>
-				<span><?php esc_html_e( 'Active', 'digitaluna-technical-seo-assistant' ); ?></span>
+		<div class="dtseo-hero-controls">
+			<div class="dtseo-hero-toggle<?php echo $dtseo_max_seo_on ? ' is-active' : ''; ?>" id="dtseo-hero-toggle-max-seo-card">
+				<div class="dtseo-hero-toggle-info">
+					<div class="dtseo-hero-toggle-head">
+						<label for="dtseo-toggle-auto-max-seo"><?php esc_html_e( 'Auto Setting Max SEO', 'digitaluna-technical-seo-assistant' ); ?></label>
+						<span class="dtseo-badge <?php echo $dtseo_max_seo_on ? 'dtseo-badge--ok' : 'dtseo-badge--neutral'; ?>" id="dtseo-max-seo-badge">
+							<?php echo $dtseo_max_seo_on ? esc_html__( 'Max SEO Active', 'digitaluna-technical-seo-assistant' ) : esc_html__( 'Off', 'digitaluna-technical-seo-assistant' ); ?>
+						</span>
+					</div>
+					<p><?php esc_html_e( 'Automatically applies the maximum safe SEO, XML Sitemap, Environment, Frontend CWV, and Media optimization preset in one switch. Toggle off anytime to restore your previous settings.', 'digitaluna-technical-seo-assistant' ); ?></p>
+				</div>
+				<label class="dtseo-switch">
+					<input type="checkbox" id="dtseo-toggle-auto-max-seo" <?php checked( $dtseo_max_seo_on ); ?>>
+					<span class="dtseo-switch-track"></span>
+				</label>
 			</div>
 		</div>
 	</div>
@@ -104,7 +130,7 @@ $dtseo_category_cards = array(
 			<article class="dtseo-card dtseo-card--stat">
 				<div class="dtseo-card-head">
 					<h3><?php echo esc_html( $dtseo_card['title'] ); ?></h3>
-					<span class="dtseo-pill dtseo-pill--<?php echo esc_attr( $dtseo_card['accent'] ); ?>">
+					<span class="dtseo-pill dtseo-pill--<?php echo esc_attr( $dtseo_card['accent'] ); ?>" data-dtseo-summary-pill="<?php echo esc_attr( $dtseo_card['key'] ); ?>">
 						<?php echo esc_html( $dtseo_card['active'] . '/' . $dtseo_card['total'] ); ?>
 					</span>
 				</div>
