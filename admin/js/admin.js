@@ -503,4 +503,114 @@
 			radio.addEventListener('change', updateHomeSerpPreview);
 		});
 	}
+
+	// 11. Dashboard: Instant "Auto Setting Max SEO" & "Article / Page Editor SEO Indicator" toggles.
+	var maxSeoToggle = document.getElementById('dtseo-toggle-auto-max-seo');
+	if (maxSeoToggle) {
+		maxSeoToggle.addEventListener('change', function () {
+			var nextState = !!maxSeoToggle.checked;
+			var card = document.getElementById('dtseo-hero-toggle-max-seo-card');
+			var badge = document.getElementById('dtseo-max-seo-badge');
+			var fd = new FormData();
+			fd.append('enabled', nextState ? '1' : '0');
+
+			maxSeoToggle.disabled = true;
+			showToast(nextState ? (cfg.i18n.applyingMaxSeo || 'Applying Auto Setting Max SEO...') : (cfg.i18n.restoringSettings || 'Restoring previous SEO settings...'), 'info');
+
+			postAjax('digitaluna_technical_seo_assistant_toggle_auto_max_seo', fd)
+				.then(function (resp) {
+					if (resp && resp.success && resp.data) {
+						var d = resp.data;
+						var isOn = !!d.enabled;
+						maxSeoToggle.checked = isOn;
+						if (card) {
+							card.classList.toggle('is-active', isOn);
+						}
+						if (badge) {
+							badge.textContent = isOn ? (cfg.i18n.maxSeoOn || 'Max SEO Active') : (cfg.i18n.maxSeoOff || 'Off');
+							badge.className = 'dtseo-badge ' + (isOn ? 'dtseo-badge--ok' : 'dtseo-badge--neutral');
+						}
+						var heroTextEl = document.getElementById('dtseo-hero-readiness-text');
+						if (heroTextEl && d.heroText) {
+							heroTextEl.textContent = d.heroText;
+						}
+						var headerStatEl = document.getElementById('dtseo-header-stat-value');
+						if (headerStatEl && typeof d.totalActive !== 'undefined' && typeof d.totalAll !== 'undefined') {
+							headerStatEl.textContent = d.totalActive + '/' + d.totalAll;
+						}
+						var gaugeFill = document.getElementById('dtseo-gauge-fill');
+						if (gaugeFill && typeof d.dashOffset !== 'undefined') {
+							gaugeFill.setAttribute('stroke-dashoffset', String(d.dashOffset));
+						}
+						var gaugePct = document.getElementById('dtseo-gauge-pct');
+						if (gaugePct && typeof d.pct !== 'undefined') {
+							gaugePct.textContent = d.pct + '%';
+						}
+						var gaugeWrap = document.getElementById('dtseo-gauge-wrap');
+						if (gaugeWrap && typeof d.pct !== 'undefined') {
+							gaugeWrap.setAttribute('aria-label', d.pct + '%');
+						}
+						if (d.summary) {
+							Object.keys(d.summary).forEach(function (k) {
+								var pill = document.querySelector('[data-dtseo-summary-pill="' + k + '"]');
+								if (pill && d.summary[k]) {
+									pill.textContent = d.summary[k].active + '/' + d.summary[k].total;
+								}
+							});
+						}
+						showToast(d.message || cfg.i18n.done, 'success');
+					} else {
+						maxSeoToggle.checked = !nextState;
+						showToast((resp && resp.data && resp.data.message) || cfg.i18n.errorGeneric, 'error');
+					}
+				})
+				.catch(function () {
+					maxSeoToggle.checked = !nextState;
+					showToast(cfg.i18n.errorGeneric, 'error');
+				})
+				.finally(function () {
+					maxSeoToggle.disabled = false;
+				});
+		});
+	}
+
+	var editorIndToggle = document.getElementById('dtseo-toggle-editor-indicator');
+	if (editorIndToggle) {
+		editorIndToggle.addEventListener('change', function () {
+			var nextState = !!editorIndToggle.checked;
+			var card = document.getElementById('dtseo-hero-toggle-editor-card');
+			var badge = document.getElementById('dtseo-editor-ind-badge');
+			var fd = new FormData();
+			fd.append('enabled', nextState ? '1' : '0');
+
+			editorIndToggle.disabled = true;
+			showToast(cfg.i18n.savingToggle || 'Saving setting...', 'info');
+
+			postAjax('digitaluna_technical_seo_assistant_toggle_editor_indicator', fd)
+				.then(function (resp) {
+					if (resp && resp.success && resp.data) {
+						var isOn = !!resp.data.enabled;
+						editorIndToggle.checked = isOn;
+						if (card) {
+							card.classList.toggle('is-active', isOn);
+						}
+						if (badge) {
+							badge.textContent = isOn ? (cfg.i18n.indicatorOn || 'On') : (cfg.i18n.indicatorOff || 'Off (Default)');
+							badge.className = 'dtseo-badge ' + (isOn ? 'dtseo-badge--ok' : 'dtseo-badge--neutral');
+						}
+						showToast(resp.data.message || cfg.i18n.done, 'success');
+					} else {
+						editorIndToggle.checked = !nextState;
+						showToast((resp && resp.data && resp.data.message) || cfg.i18n.errorGeneric, 'error');
+					}
+				})
+				.catch(function () {
+					editorIndToggle.checked = !nextState;
+					showToast(cfg.i18n.errorGeneric, 'error');
+				})
+				.finally(function () {
+					editorIndToggle.disabled = false;
+				});
+		});
+	}
 })();
