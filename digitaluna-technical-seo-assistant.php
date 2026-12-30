@@ -1,9 +1,9 @@
 <?php
 /**
  * Plugin Name:       Digitaluna Technical SEO Assistant
- * Plugin URI:        https://github.com/arramuse-lab/Ultimate-SEO-Assistant
+ * Plugin URI:        https://www.digitaluna.co.id/plugin-digitaluna-technical-seo-assistant/
  * Description:       Technical SEO, XML sitemap controls, Core Web Vitals optimization, image compression, WebP conversion, and PageSpeed Insights and GTmetrix performance testing.
- * Version:           1.0.1
+ * Version:           1.0.2
  * Requires at least: 6.9
  * Requires PHP:      7.4
  * Author:            Komara
@@ -20,7 +20,7 @@ namespace Digitaluna_Technical_SEO_Assistant;
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'DIGITALUNA_TECHNICAL_SEO_ASSISTANT_VERSION', '1.0.1' );
+define( 'DIGITALUNA_TECHNICAL_SEO_ASSISTANT_VERSION', '1.0.2' );
 define( 'DIGITALUNA_TECHNICAL_SEO_ASSISTANT_FILE', __FILE__ );
 define( 'DIGITALUNA_TECHNICAL_SEO_ASSISTANT_DIR', plugin_dir_path( __FILE__ ) );
 define( 'DIGITALUNA_TECHNICAL_SEO_ASSISTANT_URL', plugin_dir_url( __FILE__ ) );
@@ -28,6 +28,7 @@ define( 'DIGITALUNA_TECHNICAL_SEO_ASSISTANT_BASENAME', plugin_basename( __FILE__
 define( 'DIGITALUNA_TECHNICAL_SEO_ASSISTANT_OPTION_KEY', 'digitaluna_technical_seo_assistant_options' );
 define( 'DIGITALUNA_TECHNICAL_SEO_ASSISTANT_HISTORY_KEY', 'digitaluna_technical_seo_assistant_speed_history' );
 define( 'DIGITALUNA_TECHNICAL_SEO_ASSISTANT_ALERTS_KEY', 'digitaluna_technical_seo_assistant_alert_log' );
+define( 'DIGITALUNA_TECHNICAL_SEO_ASSISTANT_MAX_SEO_BACKUP_KEY', 'digitaluna_technical_seo_assistant_max_seo_backup' );
 
 /**
  * PSR-4 style autoloader for Digitaluna_Technical_SEO_Assistant\ classes inside includes/.
