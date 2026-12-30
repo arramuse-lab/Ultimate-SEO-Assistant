@@ -1,7 +1,7 @@
 <?php
 /**
  * Plugin Name:       Digitaluna Technical SEO Assistant
- * Plugin URI:        https://github.com/arramuse-lab/Ultimate-SEO-Assistant
+ * Plugin URI:        https://www.digitaluna.co.id/plugin-digitaluna-technical-seo-assistant/
  * Description:       Technical SEO, XML sitemap controls, Core Web Vitals optimization, image compression, WebP conversion, and PageSpeed Insights and GTmetrix performance testing.
  * Version:           1.0.1
  * Requires at least: 6.9
