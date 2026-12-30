@@ -52,7 +52,7 @@ $dtseo_total_all    = ( $dtseo_summary['seo']['total'] ?? 0 ) + $dtseo_summary['
 		<div class="dtseo-header-actions">
 			<div class="dtseo-header-stat" title="<?php esc_attr_e( 'Active optimizations across SEO, Environment, Frontend, and Media', 'digitaluna-technical-seo-assistant' ); ?>">
 				<span class="dtseo-header-stat-label"><?php esc_html_e( 'Active', 'digitaluna-technical-seo-assistant' ); ?></span>
-				<strong class="dtseo-header-stat-value"><?php echo esc_html( $dtseo_total_active . '/' . $dtseo_total_all ); ?></strong>
+				<strong class="dtseo-header-stat-value" id="dtseo-header-stat-value"><?php echo esc_html( $dtseo_total_active . '/' . $dtseo_total_all ); ?></strong>
 			</div>
 			<button type="button" class="dtseo-btn dtseo-btn-secondary" id="dtseo-clear-assets-top">
 				<?php esc_html_e( 'Clear Minified CSS', 'digitaluna-technical-seo-assistant' ); ?>
