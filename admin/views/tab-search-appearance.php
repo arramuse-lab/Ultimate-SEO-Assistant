@@ -85,6 +85,17 @@ $dtseo_serp_desc    = strtr(
 			</label>
 		</div>
 
+		<div class="dtseo-toggle-row">
+			<div class="dtseo-toggle-info">
+				<label for="dtseo_seo_editor_indicators"><?php esc_html_e( 'Post & Page Editor SEO & Readability Indicators', 'digitaluna-technical-seo-assistant' ); ?></label>
+				<p><?php esc_html_e( 'Displays the expandable live SEO, Readability, Schema & News indicator panel inside the Block Editor and Classic Editor. Turn off to disable all editor metabox UI and scripts while keeping frontend SEO active.', 'digitaluna-technical-seo-assistant' ); ?></p>
+			</div>
+			<label class="dtseo-switch">
+				<input type="checkbox" id="dtseo_seo_editor_indicators" name="<?php echo esc_attr( DIGITALUNA_TECHNICAL_SEO_ASSISTANT_OPTION_KEY ); ?>[seo_editor_indicators]" value="1" <?php checked( ! empty( $dtseo_opts['seo_editor_indicators'] ) ); ?>>
+				<span class="dtseo-switch-track"></span>
+			</label>
+		</div>
+
 		<div class="dtseo-field dtseo-mt-12">
 			<label><?php esc_html_e( 'Title Separator Character', 'digitaluna-technical-seo-assistant' ); ?></label>
 			<div class="dtseo-sep-group">
@@ -117,7 +128,7 @@ $dtseo_serp_desc    = strtr(
 
 		<p class="dtseo-muted dtseo-mb-12">
 			<?php esc_html_e( 'Smart tags:', 'digitaluna-technical-seo-assistant' ); ?>
-			<code>{site_title}</code> <code>{tagline}</code> <code>{separator}</code> <code>{title}</code> <code>{excerpt}</code> <code>{category}</code> <code>{author}</code> <code>{year}</code> <code>{archive_title}</code> <code>{archive_description}</code>
+			<code>{site_title}</code> <code>{tagline}</code> <code>{separator}</code> <code>{title}</code> <code>{excerpt}</code> <code>{category}</code> <code>{author}</code> <code>{year}</code> <code>{archive_title}</code> <code>{archive_description}</code> <code>{page}</code>
 		</p>
 
 		<div class="dtseo-grid-2">
@@ -158,16 +169,31 @@ $dtseo_serp_desc    = strtr(
 
 	<article class="dtseo-card">
 		<div class="dtseo-card-head">
-			<h3><?php esc_html_e( 'Knowledge Graph, Schema.org @graph & Social Cards', 'digitaluna-technical-seo-assistant' ); ?></h3>
+			<h3><?php esc_html_e( 'Knowledge Graph, Schema.org @graph, Breadcrumbs & Social Cards', 'digitaluna-technical-seo-assistant' ); ?></h3>
 		</div>
 
 		<div class="dtseo-toggle-row">
 			<div class="dtseo-toggle-info">
 				<label for="dtseo_seo_schema_enabled"><?php esc_html_e( 'Output Connected Schema.org @graph JSON-LD', 'digitaluna-technical-seo-assistant' ); ?></label>
-				<p><?php esc_html_e( 'Outputs Organization/Person, WebSite (with SearchAction), WebPage, BlogPosting, and BreadcrumbList structured data.', 'digitaluna-technical-seo-assistant' ); ?></p>
+				<p><?php esc_html_e( 'Outputs Organization/Person, WebSite (with SearchAction), WebPage/AboutPage/ContactPage, and Article/BlogPosting/NewsArticle structured data.', 'digitaluna-technical-seo-assistant' ); ?></p>
 			</div>
 			<label class="dtseo-switch">
 				<input type="checkbox" id="dtseo_seo_schema_enabled" name="<?php echo esc_attr( DIGITALUNA_TECHNICAL_SEO_ASSISTANT_OPTION_KEY ); ?>[seo_schema_enabled]" value="1" <?php checked( ! empty( $dtseo_opts['seo_schema_enabled'] ) ); ?>>
+				<span class="dtseo-switch-track"></span>
+			</label>
+		</div>
+
+		<div class="dtseo-toggle-row">
+			<div class="dtseo-toggle-info">
+				<label for="dtseo_seo_breadcrumbs_enabled"><?php esc_html_e( 'Enable Breadcrumbs (BreadcrumbList Schema & Shortcode)', 'digitaluna-technical-seo-assistant' ); ?></label>
+				<p>
+					<?php esc_html_e( 'Outputs connected BreadcrumbList JSON-LD across posts, pages, and archives, and activates the optional', 'digitaluna-technical-seo-assistant' ); ?>
+					<code>[dtseo_breadcrumbs]</code>
+					<?php esc_html_e( 'shortcode. Disable if your active theme already renders its own breadcrumb schema to avoid duplicates.', 'digitaluna-technical-seo-assistant' ); ?>
+				</p>
+			</div>
+			<label class="dtseo-switch">
+				<input type="checkbox" id="dtseo_seo_breadcrumbs_enabled" name="<?php echo esc_attr( DIGITALUNA_TECHNICAL_SEO_ASSISTANT_OPTION_KEY ); ?>[seo_breadcrumbs_enabled]" value="1" <?php checked( ! empty( $dtseo_opts['seo_breadcrumbs_enabled'] ) ); ?>>
 				<span class="dtseo-switch-track"></span>
 			</label>
 		</div>
@@ -220,9 +246,32 @@ $dtseo_serp_desc    = strtr(
 
 	<article class="dtseo-card">
 		<div class="dtseo-card-head">
-			<h3><?php esc_html_e( 'Search Indexing Controls (Robots noindex)', 'digitaluna-technical-seo-assistant' ); ?></h3>
+			<h3><?php esc_html_e( 'Archive Pagination Hygiene & Search Indexing Controls', 'digitaluna-technical-seo-assistant' ); ?></h3>
 		</div>
-		<p class="dtseo-muted dtseo-mb-12"><?php esc_html_e( 'Check archive or content types you want to exclude from search engine indexing to avoid thin or duplicate content.', 'digitaluna-technical-seo-assistant' ); ?></p>
+
+		<div class="dtseo-toggle-row">
+			<div class="dtseo-toggle-info">
+				<label for="dtseo_seo_omit_paginated_meta_desc"><?php esc_html_e( 'Omit Duplicate Meta, OG & Twitter Descriptions on Paginated Archives (Page 2+)', 'digitaluna-technical-seo-assistant' ); ?></label>
+				<p><?php esc_html_e( 'Prevents duplicate search snippets across /page/2/, /blog/page/2/, category, CPT, and author pagination while keeping index, follow and self-referencing canonical URLs intact.', 'digitaluna-technical-seo-assistant' ); ?></p>
+			</div>
+			<label class="dtseo-switch">
+				<input type="checkbox" id="dtseo_seo_omit_paginated_meta_desc" name="<?php echo esc_attr( DIGITALUNA_TECHNICAL_SEO_ASSISTANT_OPTION_KEY ); ?>[seo_omit_paginated_meta_desc]" value="1" <?php checked( ! empty( $dtseo_opts['seo_omit_paginated_meta_desc'] ) ); ?>>
+				<span class="dtseo-switch-track"></span>
+			</label>
+		</div>
+
+		<div class="dtseo-toggle-row dtseo-mb-16">
+			<div class="dtseo-toggle-info">
+				<label for="dtseo_seo_paginated_archive_cleanup"><?php esc_html_e( 'Append Page Number to Paginated Titles & Hide Repeated Archive Descriptions (Page 2+)', 'digitaluna-technical-seo-assistant' ); ?></label>
+				<p><?php esc_html_e( 'Adds the page number to <title> on page 2+ archives and suppresses repeated page-1 archive/author description copy via get_the_archive_description so Google differentiates paginated pages by their article lists.', 'digitaluna-technical-seo-assistant' ); ?></p>
+			</div>
+			<label class="dtseo-switch">
+				<input type="checkbox" id="dtseo_seo_paginated_archive_cleanup" name="<?php echo esc_attr( DIGITALUNA_TECHNICAL_SEO_ASSISTANT_OPTION_KEY ); ?>[seo_paginated_archive_cleanup]" value="1" <?php checked( ! empty( $dtseo_opts['seo_paginated_archive_cleanup'] ) ); ?>>
+				<span class="dtseo-switch-track"></span>
+			</label>
+		</div>
+
+		<p class="dtseo-muted dtseo-mb-12"><?php esc_html_e( 'Check archive or content types you want to exclude from search engine indexing (robots noindex) to avoid thin or duplicate content.', 'digitaluna-technical-seo-assistant' ); ?></p>
 
 		<div class="dtseo-checklist">
 			<label class="dtseo-check-item">
@@ -231,7 +280,7 @@ $dtseo_serp_desc    = strtr(
 			</label>
 			<label class="dtseo-check-item">
 				<input type="checkbox" name="<?php echo esc_attr( DIGITALUNA_TECHNICAL_SEO_ASSISTANT_OPTION_KEY ); ?>[seo_noindex_author]" value="1" <?php checked( ! empty( $dtseo_opts['seo_noindex_author'] ) ); ?>>
-				<span><?php esc_html_e( 'Noindex Author Archives', 'digitaluna-technical-seo-assistant' ); ?></span>
+				<span><?php esc_html_e( 'Noindex Author Archives (leave unchecked on news/multi-author sites so author profiles remain indexable)', 'digitaluna-technical-seo-assistant' ); ?></span>
 			</label>
 			<label class="dtseo-check-item">
 				<input type="checkbox" name="<?php echo esc_attr( DIGITALUNA_TECHNICAL_SEO_ASSISTANT_OPTION_KEY ); ?>[seo_noindex_date]" value="1" <?php checked( ! empty( $dtseo_opts['seo_noindex_date'] ) ); ?>>

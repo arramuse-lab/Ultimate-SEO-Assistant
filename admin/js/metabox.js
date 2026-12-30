@@ -1014,6 +1014,24 @@
 			message: descHardMsg
 		});
 
+		// 6b. No Leaked Internal Editorial Metadata in Body / Excerpt (Hard Rule)
+		var leadInspect = (parsed.paragraphs.slice(0, 2).join('\n') + '\n' + (input.excerpt || '')).trim();
+		var hasFrontmatter = /^\s*---\s*[\r\n]/.test(String(input.contentHtml || '').replace(/<!--[\s\S]*?-->/g, ''));
+		var uniqueLeakKeys = leadInspect.match(/\b(?:meta_description|audit_60|status\s+naskah|rencana\s+foto|focus_keyphrase|subkategori)\s*:/gi) || [];
+		var genericLeakKeys = leadInspect.match(/\b(?:judul|slug|penulis|tags|sumber)\s*:/gi) || [];
+		var leakedMetaDetected = hasFrontmatter || uniqueLeakKeys.length > 0 || genericLeakKeys.length >= 2;
+		addSeo({
+			id: 'editorial_metadata_leak',
+			group: 'B. Meta Description',
+			name: 'Clean Excerpt (No Leaked Editorial Metadata)',
+			ruleType: 'hard',
+			status: leakedMetaDetected ? 'bad' : 'good',
+			metric: leakedMetaDetected ? 'leak detected' : 'clean',
+			message: leakedMetaDetected
+				? 'Internal draft metadata block detected in body/excerpt (e.g., meta_description:, audit_60:, status naskah:, slug:/tags:, or YAML frontmatter). Remove editorial notes before publishing so they never leak into archive excerpts or snippets.'
+				: 'No internal editorial metadata or frontmatter blocks leaked into opening text or excerpt.'
+		});
+
 		// 7. Description Length + Preview Date Formula (Soft Guideline)
 		var descLenStatus = 'bad';
 		var descLenMetric = '';
@@ -2570,17 +2588,23 @@
 		if (schemaBar) {
 			schemaBar.textContent = '';
 			schemaBar.appendChild(createEl('strong', '', 'Active @graph nodes:'));
+			var breadcrumbsOn = cfg.breadcrumbsEnabled !== false;
 			var nodes = [
 				(cfg.publisher && cfg.publisher.type) || 'Organization',
 				'WebSite',
 				report.schema.pageType
 			];
-			if (report.schema.articleType) {
+			if (breadcrumbsOn && !cfg.isFrontPage) {
 				nodes.push('BreadcrumbList');
+			}
+			if (report.schema.articleType) {
 				nodes.push(report.schema.articleType === 'BlogPosting' ? '["Article", "BlogPosting"]' : report.schema.articleType);
 			}
 			for (var ni = 0; ni < nodes.length; ni++) {
 				schemaBar.appendChild(createEl('span', 'dtseo-schema-node', nodes[ni]));
+			}
+			if (!breadcrumbsOn) {
+				schemaBar.appendChild(createEl('span', 'dtseo-schema-node dtseo-schema-node--muted', 'Breadcrumbs disabled'));
 			}
 			if (!report.schema.articleType) {
 				schemaBar.appendChild(createEl('span', 'dtseo-schema-node dtseo-schema-node--muted', 'Article omitted'));

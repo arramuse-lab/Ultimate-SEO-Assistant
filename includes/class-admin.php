@@ -56,11 +56,13 @@ class Admin {
 		add_action( 'wp_ajax_digitaluna_technical_seo_assistant_run_speed_test', array( $this, 'ajax_run_speed_test' ) );
 		add_action( 'wp_ajax_digitaluna_technical_seo_assistant_batch_media', array( $this, 'ajax_batch_media' ) );
 
-		// Native admin-post handlers for JSON Export, Import, Reset, and Performance CSV Export.
+		// Native admin-post handlers for JSON Export, Import, Reset, CSV Export, and Plugins-screen Editor Indicator toggle.
 		add_action( 'admin_post_digitaluna_technical_seo_assistant_export_settings', array( $this, 'handle_export' ) );
 		add_action( 'admin_post_digitaluna_technical_seo_assistant_import_settings', array( $this, 'handle_import' ) );
 		add_action( 'admin_post_digitaluna_technical_seo_assistant_reset_settings', array( $this, 'handle_reset' ) );
 		add_action( 'admin_post_digitaluna_technical_seo_assistant_export_csv', array( $this, 'handle_export_csv' ) );
+		add_action( 'admin_post_digitaluna_technical_seo_assistant_toggle_editor_indicators', array( $this, 'handle_toggle_editor_indicators' ) );
+		add_action( 'admin_notices', array( $this, 'render_plugins_toggle_notice' ) );
 	}
 
 	/**
@@ -79,7 +81,7 @@ class Admin {
 	}
 
 	/**
-	 * Add quick "Settings" link on the Plugins list screen.
+	 * Add quick "Settings" and "SEO & Readability Indicators" toggle links on the Plugins list screen.
 	 *
 	 * @param mixed $links Existing plugin action links.
 	 * @return array<int, string>
@@ -89,12 +91,28 @@ class Admin {
 			$links = array();
 		}
 
-		$url = admin_url( 'admin.php?page=' . self::MENU_SLUG );
-		array_unshift(
-			$links,
-			'<a href="' . esc_url( $url ) . '">' . esc_html__( 'Settings', 'digitaluna-technical-seo-assistant' ) . '</a>'
+		$url         = admin_url( 'admin.php?page=' . self::MENU_SLUG );
+		$extra_links = array(
+			'<a href="' . esc_url( $url ) . '">' . esc_html__( 'Settings', 'digitaluna-technical-seo-assistant' ) . '</a>',
 		);
-		return $links;
+
+		if ( current_user_can( 'manage_options' ) ) {
+			$enabled    = Options::is_enabled( 'seo_editor_indicators' );
+			$toggle_url = wp_nonce_url(
+				admin_url( 'admin-post.php?action=digitaluna_technical_seo_assistant_toggle_editor_indicators' ),
+				'digitaluna_technical_seo_assistant_toggle_editor_indicators'
+			);
+			$label      = $enabled
+				? __( 'Editor Indicators: On', 'digitaluna-technical-seo-assistant' )
+				: __( 'Editor Indicators: Off', 'digitaluna-technical-seo-assistant' );
+			$title_attr = $enabled
+				? __( 'Click to disable SEO & Readability Indicators in Post and Page editors', 'digitaluna-technical-seo-assistant' )
+				: __( 'Click to enable SEO & Readability Indicators in Post and Page editors', 'digitaluna-technical-seo-assistant' );
+
+			$extra_links[] = '<a href="' . esc_url( $toggle_url ) . '" title="' . esc_attr( $title_attr ) . '">' . esc_html( $label ) . '</a>';
+		}
+
+		return array_merge( $extra_links, $links );
 	}
 
 	/**
@@ -423,5 +441,55 @@ class Admin {
 
 		wp_safe_redirect( $redirect );
 		exit;
+	}
+
+	/**
+	 * Toggle the Post & Page Editor SEO & Readability Indicators directly from the Plugins list screen.
+	 */
+	public function handle_toggle_editor_indicators() {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_die( esc_html__( 'Unauthorized.', 'digitaluna-technical-seo-assistant' ) );
+		}
+
+		check_admin_referer( 'digitaluna_technical_seo_assistant_toggle_editor_indicators' );
+
+		$opts                          = Options::all();
+		$next_state                    = empty( $opts['seo_editor_indicators'] ) ? 1 : 0;
+		$opts['seo_editor_indicators'] = $next_state;
+
+		update_option( DIGITALUNA_TECHNICAL_SEO_ASSISTANT_OPTION_KEY, $opts, false );
+		Options::flush_cache();
+
+		$redirect = add_query_arg(
+			array(
+				'dtseo_editor_indicators' => $next_state ? 'on' : 'off',
+			),
+			admin_url( 'plugins.php' )
+		);
+
+		wp_safe_redirect( $redirect );
+		exit;
+	}
+
+	/**
+	 * Display confirmation notice on Plugins screen after toggling Editor Indicators.
+	 */
+	public function render_plugins_toggle_notice() {
+		$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+		if ( ! ( $screen instanceof \WP_Screen ) || 'plugins' !== $screen->id ) {
+			return;
+		}
+
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		$status = isset( $_GET['dtseo_editor_indicators'] ) ? sanitize_key( wp_unslash( $_GET['dtseo_editor_indicators'] ) ) : '';
+		if ( ! in_array( $status, array( 'on', 'off' ), true ) ) {
+			return;
+		}
+
+		$message = 'on' === $status
+			? __( 'Digitaluna Technical SEO Assistant: Post & Page Editor SEO & Readability Indicators enabled.', 'digitaluna-technical-seo-assistant' )
+			: __( 'Digitaluna Technical SEO Assistant: Post & Page Editor SEO & Readability Indicators disabled.', 'digitaluna-technical-seo-assistant' );
+
+		echo '<div class="notice notice-success is-dismissible"><p>' . esc_html( $message ) . '</p></div>';
 	}
 }
