@@ -4,7 +4,7 @@ Tags: seo, performance, core web vitals, sitemap, webp
 Requires at least: 6.9
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.0.2
+Stable tag: 1.0.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -132,11 +132,15 @@ This plugin connects to external third-party services only when specific optiona
 
 == Changelog ==
 
+= 1.0.3 =
+* Generalized the **Frontmatter & Draft Metadata Guard** to use universal English SEO/draft metadata keys (`meta_description`, `meta_title`, `seo_title`, `focus_keyphrase`, `canonical_url`, `draft_status`, `editorial_notes`, `photo_plan`, plus multi-key `title`/`slug`/`author`/`category`/`subcategory`/`tags`/`source`/`status` header clusters) alongside YAML frontmatter (`--- ... ---`).
+* Added developer filter hooks `digitaluna_technical_seo_assistant_draft_metadata_keys` and `digitaluna_technical_seo_assistant_pagination_labels` so sites in any language can extend draft header keys or custom pagination labels without modifying core plugin files.
+
 = 1.0.2 =
 * Added **Auto Setting Max SEO** one-switch toggle inside Dashboard (*SEO & Core Web Vitals Readiness*) to apply a safe, high-impact SEO, XML Sitemap, Environment, Frontend CWV, and Media optimization preset with automatic snapshot backup and one-click restore.
 * Added **Breadcrumbs Enable / Disable** toggle under **Search Appearance** controlling `BreadcrumbList` Schema.org `@graph` JSON-LD across posts, pages, CPTs, taxonomies, authors, and paginated archives, plus the optional `[dtseo_breadcrumbs]` shortcode.
 * Added **Archive Pagination Hygiene (Page 2+)** controls under **Search Appearance**: omits duplicate `<meta name="description">`, `og:description`, `twitter:description`, and empty Schema descriptions on paginated archives while preserving `index, follow` and self-referencing canonical URLs, appends localized page numbers to paginated `<title>` (with `{page}` smart tag and duplicate suffix guard), and suppresses repeated page-1 archive/author descriptions via `get_the_archive_description`.
-* Added **Internal Editorial Metadata Leak Guard** to strip accidentally pasted YAML frontmatter or internal draft headers (`meta_description:`, `audit_60:`, `status naskah:`, `rencana foto:`, `slug:`/`tags:` blocks) from meta descriptions and archive card excerpts (`get_the_excerpt`).
+* Added **Frontmatter & Draft Metadata Guard** to strip accidentally pasted YAML frontmatter or draft key-value headers (such as `meta_description:`, `focus_keyphrase:`, `slug:`, `tags:`, or internal draft metadata blocks) from meta descriptions and archive card excerpts (`get_the_excerpt`).
 * Updated Plugin Homepage (`Plugin URI`) to `https://www.digitaluna.co.id/plugin-digitaluna-technical-seo-assistant/` and author credit link to `https://www.digitaluna.co.id/`.
 
 = 1.0.1 =
@@ -156,6 +160,9 @@ This plugin connects to external third-party services only when specific optiona
 * Includes PageSpeed Insights v5 and GTmetrix REST API v2.0 performance testing: Letter Grade (A-F), Performance and Structure scores, CrUX real-user field data (including INP), page weight/request waterfall summary, 16-point optimization readiness checklist, historical inline SVG trend chart, scheduled monitoring, regression email alerts, weekly performance digest, CSV export, JSON portability, and WP-CLI commands.
 
 == Upgrade Notice ==
+
+= 1.0.3 =
+Generalizes the Frontmatter & Draft Metadata Guard to universal English metadata keys and adds developer filter hooks for custom draft metadata keys and pagination labels.
 
 = 1.0.2 =
 Adds Dashboard Auto Setting Max SEO one-click toggle (with backup & restore), Breadcrumbs Schema & shortcode toggle, Paginated Archive SEO hygiene (Page 2+ duplicate meta/description cleanup with self-canonical & index/follow intact), and Editorial Metadata Leak protection.

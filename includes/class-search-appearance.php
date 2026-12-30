@@ -207,7 +207,27 @@ class Search_Appearance {
 
 		/* translators: %d: current pagination page number (2 or higher) */
 		$page_label = sprintf( __( 'Page %d', 'digitaluna-technical-seo-assistant' ), $page_num );
-		if ( false !== stripos( $resolved_title, $page_label ) || 1 === preg_match( '/\b(?:page|halaman)\s+' . $page_num . '\b/i', $resolved_title ) ) {
+		if ( false !== stripos( $resolved_title, $page_label ) ) {
+			return $resolved_title;
+		}
+
+		$extra_labels = array( 'page' );
+		if ( function_exists( 'apply_filters' ) ) {
+			$filtered_labels = apply_filters( 'digitaluna_technical_seo_assistant_pagination_labels', $extra_labels, $page_num );
+			if ( is_array( $filtered_labels ) ) {
+				$extra_labels = $filtered_labels;
+			}
+		}
+
+		$escaped_labels = array();
+		foreach ( $extra_labels as $lbl ) {
+			$trimmed = trim( (string) $lbl );
+			if ( '' !== $trimmed ) {
+				$escaped_labels[] = preg_quote( $trimmed, '/' );
+			}
+		}
+
+		if ( ! empty( $escaped_labels ) && 1 === preg_match( '/\b(?:' . implode( '|', $escaped_labels ) . ')\s+' . $page_num . '\b/iu', $resolved_title ) ) {
 			return $resolved_title;
 		}
 
@@ -1081,8 +1101,83 @@ class Search_Appearance {
 	}
 
 	/**
-	 * Detect whether a text/HTML lead contains leaked internal editorial draft metadata
-	 * (YAML frontmatter or editorial key-value headers such as meta_description:, audit_60:, status naskah:, rencana foto:).
+	 * Return default universal English draft/frontmatter metadata keys, extensible via WordPress filter.
+	 *
+	 * - `unique`: Unmistakable SEO or draft header keys that trigger stripping even when appearing alone.
+	 * - `generic`: Common header keys that require at least 2 matching keys in the opening block to avoid false positives.
+	 *
+	 * @return array{unique: array<int, string>, generic: array<int, string>}
+	 */
+	public static function get_draft_metadata_keys() {
+		$defaults = array(
+			'unique'  => array(
+				'meta_description',
+				'meta_title',
+				'seo_title',
+				'focus_keyphrase',
+				'canonical_url',
+				'draft_status',
+				'editorial_notes',
+				'photo_plan',
+			),
+			'generic' => array(
+				'title',
+				'slug',
+				'author',
+				'category',
+				'subcategory',
+				'tags',
+				'source',
+				'status',
+			),
+		);
+
+		$filtered = function_exists( 'apply_filters' )
+			? apply_filters( 'digitaluna_technical_seo_assistant_draft_metadata_keys', $defaults )
+			: $defaults;
+
+		$normalize = static function ( $list ) {
+			$out = array();
+			if ( ! is_array( $list ) ) {
+				return $out;
+			}
+			foreach ( $list as $item ) {
+				$clean = trim( (string) $item );
+				if ( '' !== $clean ) {
+					$out[] = $clean;
+				}
+			}
+			return array_values( array_unique( $out ) );
+		};
+
+		return array(
+			'unique'  => $normalize( $filtered['unique'] ?? $defaults['unique'] ),
+			'generic' => $normalize( $filtered['generic'] ?? $defaults['generic'] ),
+		);
+	}
+
+	/**
+	 * Build a safe PCRE alternation snippet for a list of metadata key names.
+	 * Treats spaces and underscores interchangeably in multi-word keys (e.g. `draft_status` matches `draft status`).
+	 *
+	 * @param array<int, string> $keys Metadata key names.
+	 * @return string
+	 */
+	private static function build_metadata_keys_pattern( array $keys ) {
+		$parts = array();
+		foreach ( $keys as $key ) {
+			$escaped = preg_quote( $key, '/' );
+			$escaped = preg_replace( '/(?:\\\\_|\\s)+/', '[\\s_]+', $escaped ) ?? $escaped;
+			if ( '' !== $escaped ) {
+				$parts[] = $escaped;
+			}
+		}
+		return implode( '|', $parts );
+	}
+
+	/**
+	 * Detect whether a text/HTML lead contains leaked YAML frontmatter or draft key-value metadata headers
+	 * (such as meta_description:, focus_keyphrase:, draft_status:, or multi-key title:/slug:/tags: blocks).
 	 *
 	 * @param string $text Raw HTML or plain text.
 	 * @return bool
@@ -1103,18 +1198,28 @@ class Search_Appearance {
 			return false;
 		}
 
-		$head = function_exists( 'mb_substr' ) ? mb_substr( $plain, 0, 600, 'UTF-8' ) : substr( $plain, 0, 600 );
-		if ( 1 === preg_match( '/\b(?:meta_description|audit_60|status\s+naskah|rencana\s+foto|focus_keyphrase|subkategori)\s*:/i', $head ) ) {
+		$keys        = self::get_draft_metadata_keys();
+		$unique_pat  = self::build_metadata_keys_pattern( $keys['unique'] );
+		$generic_pat = self::build_metadata_keys_pattern( $keys['generic'] );
+		$head        = function_exists( 'mb_substr' ) ? mb_substr( $plain, 0, 600, 'UTF-8' ) : substr( $plain, 0, 600 );
+
+		if ( '' !== $unique_pat && 1 === preg_match( '/\b(?:' . $unique_pat . ')\s*:/iu', $head ) ) {
 			return true;
 		}
 
-		$generic_hits = preg_match_all( '/\b(?:judul|slug|penulis|tags|sumber)\s*:/i', $head );
-		return is_int( $generic_hits ) && $generic_hits >= 2;
+		if ( '' !== $generic_pat ) {
+			$generic_hits = preg_match_all( '/\b(?:' . $generic_pat . ')\s*:/iu', $head );
+			if ( is_int( $generic_hits ) && $generic_hits >= 2 ) {
+				return true;
+			}
+		}
+
+		return false;
 	}
 
 	/**
-	 * Strip accidentally pasted YAML frontmatter or internal editorial draft metadata headers
-	 * (e.g. meta_description, audit_60, status naskah, rencana foto, slug/tags blocks) before generating excerpts.
+	 * Strip accidentally pasted YAML frontmatter or internal draft key-value metadata headers
+	 * (e.g. meta_description:, focus_keyphrase:, draft_status:, or title:/slug:/tags: blocks) before generating excerpts.
 	 *
 	 * @param string $raw_html Raw post HTML or text.
 	 * @return string
@@ -1134,13 +1239,20 @@ class Search_Appearance {
 			}
 		}
 
-		// 2. Drop leading <p> blocks (including Gutenberg wp:paragraph wrappers) that contain unmistakable editorial metadata keys.
-		$unique_re = '/\b(?:meta_description|audit_60|status\s+naskah|rencana\s+foto|focus_keyphrase|subkategori)\s*:/i';
-		$all_re    = '/\b(?:judul|slug|penulis|subkategori|meta_description|tags|sumber|audit_60|status\s+naskah|rencana\s+foto|focus_keyphrase)\s*:/i';
+		$keys       = self::get_draft_metadata_keys();
+		$unique_pat = self::build_metadata_keys_pattern( $keys['unique'] );
+		$all_pat    = self::build_metadata_keys_pattern( array_merge( $keys['unique'], $keys['generic'] ) );
+		if ( '' === $all_pat ) {
+			return $text;
+		}
+
+		// 2. Drop leading <p> blocks (including Gutenberg wp:paragraph wrappers) that contain unmistakable draft metadata keys.
+		$unique_re = '' !== $unique_pat ? '/\b(?:' . $unique_pat . ')\s*:/iu' : '';
+		$all_re    = '/\b(?:' . $all_pat . ')\s*:/iu';
 		$max_loops = 12;
 		while ( $max_loops-- > 0 && preg_match( '/\A((?:\s*<!--[\s\S]*?-->\s*)*<p\b[^>]*>.*?<\/p>\s*(?:<!--[\s\S]*?-->\s*)*)/is', $text, $first_p ) ) {
 			$first_plain = trim( wp_strip_all_tags( $first_p[1] ) );
-			$has_unique  = 1 === preg_match( $unique_re, $first_plain );
+			$has_unique  = '' !== $unique_re && 1 === preg_match( $unique_re, $first_plain );
 			$meta_hits   = preg_match_all( $all_re, $first_plain );
 			if ( $has_unique || ( is_int( $meta_hits ) && $meta_hits >= 2 ) ) {
 				$text = ltrim( substr( $text, strlen( $first_p[1] ) ) );
@@ -1149,10 +1261,10 @@ class Search_Appearance {
 			break;
 		}
 
-		// 3. Strip leading plain-text/single-line key: value editorial headers only when the leading header cluster
-		//    contains a unique editorial key or at least 2 editorial keys (avoids stripping a lone "Sumber:" credit).
+		// 3. Strip leading plain-text/single-line key: value draft headers only when the leading header cluster
+		//    contains a unique metadata key or at least 2 metadata keys (avoids stripping a lone "Source:" credit).
 		$lines        = preg_split( '/\R/', $text ) ?: array();
-		$line_meta_re = '/^\s*(?:judul|slug|penulis|subkategori|meta_description|tags|sumber|audit_60|status\s+naskah|rencana\s+foto|focus_keyphrase)\s*:/i';
+		$line_meta_re = '/^\s*(?:' . $all_pat . ')\s*:/iu';
 		$head_end     = 0;
 		$head_hits    = 0;
 		$head_unique  = false;
@@ -1166,7 +1278,7 @@ class Search_Appearance {
 			}
 			if ( 1 === preg_match( $line_meta_re, $plain_line ) ) {
 				++$head_hits;
-				if ( 1 === preg_match( $unique_re, $plain_line ) ) {
+				if ( '' !== $unique_re && 1 === preg_match( $unique_re, $plain_line ) ) {
 					$head_unique = true;
 				}
 				$head_end = $i + 1;
