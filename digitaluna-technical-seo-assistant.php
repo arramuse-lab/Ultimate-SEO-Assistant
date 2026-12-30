@@ -28,6 +28,7 @@ define( 'DIGITALUNA_TECHNICAL_SEO_ASSISTANT_BASENAME', plugin_basename( __FILE__
 define( 'DIGITALUNA_TECHNICAL_SEO_ASSISTANT_OPTION_KEY', 'digitaluna_technical_seo_assistant_options' );
 define( 'DIGITALUNA_TECHNICAL_SEO_ASSISTANT_HISTORY_KEY', 'digitaluna_technical_seo_assistant_speed_history' );
 define( 'DIGITALUNA_TECHNICAL_SEO_ASSISTANT_ALERTS_KEY', 'digitaluna_technical_seo_assistant_alert_log' );
+define( 'DIGITALUNA_TECHNICAL_SEO_ASSISTANT_MAX_SEO_BACKUP_KEY', 'digitaluna_technical_seo_assistant_max_seo_backup' );
 
 /**
  * PSR-4 style autoloader for Digitaluna_Technical_SEO_Assistant\ classes inside includes/.

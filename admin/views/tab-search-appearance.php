@@ -87,8 +87,8 @@ $dtseo_serp_desc    = strtr(
 
 		<div class="dtseo-toggle-row">
 			<div class="dtseo-toggle-info">
-				<label for="dtseo_seo_editor_indicators"><?php esc_html_e( 'Post & Page Editor SEO & Readability Indicators', 'digitaluna-technical-seo-assistant' ); ?></label>
-				<p><?php esc_html_e( 'Displays the expandable live SEO, Readability, Schema & News indicator panel inside the Block Editor and Classic Editor. Turn off to disable all editor metabox UI and scripts while keeping frontend SEO active.', 'digitaluna-technical-seo-assistant' ); ?></p>
+				<label for="dtseo_seo_editor_indicators"><?php esc_html_e( 'Article / Page Editor SEO Indicator', 'digitaluna-technical-seo-assistant' ); ?></label>
+				<p><?php esc_html_e( 'Displays the expandable live SEO, Readability, Schema & News indicator panel inside the Block Editor and Classic Editor (Off by default). Turn off to keep the editor clean while keeping frontend SEO active.', 'digitaluna-technical-seo-assistant' ); ?></p>
 			</div>
 			<label class="dtseo-switch">
 				<input type="checkbox" id="dtseo_seo_editor_indicators" name="<?php echo esc_attr( DIGITALUNA_TECHNICAL_SEO_ASSISTANT_OPTION_KEY ); ?>[seo_editor_indicators]" value="1" <?php checked( ! empty( $dtseo_opts['seo_editor_indicators'] ) ); ?>>

@@ -41,7 +41,8 @@ class Options {
 			// Search Appearance (Technical SEO, Meta, Open Graph, Knowledge Graph).
 			'seo_enabled'                  => 1,
 			'seo_auto_yield'               => 1,
-			'seo_editor_indicators'        => 1,
+			'seo_editor_indicators'        => 0,
+			'auto_max_seo_enabled'         => 0,
 			'seo_separator'                => '-',
 			'seo_home_title'               => '{site_title} {separator} {tagline}',
 			'seo_home_description'         => '{tagline}',
@@ -252,6 +253,7 @@ class Options {
 			'seo_enabled',
 			'seo_auto_yield',
 			'seo_editor_indicators',
+			'auto_max_seo_enabled',
 			'seo_omit_paginated_meta_desc',
 			'seo_paginated_archive_cleanup',
 			'seo_post_noindex',
@@ -814,6 +816,168 @@ class Options {
 		self::flush_cache();
 
 		return true;
+	}
+
+	/**
+	 * Build the safe, high-impact "Auto Setting Max SEO" configuration preset.
+	 *
+	 * Preserves user credentials, custom templates, CDN, indexing rules, and the independent
+	 * Article / Page Editor SEO Indicator toggle while activating maximum safe SEO & Core Web Vitals settings.
+	 *
+	 * @param array<string, mixed> $current Current saved plugin options.
+	 * @return array<string, mixed>
+	 */
+	public static function get_max_seo_preset( array $current = array() ) {
+		$site_is_https = ( function_exists( 'is_ssl' ) && is_ssl() )
+			|| ( function_exists( 'home_url' ) && 0 === stripos( (string) home_url( '/' ), 'https://' ) );
+
+		$webp_supported = class_exists( __NAMESPACE__ . '\\Media' ) && Media::supports_webp();
+
+		$existing_dns = isset( $current['dns_prefetch_urls'] ) && is_array( $current['dns_prefetch_urls'] )
+			? array_values( array_filter( $current['dns_prefetch_urls'] ) )
+			: array();
+		$existing_pre = isset( $current['preconnect_urls'] ) && is_array( $current['preconnect_urls'] )
+			? array_values( array_filter( $current['preconnect_urls'] ) )
+			: array();
+
+		$preset = array(
+			// Technical SEO, Breadcrumbs, Pagination Hygiene & XML Sitemap.
+			'seo_enabled'                  => 1,
+			'seo_auto_yield'               => 1,
+			'seo_open_graph'               => 1,
+			'seo_twitter_cards'            => 1,
+			'seo_schema_enabled'           => 1,
+			'seo_breadcrumbs_enabled'      => 1,
+			'seo_omit_paginated_meta_desc' => 1,
+			'seo_paginated_archive_cleanup' => 1,
+			'sitemap_enabled'              => 1,
+
+			// Environment & Server Optimization (HTTPS guarded for non-SSL staging sites).
+			'gzip_compression'             => 1,
+			'browser_caching'              => 1,
+			'keep_alive'                   => 1,
+			'enforce_https'                => $site_is_https ? 1 : (int) ! empty( $current['enforce_https'] ),
+			'fix_insecure_content'         => $site_is_https ? 1 : (int) ! empty( $current['fix_insecure_content'] ),
+			'security_headers'             => 1,
+			'heartbeat_post'               => 120,
+			'heartbeat_dashboard'          => 120,
+			'heartbeat_frontend'           => 0,
+			'db_schedule_enabled'          => 1,
+			'db_delete_expired_transients' => 1,
+			'db_optimize_tables'           => 1,
+
+			// Frontend & Core Web Vitals Optimization (safe exclusions preserved).
+			'minify_html'                  => 1,
+			'minify_css'                   => 1,
+			'inline_small_css'             => 1,
+			'combine_css'                  => 1,
+			'preload_combined_css'         => 1,
+			'defer_js'                     => 1,
+			'delay_js'                     => 1,
+			'optimize_web_fonts'           => 1,
+			'remove_query_strings'         => 1,
+			'disable_emojis'               => 1,
+			'disable_embeds'               => 1,
+			'disable_dashicons_frontend'   => 1,
+			'clean_head_bloat'             => 1,
+
+			// Media, LCP Preload, CLS Dimensions & WebP (WebP guarded by server GD/Imagick support).
+			'lazy_load_enabled'            => 1,
+			'lazy_load_images'             => 1,
+			'lazy_load_thumbnails'         => 1,
+			'lazy_load_gravatars'          => 1,
+			'lazy_load_widgets'            => 1,
+			'lazy_load_woocommerce'        => 1,
+			'lazy_load_iframes'            => 1,
+			'lazy_load_lcp_skip'           => 1,
+			'preload_lcp_image'            => 1,
+			'add_image_dimensions'         => 1,
+			'youtube_facade'               => 1,
+			'max_image_width'              => 1920,
+			'image_compression_level'      => 2,
+			'webp_enabled'                 => $webp_supported ? 1 : 0,
+			'webp_quality'                 => 82,
+			'webp_delivery_mode'           => 'picture',
+		);
+
+		if ( empty( $existing_dns ) && empty( $existing_pre ) ) {
+			$preset['dns_prefetch_urls'] = array(
+				'https://fonts.googleapis.com',
+				'https://fonts.gstatic.com',
+			);
+		}
+
+		return $preset;
+	}
+
+	/**
+	 * Enable or disable "Auto Setting Max SEO" with automatic backup & clean restore of prior settings.
+	 *
+	 * @param bool $enable True to activate Max SEO preset, false to restore previous settings.
+	 * @return array{enabled: bool, restored: bool, options: array<string, mixed>, summary: array<string, array{active:int,total:int}>}
+	 */
+	public static function apply_auto_max_seo( $enable ) {
+		$enable     = (bool) $enable;
+		$current    = self::all();
+		$preset     = self::get_max_seo_preset( $current );
+		$backup_key = defined( 'DIGITALUNA_TECHNICAL_SEO_ASSISTANT_MAX_SEO_BACKUP_KEY' )
+			? DIGITALUNA_TECHNICAL_SEO_ASSISTANT_MAX_SEO_BACKUP_KEY
+			: 'digitaluna_technical_seo_assistant_max_seo_backup';
+		$restored   = false;
+
+		if ( $enable ) {
+			// Save snapshot of current preset keys before switching ON so turning OFF restores prior state.
+			if ( empty( $current['auto_max_seo_enabled'] ) ) {
+				$snapshot = array();
+				foreach ( array_keys( $preset ) as $key ) {
+					if ( array_key_exists( $key, $current ) ) {
+						$snapshot[ $key ] = $current[ $key ];
+					}
+				}
+				update_option( $backup_key, $snapshot, false );
+			}
+
+			$next                         = array_merge( $current, $preset );
+			$next['auto_max_seo_enabled'] = 1;
+		} else {
+			$defaults = self::defaults();
+			$snapshot = get_option( $backup_key, array() );
+			$next     = $current;
+
+			if ( is_array( $snapshot ) && ! empty( $snapshot ) ) {
+				$restore_keys = array_unique( array_merge( array_keys( $preset ), array_keys( $snapshot ) ) );
+				foreach ( $restore_keys as $key ) {
+					if ( array_key_exists( $key, $snapshot ) ) {
+						$next[ $key ] = $snapshot[ $key ];
+					} elseif ( array_key_exists( $key, $defaults ) ) {
+						$next[ $key ] = $defaults[ $key ];
+					}
+				}
+				$restored = true;
+			} else {
+				foreach ( array_keys( $preset ) as $key ) {
+					if ( array_key_exists( $key, $defaults ) ) {
+						$next[ $key ] = $defaults[ $key ];
+					}
+				}
+			}
+
+			$next['auto_max_seo_enabled'] = 0;
+			delete_option( $backup_key );
+		}
+
+		$next['_active_tab'] = 'all';
+		$clean               = self::sanitize( $next );
+
+		update_option( DIGITALUNA_TECHNICAL_SEO_ASSISTANT_OPTION_KEY, $clean, false );
+		self::flush_cache();
+
+		return array(
+			'enabled'  => $enable,
+			'restored' => $restored,
+			'options'  => $clean,
+			'summary'  => self::get_summary_counts(),
+		);
 	}
 
 	/**

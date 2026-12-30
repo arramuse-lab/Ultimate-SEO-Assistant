@@ -55,6 +55,8 @@ class Admin {
 		add_action( 'wp_ajax_digitaluna_technical_seo_assistant_run_db_cleanup', array( $this, 'ajax_run_db_cleanup' ) );
 		add_action( 'wp_ajax_digitaluna_technical_seo_assistant_run_speed_test', array( $this, 'ajax_run_speed_test' ) );
 		add_action( 'wp_ajax_digitaluna_technical_seo_assistant_batch_media', array( $this, 'ajax_batch_media' ) );
+		add_action( 'wp_ajax_digitaluna_technical_seo_assistant_toggle_auto_max_seo', array( $this, 'ajax_toggle_auto_max_seo' ) );
+		add_action( 'wp_ajax_digitaluna_technical_seo_assistant_toggle_editor_indicator', array( $this, 'ajax_toggle_editor_indicator' ) );
 
 		// Native admin-post handlers for JSON Export, Import, Reset, CSV Export, and Plugins-screen Editor Indicator toggle.
 		add_action( 'admin_post_digitaluna_technical_seo_assistant_export_settings', array( $this, 'handle_export' ) );
@@ -103,11 +105,11 @@ class Admin {
 				'digitaluna_technical_seo_assistant_toggle_editor_indicators'
 			);
 			$label      = $enabled
-				? __( 'Editor Indicators: On', 'digitaluna-technical-seo-assistant' )
-				: __( 'Editor Indicators: Off', 'digitaluna-technical-seo-assistant' );
+				? __( 'Article / Page Editor SEO Indicator: On', 'digitaluna-technical-seo-assistant' )
+				: __( 'Article / Page Editor SEO Indicator: Off', 'digitaluna-technical-seo-assistant' );
 			$title_attr = $enabled
-				? __( 'Click to disable SEO & Readability Indicators in Post and Page editors', 'digitaluna-technical-seo-assistant' )
-				: __( 'Click to enable SEO & Readability Indicators in Post and Page editors', 'digitaluna-technical-seo-assistant' );
+				? __( 'Click to disable Article / Page Editor SEO Indicator in Post and Page editors', 'digitaluna-technical-seo-assistant' )
+				: __( 'Click to enable Article / Page Editor SEO Indicator in Post and Page editors', 'digitaluna-technical-seo-assistant' );
 
 			$extra_links[] = '<a href="' . esc_url( $toggle_url ) . '" title="' . esc_attr( $title_attr ) . '">' . esc_html( $label ) . '</a>';
 		}
@@ -167,9 +169,16 @@ class Admin {
 					'clearing'     => __( 'Clearing...', 'digitaluna-technical-seo-assistant' ),
 					'cleaning'     => __( 'Cleaning database...', 'digitaluna-technical-seo-assistant' ),
 					'processing'   => __( 'Processing images...', 'digitaluna-technical-seo-assistant' ),
-					'done'         => __( 'Completed.', 'digitaluna-technical-seo-assistant' ),
-					'errorGeneric' => __( 'Request failed. Please try again.', 'digitaluna-technical-seo-assistant' ),
-					'confirmReset' => __( 'Reset all Digitaluna Technical SEO Assistant settings to defaults?', 'digitaluna-technical-seo-assistant' ),
+					'done'              => __( 'Completed.', 'digitaluna-technical-seo-assistant' ),
+					'errorGeneric'      => __( 'Request failed. Please try again.', 'digitaluna-technical-seo-assistant' ),
+					'confirmReset'      => __( 'Reset all Digitaluna Technical SEO Assistant settings to defaults?', 'digitaluna-technical-seo-assistant' ),
+					'applyingMaxSeo'    => __( 'Applying Auto Setting Max SEO...', 'digitaluna-technical-seo-assistant' ),
+					'restoringSettings' => __( 'Restoring previous SEO settings...', 'digitaluna-technical-seo-assistant' ),
+					'savingToggle'      => __( 'Saving setting...', 'digitaluna-technical-seo-assistant' ),
+					'maxSeoOn'          => __( 'Max SEO Active', 'digitaluna-technical-seo-assistant' ),
+					'maxSeoOff'         => __( 'Off', 'digitaluna-technical-seo-assistant' ),
+					'indicatorOn'       => __( 'On', 'digitaluna-technical-seo-assistant' ),
+					'indicatorOff'      => __( 'Off (Default)', 'digitaluna-technical-seo-assistant' ),
 				),
 			)
 		);
@@ -428,6 +437,7 @@ class Admin {
 		wp_clear_scheduled_hook( 'digitaluna_technical_seo_assistant_weekly_digest_cron' );
 
 		update_option( DIGITALUNA_TECHNICAL_SEO_ASSISTANT_OPTION_KEY, Options::defaults(), false );
+		delete_option( DIGITALUNA_TECHNICAL_SEO_ASSISTANT_MAX_SEO_BACKUP_KEY );
 		Options::flush_cache();
 
 		$redirect = add_query_arg(
@@ -444,7 +454,90 @@ class Admin {
 	}
 
 	/**
-	 * Toggle the Post & Page Editor SEO & Readability Indicators directly from the Plugins list screen.
+	 * AJAX handler: Toggle "Auto Setting Max SEO" directly from the Dashboard readiness card.
+	 */
+	public function ajax_toggle_auto_max_seo(): void {
+		check_ajax_referer( 'digitaluna_technical_seo_assistant_admin_nonce', 'nonce' );
+
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_send_json_error( array( 'message' => __( 'Unauthorized.', 'digitaluna-technical-seo-assistant' ) ), 403 );
+		}
+
+		$enable = isset( $_POST['enabled'] ) && '1' === sanitize_text_field( wp_unslash( $_POST['enabled'] ) );
+		$result = Options::apply_auto_max_seo( $enable );
+		$sum    = $result['summary'];
+
+		$total_active = ( $sum['seo']['active'] ?? 0 ) + $sum['environment']['active'] + $sum['frontend']['active'] + $sum['media']['active'];
+		$total_all    = max( 1, ( $sum['seo']['total'] ?? 0 ) + $sum['environment']['total'] + $sum['frontend']['total'] + $sum['media']['total'] );
+		$pct          = (int) round( ( $total_active / $total_all ) * 100 );
+		$dash_offset  = (int) round( 251.2 - ( 251.2 * $pct / 100 ) );
+
+		$hero_text = sprintf(
+			/* translators: 1: active optimizations count, 2: total optimizations count */
+			__( '%1$d of %2$d core SEO and Core Web Vitals optimizations are currently active. Digitaluna Technical SEO Assistant operates without page-cache conflicts, custom REST endpoints, or background telemetry.', 'digitaluna-technical-seo-assistant' ),
+			(int) $total_active,
+			(int) $total_all
+		);
+
+		if ( $enable ) {
+			$message = sprintf(
+				/* translators: 1: active optimizations count, 2: total optimizations count */
+				__( 'Auto Setting Max SEO enabled (%1$d/%2$d optimizations active). Previous settings saved — toggle off anytime to restore.', 'digitaluna-technical-seo-assistant' ),
+				(int) $total_active,
+				(int) $total_all
+			);
+		} else {
+			$message = ! empty( $result['restored'] )
+				? __( 'Auto Setting Max SEO disabled. Your previous settings have been restored.', 'digitaluna-technical-seo-assistant' )
+				: __( 'Auto Setting Max SEO disabled and optimization presets reverted to defaults.', 'digitaluna-technical-seo-assistant' );
+		}
+
+		wp_send_json_success(
+			array(
+				'enabled'     => $enable,
+				'restored'    => ! empty( $result['restored'] ),
+				'summary'     => $sum,
+				'totalActive' => $total_active,
+				'totalAll'    => $total_all,
+				'pct'         => $pct,
+				'dashOffset'  => $dash_offset,
+				'heroText'    => $hero_text,
+				'message'     => $message,
+			)
+		);
+	}
+
+	/**
+	 * AJAX handler: Toggle "Article / Page Editor SEO Indicator" directly from the Dashboard.
+	 */
+	public function ajax_toggle_editor_indicator(): void {
+		check_ajax_referer( 'digitaluna_technical_seo_assistant_admin_nonce', 'nonce' );
+
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_send_json_error( array( 'message' => __( 'Unauthorized.', 'digitaluna-technical-seo-assistant' ) ), 403 );
+		}
+
+		$enable                        = isset( $_POST['enabled'] ) && '1' === sanitize_text_field( wp_unslash( $_POST['enabled'] ) );
+		$opts                          = Options::all();
+		$opts['seo_editor_indicators'] = $enable ? 1 : 0;
+
+		update_option( DIGITALUNA_TECHNICAL_SEO_ASSISTANT_OPTION_KEY, $opts, false );
+		Options::flush_cache();
+
+		$message = $enable
+			? __( 'Article / Page Editor SEO Indicator enabled.', 'digitaluna-technical-seo-assistant' )
+			: __( 'Article / Page Editor SEO Indicator disabled.', 'digitaluna-technical-seo-assistant' );
+
+		wp_send_json_success(
+			array(
+				'enabled' => $enable,
+				'message' => $message,
+			)
+		);
+	}
+
+	/**
+	 * Toggle the Article / Page Editor SEO Indicator directly from the Plugins list screen.
 	 */
 	public function handle_toggle_editor_indicators() {
 		if ( ! current_user_can( 'manage_options' ) ) {
@@ -472,7 +565,7 @@ class Admin {
 	}
 
 	/**
-	 * Display confirmation notice on Plugins screen after toggling Editor Indicators.
+	 * Display confirmation notice on Plugins screen after toggling Article / Page Editor SEO Indicator.
 	 */
 	public function render_plugins_toggle_notice() {
 		$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
@@ -487,8 +580,8 @@ class Admin {
 		}
 
 		$message = 'on' === $status
-			? __( 'Digitaluna Technical SEO Assistant: Post & Page Editor SEO & Readability Indicators enabled.', 'digitaluna-technical-seo-assistant' )
-			: __( 'Digitaluna Technical SEO Assistant: Post & Page Editor SEO & Readability Indicators disabled.', 'digitaluna-technical-seo-assistant' );
+			? __( 'Digitaluna Technical SEO Assistant: Article / Page Editor SEO Indicator enabled.', 'digitaluna-technical-seo-assistant' )
+			: __( 'Digitaluna Technical SEO Assistant: Article / Page Editor SEO Indicator disabled.', 'digitaluna-technical-seo-assistant' );
 
 		echo '<div class="notice notice-success is-dismissible"><p>' . esc_html( $message ) . '</p></div>';
 	}
