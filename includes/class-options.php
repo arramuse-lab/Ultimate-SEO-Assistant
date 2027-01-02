@@ -37,6 +37,7 @@ class Options {
 			'gsc_client_id'                => '',
 			'gsc_client_secret'            => '',
 			'gsc_property_url'             => '',
+			'robots_txt_enabled'           => 0,
 
 			// Search Appearance (Technical SEO, Meta, Open Graph, Knowledge Graph).
 			'seo_enabled'                  => 1,
@@ -249,6 +250,7 @@ class Options {
 			: array_keys( $defaults );
 
 		$bool_keys = array(
+			'robots_txt_enabled',
 			'seo_enabled',
 			'seo_auto_yield',
 			'auto_max_seo_enabled',
@@ -515,6 +517,7 @@ class Options {
 				'gsc_client_id',
 				'gsc_client_secret',
 				'gsc_property_url',
+				'robots_txt_enabled',
 			),
 			'search-appearance' => array(
 				'seo_enabled',

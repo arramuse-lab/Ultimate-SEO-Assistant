@@ -13,7 +13,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Version-1.0.3-0052CC?style=flat-square" alt="Version 1.0.3">
+  <img src="https://img.shields.io/badge/Version-1.0.4-0052CC?style=flat-square" alt="Version 1.0.4">
   <img src="https://img.shields.io/badge/WordPress-6.9%2B-0052CC?style=flat-square&logo=wordpress&logoColor=white" alt="WordPress 6.9+">
   <img src="https://img.shields.io/badge/PHP-7.4%2B-4F5B93?style=flat-square&logo=php&logoColor=white" alt="PHP 7.4+">
   <img src="https://img.shields.io/badge/Core%20Web%20Vitals-Ready-0EA66C?style=flat-square" alt="Core Web Vitals Ready">
@@ -51,6 +51,7 @@
 - Direct self-hosted **Google OAuth 2.0** connection using your own Google Cloud Client ID and Client Secret (zero third-party proxy servers).
 - **1-Click XML Sitemap Submission** directly to your Google Search Console property (`PUT /webmasters/v3/sites/{siteUrl}/sitemaps/{feedpath}`).
 - On-demand **28-Day Search Performance Report** showing Total Clicks, Impressions, Average CTR, Average Position, and **Top 10 Queries** table cached locally.
+- Optional **Dynamic `robots.txt` Rules** via the WordPress `robots_txt` filter with automatic `home_url()` domain/protocol detection for `wp-sitemap.xml` and `news-sitemap.xml`, `blog_public` visibility compliance, physical `robots.txt` conflict detection, live output preview, and a copyable standalone PHP snippet (Code Snippets / MU-plugin).
 
 ### 2. Search Appearance & Technical SEO
 - Configurable **Title Separator** (`-`, `|`, `•`, `»`, `/`, and more) and dynamic Smart-Tag templates (`{site_title}`, `{tagline}`, `{separator}`, `{title}`, `{excerpt}`, `{category}`, `{author}`, `{year}`, `{archive_title}`, `{archive_description}`).

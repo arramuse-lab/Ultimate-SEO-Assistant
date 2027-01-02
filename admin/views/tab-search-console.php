@@ -10,19 +10,27 @@
 defined( 'ABSPATH' ) || exit;
 
 return static function ( $dtseo_opts ) {
-$dtseo_gsc_verified  = ! empty( $dtseo_opts['gsc_verification_code'] );
-$dtseo_gsc_connected = \Digitaluna_Technical_SEO_Assistant\Search_Console::is_oauth_connected();
-$dtseo_redirect_uri  = \Digitaluna_Technical_SEO_Assistant\Search_Console::get_redirect_uri();
-$dtseo_property_url  = \Digitaluna_Technical_SEO_Assistant\Search_Console::get_property_url();
-$dtseo_gsc_stats     = get_option( \Digitaluna_Technical_SEO_Assistant\Search_Console::STATS_OPTION, array() );
-$dtseo_gsc_console   = 'https://search.google.com/search-console?resource_id=' . rawurlencode( $dtseo_property_url );
-$dtseo_gsc_sitemaps  = 'https://search.google.com/search-console/sitemaps?resource_id=' . rawurlencode( $dtseo_property_url );
+$dtseo_gsc_verified      = ! empty( $dtseo_opts['gsc_verification_code'] );
+$dtseo_gsc_connected     = \Digitaluna_Technical_SEO_Assistant\Search_Console::is_oauth_connected();
+$dtseo_redirect_uri      = \Digitaluna_Technical_SEO_Assistant\Search_Console::get_redirect_uri();
+$dtseo_property_url      = \Digitaluna_Technical_SEO_Assistant\Search_Console::get_property_url();
+$dtseo_gsc_stats         = get_option( \Digitaluna_Technical_SEO_Assistant\Search_Console::STATS_OPTION, array() );
+$dtseo_gsc_console       = 'https://search.google.com/search-console?resource_id=' . rawurlencode( $dtseo_property_url );
+$dtseo_gsc_sitemaps      = 'https://search.google.com/search-console/sitemaps?resource_id=' . rawurlencode( $dtseo_property_url );
+$dtseo_robots_enabled    = ! empty( $dtseo_opts['robots_txt_enabled'] );
+$dtseo_blog_public       = (string) get_option( 'blog_public', '1' );
+$dtseo_robots_preview    = '0' === $dtseo_blog_public
+	? "User-agent: *\nDisallow: /"
+	: rtrim( \Digitaluna_Technical_SEO_Assistant\Search_Console::build_robots_txt(), "\n" );
+$dtseo_robots_snippet    = \Digitaluna_Technical_SEO_Assistant\Search_Console::get_standalone_robots_snippet();
+$dtseo_physical_robots   = \Digitaluna_Technical_SEO_Assistant\Search_Console::has_physical_robots_txt();
+$dtseo_robots_public_url = rtrim( (string) home_url( '/' ), '/' ) . '/robots.txt';
 ?>
 
 <section class="dtseo-section">
 	<div class="dtseo-section-header">
 		<h2><?php esc_html_e( 'Connect Your Site to Google Search Console', 'digitaluna-technical-seo-assistant' ); ?></h2>
-		<p class="dtseo-muted"><?php esc_html_e( 'Verify site ownership via HTML meta tag in seconds, submit your XML sitemap, and optionally connect Google Search Console directly via OAuth 2.0 (zero third-party proxy servers).', 'digitaluna-technical-seo-assistant' ); ?></p>
+		<p class="dtseo-muted"><?php esc_html_e( 'Verify site ownership via HTML meta tag in seconds, submit your XML sitemap, configure dynamic robots.txt rules, and optionally connect Google Search Console directly via OAuth 2.0 (zero third-party proxy servers).', 'digitaluna-technical-seo-assistant' ); ?></p>
 	</div>
 
 	<form method="post" action="options.php" class="dtseo-form">
@@ -127,6 +135,69 @@ $dtseo_gsc_sitemaps  = 'https://search.google.com/search-console/sitemaps?resour
 					<input type="text" id="dtseo_gsc_property_url" name="<?php echo esc_attr( DIGITALUNA_TECHNICAL_SEO_ASSISTANT_OPTION_KEY ); ?>[gsc_property_url]" value="<?php echo esc_attr( (string) $dtseo_opts['gsc_property_url'] ); ?>" class="dtseo-input dtseo-code" placeholder="<?php echo esc_attr( trailingslashit( home_url( '/' ) ) ); ?>">
 				</div>
 			</div>
+		</article>
+
+		<article class="dtseo-card">
+			<div class="dtseo-card-head">
+				<h3><?php esc_html_e( '4. Dynamic robots.txt Rules (WordPress robots_txt Filter)', 'digitaluna-technical-seo-assistant' ); ?></h3>
+				<?php if ( $dtseo_robots_enabled ) : ?>
+					<span class="dtseo-badge dtseo-badge--ok"><?php esc_html_e( 'Active', 'digitaluna-technical-seo-assistant' ); ?></span>
+				<?php else : ?>
+					<span class="dtseo-badge dtseo-badge--neutral"><?php esc_html_e( 'Default WordPress', 'digitaluna-technical-seo-assistant' ); ?></span>
+				<?php endif; ?>
+			</div>
+
+			<div class="dtseo-toggle-row dtseo-mb-12">
+				<div class="dtseo-toggle-info">
+					<label for="dtseo_robots_txt_enabled"><?php esc_html_e( 'Enable Dynamic robots.txt Output', 'digitaluna-technical-seo-assistant' ); ?></label>
+					<p><?php esc_html_e( 'Dynamically replaces WordPress default virtual robots.txt using the robots_txt filter with clean crawl rules and automatic domain/protocol detection via home_url() for wp-sitemap.xml and news-sitemap.xml. Automatically respects "Discourage search engines from indexing this site" when enabled.', 'digitaluna-technical-seo-assistant' ); ?></p>
+				</div>
+				<label class="dtseo-switch">
+					<input type="checkbox" id="dtseo_robots_txt_enabled" name="<?php echo esc_attr( DIGITALUNA_TECHNICAL_SEO_ASSISTANT_OPTION_KEY ); ?>[robots_txt_enabled]" value="1" <?php checked( $dtseo_robots_enabled ); ?>>
+					<span class="dtseo-switch-track"></span>
+				</label>
+			</div>
+
+			<?php if ( $dtseo_physical_robots ) : ?>
+				<div class="dtseo-inline-alert dtseo-inline-alert--error">
+					<?php esc_html_e( 'A physical robots.txt file was detected in your WordPress root directory. Web servers serve static files directly before WordPress runs; remove or rename the physical robots.txt file for dynamic rules to take effect.', 'digitaluna-technical-seo-assistant' ); ?>
+				</div>
+			<?php endif; ?>
+
+			<?php if ( '0' === $dtseo_blog_public ) : ?>
+				<div class="dtseo-inline-alert dtseo-inline-alert--info">
+					<?php esc_html_e( 'Search Engine Visibility is currently set to "Discourage search engines from indexing this site" (Settings → Reading). WordPress will serve User-agent: * / Disallow: / until indexing is allowed.', 'digitaluna-technical-seo-assistant' ); ?>
+				</div>
+			<?php endif; ?>
+
+			<div class="dtseo-field dtseo-mb-12">
+				<label for="dtseo_robots_txt_preview"><?php esc_html_e( 'Live robots.txt Output Preview (Auto-Resolved Domain)', 'digitaluna-technical-seo-assistant' ); ?></label>
+				<textarea id="dtseo_robots_txt_preview" readonly rows="13" class="dtseo-textarea dtseo-code"><?php echo esc_textarea( $dtseo_robots_preview ); ?></textarea>
+			</div>
+
+			<div class="dtseo-hero-links dtseo-mb-12">
+				<button type="button" class="dtseo-btn dtseo-btn-secondary dtseo-copy-btn" data-copy-target="dtseo_robots_txt_preview">
+					<?php esc_html_e( 'Copy robots.txt Output', 'digitaluna-technical-seo-assistant' ); ?>
+				</button>
+				<a href="<?php echo esc_url( $dtseo_robots_public_url ); ?>" target="_blank" rel="noopener noreferrer" class="dtseo-btn dtseo-btn-secondary">
+					<?php esc_html_e( 'Open /robots.txt', 'digitaluna-technical-seo-assistant' ); ?> &nearr;
+				</a>
+			</div>
+
+			<details class="dtseo-code-details">
+				<summary><?php esc_html_e( 'Standalone PHP Snippet (Code Snippets / MU-Plugin)', 'digitaluna-technical-seo-assistant' ); ?></summary>
+				<div class="dtseo-code-details-body">
+					<p class="dtseo-muted dtseo-mb-12">
+						<?php esc_html_e( 'Optional: copy this standalone PHP snippet if you prefer running the same dynamic robots_txt filter in Code Snippets (omit the opening <?php tag if your snippet editor adds it automatically) or save it as wp-content/mu-plugins/dynamic-robots-txt.php.', 'digitaluna-technical-seo-assistant' ); ?>
+					</p>
+					<textarea id="dtseo_robots_txt_snippet" readonly rows="18" class="dtseo-textarea dtseo-code dtseo-mb-12"><?php echo esc_textarea( $dtseo_robots_snippet ); ?></textarea>
+					<div>
+						<button type="button" class="dtseo-btn dtseo-btn-secondary dtseo-copy-btn" data-copy-target="dtseo_robots_txt_snippet">
+							<?php esc_html_e( 'Copy PHP Snippet', 'digitaluna-technical-seo-assistant' ); ?>
+						</button>
+					</div>
+				</div>
+			</details>
 		</article>
 
 		<div class="dtseo-form-footer dtseo-mb-16">

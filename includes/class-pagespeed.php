@@ -1041,14 +1041,14 @@ class Pagespeed {
 				(string) ( $row['grade'] ?? self::score_to_grade( $score ) ),
 				(string) $score,
 				(string) ( $row['structure_score'] ?? $score ),
-				(string) ( $row['metrics']['lcp']['display'] ?? '-' ),
-				(string) ( $row['metrics']['fcp']['display'] ?? '-' ),
-				(string) ( $row['metrics']['cls']['display'] ?? '-' ),
-				(string) ( $row['metrics']['tbt']['display'] ?? '-' ),
-				(string) ( $row['metrics']['si']['display'] ?? '-' ),
-				(string) ( $row['metrics']['ttfb']['display'] ?? '-' ),
-				(string) ( $row['resources']['total_formatted'] ?? '-' ),
-				(string) ( $row['resources']['total_requests'] ?? '-' ),
+				(string) ( $row['metrics']['lcp']['display'] ?? 'N/A' ),
+				(string) ( $row['metrics']['fcp']['display'] ?? 'N/A' ),
+				(string) ( $row['metrics']['cls']['display'] ?? 'N/A' ),
+				(string) ( $row['metrics']['tbt']['display'] ?? 'N/A' ),
+				(string) ( $row['metrics']['si']['display'] ?? 'N/A' ),
+				(string) ( $row['metrics']['ttfb']['display'] ?? 'N/A' ),
+				(string) ( $row['resources']['total_formatted'] ?? 'N/A' ),
+				(string) ( $row['resources']['total_requests'] ?? 'N/A' ),
 			);
 		}
 
@@ -1056,7 +1056,12 @@ class Pagespeed {
 		foreach ( $rows as $r ) {
 			$escaped = array();
 			foreach ( $r as $cell ) {
-				$escaped[] = '"' . str_replace( '"', '""', $cell ) . '"';
+				$value = (string) $cell;
+				// Neutralize spreadsheet CSV formula injection (=, +, -, @, tab, CR).
+				if ( '' !== $value && preg_match( '/^[=+\-@\t\r]/', $value ) ) {
+					$value = "'" . $value;
+				}
+				$escaped[] = '"' . str_replace( '"', '""', $value ) . '"';
 			}
 			$out .= implode( ',', $escaped ) . "\r\n";
 		}

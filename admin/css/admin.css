@@ -1019,6 +1019,27 @@
 	flex: 1 1 260px;
 }
 
+.dtseo-code-details {
+	border: 1px solid var(--dtseo-border);
+	border-radius: var(--dtseo-radius-sm);
+	background: var(--dtseo-surface-subtle);
+}
+
+.dtseo-code-details > summary {
+	cursor: pointer;
+	padding: 10px 14px;
+	font-size: 13px;
+	font-weight: 600;
+	color: var(--dtseo-ink-navy);
+	user-select: none;
+}
+
+.dtseo-code-details-body {
+	padding: 0 14px 14px;
+	border-top: 1px solid var(--dtseo-border);
+	padding-top: 12px;
+}
+
 .dtseo-field-title {
 	margin: 0 0 8px;
 	font-size: 12.5px;

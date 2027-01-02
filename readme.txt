@@ -4,7 +4,7 @@ Tags: seo, performance, core web vitals, sitemap, webp
 Requires at least: 6.9
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.0.3
+Stable tag: 1.0.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -27,7 +27,7 @@ By [Komara](https://www.digitaluna.co.id/) & Cahyono Adi Putra
 
 = Key Features =
 
-* **Google Search Console & Webmaster Verification:** Add HTML `<meta>` site verification tags for Google Search Console, Bing, Yandex, Pinterest, and Baidu. Optionally connect your own self-hosted Google Cloud OAuth 2.0 credentials for one-click XML sitemap submission and 28-day Search Performance metrics (clicks, impressions, CTR, position, and top queries).
+* **Google Search Console & Webmaster Verification:** Add HTML `<meta>` site verification tags for Google Search Console, Bing, Yandex, Pinterest, and Baidu. Optionally enable dynamic `robots.txt` rules via the WordPress `robots_txt` filter (with auto-resolved `home_url()` sitemap links, `blog_public` visibility respect, physical file conflict detection, live output preview, and a copyable standalone PHP snippet) or connect your own self-hosted Google Cloud OAuth 2.0 credentials for one-click XML sitemap submission and 28-day Search Performance metrics (clicks, impressions, CTR, position, and top queries).
 * **Search Appearance & Technical SEO:** Configure dynamic title and meta description templates, title separators, a per-post SEO metabox with live search snippet preview, Schema.org `@graph` JSON-LD structured data (Organization/Person, WebSite, WebPage, BlogPosting, and BreadcrumbList), Open Graph and Twitter Card tags, and archive/post-type `noindex` rules. Automatically yields to Yoast SEO, Rank Math, All in One SEO, SEOPress, or The SEO Framework when active.
 * **WordPress Core XML Sitemap Enhancements:** Opt-in controls built directly on top of WordPress Core XML Sitemaps (`wp-sitemap.xml`) using native `wp_sitemaps_*` filters. Select included post types and taxonomies, toggle the author sitemap, exclude specific post IDs or `noindex` content, set maximum URLs per sitemap, and apply a clean browser stylesheet without overriding permalink behavior or conflicting with other SEO plugins.
 * **Environment & Server Rules:** Optional Apache/LiteSpeed `.htaccess` rules for GZIP compression (`mod_deflate`), browser caching (`mod_expires`, immutable `Cache-Control`, clean ETag), HTTP Keep-Alive, and HTTPS 301 redirects, plus same-domain mixed-content URL upgrades, static asset CDN URL rewriting, per-area WordPress Heartbeat API intervals, and scheduled or on-demand Database Maintenance.
@@ -39,7 +39,7 @@ By [Komara](https://www.digitaluna.co.id/) & Cahyono Adi Putra
 = How to Configure and Use =
 
 1. After activating the plugin, open **SEO Assistant** in your WordPress admin sidebar to review the **Dashboard** summary.
-2. **Search Console tab:** Paste your HTML verification meta tag (or token) for Google, Bing, Yandex, Pinterest, or Baidu and save. Optionally add your own Google Cloud OAuth 2.0 Client ID and Secret to authorize direct sitemap submission and 28-day search analytics.
+2. **Search Console tab:** Paste your HTML verification meta tag (or token) for Google, Bing, Yandex, Pinterest, or Baidu and save. Optionally enable **Dynamic robots.txt Output** (or copy the standalone Code Snippets / MU-plugin snippet) and connect your own Google Cloud OAuth 2.0 Client ID and Secret to authorize direct sitemap submission and 28-day search analytics.
 3. **Search Appearance tab:** Choose your title separator, homepage and single-post title/description templates, Knowledge Graph organization/person details, and archive `noindex` preferences. When editing any post or page, use the **Digitaluna Technical SEO Assistant - Search Appearance** metabox to customize individual titles, descriptions, canonical URLs, or `noindex`/`nofollow` flags.
 4. **XML Sitemap tab:** Enable **Enhance WordPress Core XML Sitemap** if you want to customize which post types, taxonomies, users, and post IDs appear in WordPress's built-in `wp-sitemap.xml`. (If you already run another SEO plugin, Digitaluna Technical SEO Assistant yields automatically.)
 5. **Environment, Frontend, and Media tabs:** Enable only the optimizations your hosting stack needs (for example, HTML/CSS minification, script deferral, WebP generation, or database cleanup) and save each tab. Use the **Clear CSS** button in the header whenever you want to regenerate minified CSS files.
@@ -132,6 +132,13 @@ This plugin connects to external third-party services only when specific optiona
 
 == Changelog ==
 
+= 1.0.4 =
+* Added opt-in **Dynamic `robots.txt` Rules** inside the **Search Console** tab powered by WordPress's `robots_txt` filter: outputs clean crawl directives and auto-resolved `home_url()` sitemap URLs (`wp-sitemap.xml` and `news-sitemap.xml`) without hardcoded domains or double trailing slashes, respects WordPress's *"Discourage search engines from indexing this site"* (`blog_public == 0`) setting, warns when a physical `robots.txt` file exists, displays a live copyable preview, and provides a ready-to-copy standalone PHP snippet for Code Snippets or MU-plugins.
+* Updated the plugin `Author URI` header to `https://www.digitaluna.co.id`.
+* Hardened JSON settings import handling to decode raw unslashed JSON prior to per-field schema sanitization (preventing `sanitize_textarea_field()` from corrupting valid JSON payloads).
+* Hardened PageSpeed/GTmetrix CSV report exports with spreadsheet formula-injection neutralization (`=`, `+`, `-`, `@`, tab, CR).
+* Refreshed `languages/digitaluna-technical-seo-assistant.pot` to include all current translatable strings.
+
 = 1.0.3 =
 * Generalized the **Frontmatter & Draft Metadata Guard** to use universal English SEO/draft metadata keys (`meta_description`, `meta_title`, `seo_title`, `focus_keyphrase`, `canonical_url`, `draft_status`, `editorial_notes`, `photo_plan`, plus multi-key `title`/`slug`/`author`/`category`/`subcategory`/`tags`/`source`/`status` header clusters) alongside YAML frontmatter (`--- ... ---`).
 * Added developer filter hooks `digitaluna_technical_seo_assistant_draft_metadata_keys` and `digitaluna_technical_seo_assistant_pagination_labels` so sites in any language can extend draft header keys or custom pagination labels without modifying core plugin files.
@@ -161,6 +168,9 @@ This plugin connects to external third-party services only when specific optiona
 
 == Upgrade Notice ==
 
+= 1.0.4 =
+Adds opt-in Dynamic robots.txt Rules (plus standalone Code Snippets / MU-plugin export) in the Search Console tab, updates the Author URI link, hardens JSON import and CSV export handling, and updates the translation template (.pot).
+
 = 1.0.3 =
 Generalizes the Frontmatter & Draft Metadata Guard to universal English metadata keys and adds developer filter hooks for custom draft metadata keys and pagination labels.
 
@@ -168,7 +178,7 @@ Generalizes the Frontmatter & Draft Metadata Guard to universal English metadata
 Adds Dashboard Auto Setting Max SEO one-click toggle (with backup & restore), Breadcrumbs Schema & shortcode toggle, Paginated Archive SEO hygiene (Page 2+ duplicate meta/description cleanup with self-canonical & index/follow intact), and Editorial Metadata Leak protection.
 
 = 1.0.1 =
-Recommended maintenance and compatibility release: fixes Jetpack Open Graph conflicts, custom logo OG image fallback, WPBakery/page-builder meta descriptions, third-party CSS minifier preload conflicts, unused delay-loader.js removal, LCP hero image detection for sliders, and adds optional .htaccess HTTP Security Headers.
+Maintenance and compatibility release: fixes Jetpack OG conflicts, custom logo OG fallback, page-builder meta descriptions, third-party CSS minifier preloads, unused delay-loader.js removal, slider LCP hero detection, and adds optional .htaccess HTTP Security Headers.
 
 == Resources ==
 

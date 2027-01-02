@@ -3,11 +3,11 @@
  * Plugin Name:       Digitaluna Technical SEO Assistant
  * Plugin URI:        https://www.digitaluna.co.id/plugin-digitaluna-technical-seo-assistant/
  * Description:       Technical SEO, XML sitemap controls, Core Web Vitals optimization, image compression, WebP conversion, and PageSpeed Insights and GTmetrix performance testing.
- * Version:           1.0.3
+ * Version:           1.0.4
  * Requires at least: 6.9
  * Requires PHP:      7.4
  * Author:            Komara
- * Author URI:        https://github.com/arramuse-lab
+ * Author URI:        https://www.digitaluna.co.id
  * License:           GPLv2 or later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain:       digitaluna-technical-seo-assistant
@@ -20,7 +20,7 @@ namespace Digitaluna_Technical_SEO_Assistant;
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'DIGITALUNA_TECHNICAL_SEO_ASSISTANT_VERSION', '1.0.3' );
+define( 'DIGITALUNA_TECHNICAL_SEO_ASSISTANT_VERSION', '1.0.4' );
 define( 'DIGITALUNA_TECHNICAL_SEO_ASSISTANT_FILE', __FILE__ );
 define( 'DIGITALUNA_TECHNICAL_SEO_ASSISTANT_DIR', plugin_dir_path( __FILE__ ) );
 define( 'DIGITALUNA_TECHNICAL_SEO_ASSISTANT_URL', plugin_dir_url( __FILE__ ) );

@@ -826,8 +826,8 @@ class Search_Appearance {
 		// Append page indicator item on paginated archives (page 2+).
 		if ( $this->is_paginated_archive() ) {
 			$page_num = $this->get_current_page_number();
-			/* translators: %d: current pagination page number (2 or higher) */
 			$crumbs[] = array(
+				/* translators: %d: current pagination page number (2 or higher) */
 				'name' => sprintf( __( 'Page %d', 'digitaluna-technical-seo-assistant' ), $page_num ),
 				'url'  => $url,
 			);
