@@ -36,10 +36,11 @@ class Search_Console {
 	const GSC_API_BASE    = 'https://www.googleapis.com/webmasters/v3/';
 
 	/**
-	 * Register frontend verification head tags and admin OAuth/AJAX handlers.
+	 * Register frontend verification head tags, dynamic robots.txt filter, and admin OAuth/AJAX handlers.
 	 */
 	public function register_hooks() {
 		add_action( 'wp_head', array( $this, 'output_verification_tags' ), 1 );
+		add_filter( 'robots_txt', array( $this, 'filter_robots_txt' ), 999, 2 );
 
 		if ( is_admin() ) {
 			add_action( 'admin_post_digitaluna_technical_seo_assistant_gsc_connect', array( $this, 'handle_oauth_connect' ) );
@@ -48,6 +49,107 @@ class Search_Console {
 			add_action( 'wp_ajax_digitaluna_technical_seo_assistant_gsc_submit_sitemap', array( $this, 'ajax_submit_sitemap' ) );
 			add_action( 'wp_ajax_digitaluna_technical_seo_assistant_gsc_fetch_stats', array( $this, 'ajax_fetch_stats' ) );
 		}
+	}
+
+	/**
+	 * Dynamically replace WordPress virtual robots.txt output when enabled in Search Console settings.
+	 * Respects WordPress "Discourage search engines from indexing this site" ($public == '0').
+	 *
+	 * @param mixed $output Default robots.txt output.
+	 * @param mixed $public Site visibility flag ('1' public, '0' discouraged).
+	 * @return string
+	 */
+	public function filter_robots_txt( $output, $public ) {
+		if ( ! Options::is_enabled( 'robots_txt_enabled' ) ) {
+			return (string) $output;
+		}
+
+		if ( '0' === (string) $public || empty( $public ) ) {
+			return "User-agent: *\nDisallow: /\n";
+		}
+
+		return self::build_robots_txt();
+	}
+
+	/**
+	 * Build clean dynamic robots.txt rules with domain resolved automatically from WordPress home_url().
+	 *
+	 * @return string
+	 */
+	public static function build_robots_txt() {
+		$domain = rtrim( (string) home_url( '/' ), '/' );
+
+		$lines = array(
+			'User-agent: *',
+			'Disallow: /wp-admin/',
+			'Allow: /wp-admin/admin-ajax.php',
+			'Disallow: /?s=',
+			'Disallow: /search/',
+			'Disallow: /*/feed/',
+			'Disallow: /*?feed=',
+			'Disallow: /*&feed=',
+			'Disallow: /*?*replytocom=',
+			'Disallow: /trackback/',
+			'',
+			'Sitemap: ' . $domain . '/wp-sitemap.xml',
+			'Sitemap: ' . $domain . '/news-sitemap.xml',
+		);
+
+		return implode( "\n", $lines ) . "\n";
+	}
+
+	/**
+	 * Detect whether a physical static robots.txt file exists in ABSPATH (which bypasses WordPress robots_txt filter).
+	 *
+	 * @return bool
+	 */
+	public static function has_physical_robots_txt() {
+		return defined( 'ABSPATH' ) && is_file( ABSPATH . 'robots.txt' );
+	}
+
+	/**
+	 * Return ready-to-copy standalone PHP snippet (Code Snippets / MU-plugin) matching the exact dynamic robots.txt rules.
+	 *
+	 * @return string
+	 */
+	public static function get_standalone_robots_snippet() {
+		$lines = array(
+			'<?php',
+			'/**',
+			' * Plugin Name: Dynamic robots.txt Rules',
+			' * Description: Dynamically replaces WordPress robots.txt using the active home_url() domain while respecting blog_public.',
+			' */',
+			'',
+			"defined( 'ABSPATH' ) || exit;",
+			'',
+			"add_filter( 'robots_txt', function ( \$output, \$public ) {",
+			"	if ( '0' === (string) \$public || empty( \$public ) ) {",
+			'		return "User-agent: *\\nDisallow: /\\n";',
+			'	}',
+			'',
+			"	\$domain = untrailingslashit( home_url( '/' ) );",
+			'',
+			'	$lines = array(',
+			"		'User-agent: *',",
+			"		'Disallow: /wp-admin/',",
+			"		'Allow: /wp-admin/admin-ajax.php',",
+			"		'Disallow: /?s=',",
+			"		'Disallow: /search/',",
+			"		'Disallow: /*/feed/',",
+			"		'Disallow: /*?feed=',",
+			"		'Disallow: /*&feed=',",
+			"		'Disallow: /*?*replytocom=',",
+			"		'Disallow: /trackback/',",
+			"		'',",
+			"		'Sitemap: ' . \$domain . '/wp-sitemap.xml',",
+			"		'Sitemap: ' . \$domain . '/news-sitemap.xml',",
+			'	);',
+			'',
+			'	return implode( "\\n", $lines ) . "\\n";',
+			'}, 999, 2 );',
+		);
+
+		return implode( "\n", $lines );
 	}
 
 	/**
