@@ -1,1533 +1,1639 @@
-# Copyright (C) 2026 Komara
+# Copyright (C) 2027 Komara
 # This file is distributed under the GNU General Public License v2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Digitaluna Technical SEO Assistant 1.0.3\n"
+"Project-Id-Version: Digitaluna Technical SEO Assistant 1.0.4\n"
 "Report-Msgid-Bugs-To: https://github.com/arramuse-lab/Ultimate-SEO-Assistant/issues\n"
-"POT-Creation-Date: 2026-12-30 04:28+0000\n"
+"POT-Creation-Date: 2027-01-02 05:02+0000\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "X-Domain: digitaluna-technical-seo-assistant\n"
 
-#: admin/views/layout.php:38
+#: admin/views/layout.php:39
 msgid "Digitaluna Technical SEO Assistant Logo"
 msgstr ""
 
-#: admin/views/layout.php:44
-#: includes/class-admin.php:71
+#: admin/views/layout.php:45
+#: includes/class-admin.php:72
 msgid "Digitaluna Technical SEO Assistant"
 msgstr ""
 
-#: admin/views/layout.php:47
+#: admin/views/layout.php:48
 msgid "Technical SEO, XML Sitemaps, Core Web Vitals & Performance Suite"
 msgstr ""
 
-#: admin/views/layout.php:52
+#: admin/views/layout.php:53
 msgid "Active optimizations across SEO, Environment, Frontend, and Media"
 msgstr ""
 
-#: admin/views/layout.php:53
-#: admin/views/tab-dashboard.php:96
-#: admin/views/tab-pagespeed.php:276
-#: admin/views/tab-search-appearance.php:61
+#: admin/views/layout.php:54
+#: admin/views/tab-dashboard.php:104
+#: admin/views/tab-pagespeed.php:277
+#: admin/views/tab-search-appearance.php:62
+#: admin/views/tab-search-console.php:144
 msgid "Active"
 msgstr ""
 
-#: admin/views/layout.php:57
+#: admin/views/layout.php:58
 msgid "Clear Minified CSS"
 msgstr ""
 
-#: admin/views/layout.php:73
+#: admin/views/layout.php:74
 msgid "Settings imported successfully."
 msgstr ""
 
-#: admin/views/layout.php:77
+#: admin/views/layout.php:78
 msgid "Import failed. Please provide a valid Digitaluna Technical SEO Assistant JSON export."
 msgstr ""
 
-#: admin/views/layout.php:81
+#: admin/views/layout.php:82
 msgid "All settings have been reset to defaults and generated files cleared."
 msgstr ""
 
-#: admin/views/layout.php:85
+#: admin/views/layout.php:86
 msgid "Google Search Console connected successfully via OAuth 2.0."
 msgstr ""
 
-#: admin/views/layout.php:89
+#: admin/views/layout.php:90
 msgid "Google Search Console OAuth connection removed."
 msgstr ""
 
-#: admin/views/layout.php:93
+#: admin/views/layout.php:94
 msgid "Please enter and save your Google OAuth Client ID and Client Secret first before connecting."
 msgstr ""
 
-#: admin/views/layout.php:97
+#: admin/views/layout.php:98
 msgid "Google OAuth authorization failed. Double-check your Client ID, Secret, and Authorized Redirect URI."
 msgstr ""
 
-#: admin/views/layout.php:102
+#: admin/views/layout.php:103
 msgid "Digitaluna Technical SEO Assistant Sections"
 msgstr ""
 
-#: admin/views/tab-dashboard.php:29
+#: admin/views/tab-dashboard.php:31
 msgid "SEO, Search Console & Sitemap"
 msgstr ""
 
-#: admin/views/tab-dashboard.php:30
+#: admin/views/tab-dashboard.php:32
 msgid "Google Search Console connect, Search Appearance titles/schema, and WordPress Core XML Sitemap controls."
 msgstr ""
 
-#: admin/views/tab-dashboard.php:37
+#: admin/views/tab-dashboard.php:40
 #: includes/class-admin.php:36
 msgid "Environment"
 msgstr ""
 
-#: admin/views/tab-dashboard.php:38
+#: admin/views/tab-dashboard.php:41
 msgid "GZIP, Browser Caching (Immutable/ETag), Keep-Alive, CDN, Heartbeat API, Database hygiene, and HTTPS."
 msgstr ""
 
-#: admin/views/tab-dashboard.php:45
+#: admin/views/tab-dashboard.php:49
 #: includes/class-admin.php:37
 msgid "Frontend"
 msgstr ""
 
-#: admin/views/tab-dashboard.php:46
+#: admin/views/tab-dashboard.php:50
 msgid "HTML & CSS minification, Inline small CSS, Defer & Delay 3rd-party JS, Preconnect, Web Fonts, and bloat cleanup."
 msgstr ""
 
-#: admin/views/tab-dashboard.php:53
+#: admin/views/tab-dashboard.php:58
 #: includes/class-admin.php:38
 msgid "Media"
 msgstr ""
 
-#: admin/views/tab-dashboard.php:54
+#: admin/views/tab-dashboard.php:59
 msgid "Lazy Load, LCP Preload, Explicit CLS Dimensions, YouTube Facades, GD/Imagick compression, and WebP."
 msgstr ""
 
-#: admin/views/tab-dashboard.php:65
+#: admin/views/tab-dashboard.php:73
 msgid "SEO & Core Web Vitals Readiness"
 msgstr ""
 
 #. translators: 1: active optimizations count, 2: total optimizations count
-#: admin/views/tab-dashboard.php:70
+#: admin/views/tab-dashboard.php:78
+#: includes/class-admin.php:458
 msgid "%1$d of %2$d core SEO and Core Web Vitals optimizations are currently active. Digitaluna Technical SEO Assistant operates without page-cache conflicts, custom REST endpoints, or background telemetry."
 msgstr ""
 
-#: admin/views/tab-dashboard.php:78
+#: admin/views/tab-dashboard.php:86
 msgid "Connect Search Console"
 msgstr ""
 
-#: admin/views/tab-dashboard.php:81
+#: admin/views/tab-dashboard.php:89
 #: includes/class-admin.php:35
 msgid "XML Sitemap"
 msgstr ""
 
-#: admin/views/tab-dashboard.php:84
+#: admin/views/tab-dashboard.php:92
 #: includes/class-admin.php:39
 msgid "PageSpeed & GTmetrix"
 msgstr ""
 
-#: admin/views/tab-dashboard.php:112
+#: admin/views/tab-dashboard.php:113
+msgid "Auto Setting Max SEO"
+msgstr ""
+
+#: admin/views/tab-dashboard.php:115
+#: includes/class-admin.php:158
+msgid "Max SEO Active"
+msgstr ""
+
+#: admin/views/tab-dashboard.php:115
+#: admin/views/tab-media.php:162
+#: includes/class-admin.php:159
+msgid "Off"
+msgstr ""
+
+#: admin/views/tab-dashboard.php:118
+msgid "Automatically applies the maximum safe SEO, XML Sitemap, Environment, Frontend CWV, and Media optimization preset in one switch. Toggle off anytime to restore your previous settings."
+msgstr ""
+
+#: admin/views/tab-dashboard.php:139
 msgid "Manage settings"
 msgstr ""
 
-#: admin/views/tab-dashboard.php:121
+#: admin/views/tab-dashboard.php:148
 msgid "Server Capabilities"
 msgstr ""
 
-#: admin/views/tab-dashboard.php:125
+#: admin/views/tab-dashboard.php:152
 msgid "PHP Version"
 msgstr ""
 
-#: admin/views/tab-dashboard.php:129
+#: admin/views/tab-dashboard.php:156
 msgid "Image Engine"
 msgstr ""
 
-#: admin/views/tab-dashboard.php:133
+#: admin/views/tab-dashboard.php:160
 msgid "Native WebP Encoding"
 msgstr ""
 
-#: admin/views/tab-dashboard.php:136
+#: admin/views/tab-dashboard.php:163
 msgid "Supported"
 msgstr ""
 
-#: admin/views/tab-dashboard.php:138
+#: admin/views/tab-dashboard.php:165
 msgid "Unavailable"
 msgstr ""
 
-#: admin/views/tab-dashboard.php:143
+#: admin/views/tab-dashboard.php:170
 msgid ".htaccess Writable"
 msgstr ""
 
-#: admin/views/tab-dashboard.php:146
+#: admin/views/tab-dashboard.php:173
 msgid "Writable"
 msgstr ""
 
-#: admin/views/tab-dashboard.php:148
+#: admin/views/tab-dashboard.php:175
 msgid "Read-only / Non-Apache"
 msgstr ""
 
-#: admin/views/tab-dashboard.php:153
+#: admin/views/tab-dashboard.php:180
 msgid "Generated CSS Assets"
 msgstr ""
 
 #. translators: 1: file count, 2: formatted size
-#: admin/views/tab-dashboard.php:158
+#: admin/views/tab-dashboard.php:185
 msgid "%1$d files (%2$s)"
 msgstr ""
 
-#: admin/views/tab-dashboard.php:170
+#: admin/views/tab-dashboard.php:197
 msgid "Media & Latest Performance Check"
 msgstr ""
 
-#: admin/views/tab-dashboard.php:174
+#: admin/views/tab-dashboard.php:201
 msgid "JPEG/PNG Library Items"
 msgstr ""
 
-#: admin/views/tab-dashboard.php:178
+#: admin/views/tab-dashboard.php:205
 msgid "Optimized Images"
 msgstr ""
 
-#: admin/views/tab-dashboard.php:182
+#: admin/views/tab-dashboard.php:209
 msgid "WebP Copies Generated"
 msgstr ""
 
-#: admin/views/tab-dashboard.php:186
+#: admin/views/tab-dashboard.php:213
 msgid "Last Performance Score"
 msgstr ""
 
-#: admin/views/tab-dashboard.php:197
+#: admin/views/tab-dashboard.php:224
 msgid "Not tested yet"
 msgstr ""
 
-#: admin/views/tab-environment.php:17
+#: admin/views/tab-environment.php:18
 msgid "Disabled"
 msgstr ""
 
-#: admin/views/tab-environment.php:18
+#: admin/views/tab-environment.php:19
 msgid "Every 15s (WP Default Post)"
 msgstr ""
 
-#: admin/views/tab-environment.php:19
+#: admin/views/tab-environment.php:20
 msgid "Every 30s"
 msgstr ""
 
-#: admin/views/tab-environment.php:20
+#: admin/views/tab-environment.php:21
 msgid "Every 60s (WP Default Admin)"
 msgstr ""
 
-#: admin/views/tab-environment.php:21
+#: admin/views/tab-environment.php:22
 msgid "Every 90s"
 msgstr ""
 
-#: admin/views/tab-environment.php:22
+#: admin/views/tab-environment.php:23
 msgid "Every 120s (Recommended Post)"
 msgstr ""
 
-#: admin/views/tab-environment.php:28
+#: admin/views/tab-environment.php:29
 msgid "Delete Post Revisions"
 msgstr ""
 
-#: admin/views/tab-environment.php:32
+#: admin/views/tab-environment.php:33
 msgid "Delete Auto-Drafts"
 msgstr ""
 
-#: admin/views/tab-environment.php:36
+#: admin/views/tab-environment.php:37
 msgid "Delete Trashed Posts"
 msgstr ""
 
-#: admin/views/tab-environment.php:40
+#: admin/views/tab-environment.php:41
 msgid "Delete Spam Comments"
 msgstr ""
 
-#: admin/views/tab-environment.php:44
+#: admin/views/tab-environment.php:45
 msgid "Delete Trashed Comments"
 msgstr ""
 
-#: admin/views/tab-environment.php:48
+#: admin/views/tab-environment.php:49
 msgid "Delete Expired Transients"
 msgstr ""
 
-#: admin/views/tab-environment.php:52
+#: admin/views/tab-environment.php:53
 msgid "Optimize Database Tables"
 msgstr ""
 
-#: admin/views/tab-environment.php:62
+#: admin/views/tab-environment.php:63
 msgid "Environment Optimization"
 msgstr ""
 
-#: admin/views/tab-environment.php:63
+#: admin/views/tab-environment.php:64
 msgid "Server compression headers, WordPress Heartbeat control, database maintenance, and HTTPS rules."
 msgstr ""
 
-#: admin/views/tab-environment.php:68
+#: admin/views/tab-environment.php:69
 msgid "Server & Compression Rules (.htaccess)"
 msgstr ""
 
-#: admin/views/tab-environment.php:70
+#: admin/views/tab-environment.php:71
 msgid ".htaccess not writable (NGINX or read-only)"
 msgstr ""
 
-#: admin/views/tab-environment.php:76
+#: admin/views/tab-environment.php:77
 msgid "GZIP Compression"
 msgstr ""
 
-#: admin/views/tab-environment.php:77
+#: admin/views/tab-environment.php:78
 msgid "Writes mod_deflate rules to compress HTML, CSS, JavaScript, JSON, SVG, and fonts in transit."
 msgstr ""
 
-#: admin/views/tab-environment.php:87
+#: admin/views/tab-environment.php:88
 msgid "Browser Caching (Expires, Cache-Control Immutable & ETag)"
 msgstr ""
 
-#: admin/views/tab-environment.php:88
+#: admin/views/tab-environment.php:89
 msgid "Sets 1-year expiry, Cache-Control immutable headers, and clean ETag rules for static images, fonts, stylesheets, and scripts."
 msgstr ""
 
-#: admin/views/tab-environment.php:98
+#: admin/views/tab-environment.php:99
 msgid "Enable HTTP Keep-Alive"
 msgstr ""
 
-#: admin/views/tab-environment.php:99
+#: admin/views/tab-environment.php:100
 msgid "Adds Connection: keep-alive header in .htaccess so browsers reuse TCP connections across multiple asset requests."
 msgstr ""
 
-#: admin/views/tab-environment.php:109
+#: admin/views/tab-environment.php:110
 msgid "Enforce HTTPS Redirect (301)"
 msgstr ""
 
-#: admin/views/tab-environment.php:110
+#: admin/views/tab-environment.php:111
 msgid "Adds a 301 HTTP-to-HTTPS redirect rule in .htaccess. Only enable if your SSL certificate is already active."
 msgstr ""
 
-#: admin/views/tab-environment.php:120
+#: admin/views/tab-environment.php:121
 msgid "Fix Insecure Content (Mixed Content)"
 msgstr ""
 
-#: admin/views/tab-environment.php:121
+#: admin/views/tab-environment.php:122
 msgid "Automatically upgrades same-domain http:// image, script, stylesheet, and font URLs to https:// in frontend HTML."
 msgstr ""
 
-#: admin/views/tab-environment.php:130
+#: admin/views/tab-environment.php:132
+msgid "Add HTTP Security Headers (.htaccess)"
+msgstr ""
+
+#: admin/views/tab-environment.php:133
+msgid "Writes X-Content-Type-Options, X-Frame-Options (SAMEORIGIN), Referrer-Policy, and Permissions-Policy headers in .htaccess to harden clickjacking and MIME-sniffing protection."
+msgstr ""
+
+#: admin/views/tab-environment.php:142
 msgid "Content Delivery Network (CDN) Origin URL (Optional)"
 msgstr ""
 
-#: admin/views/tab-environment.php:132
+#: admin/views/tab-environment.php:144
 msgid "Rewrites local static asset URLs (uploads, themes, plugins) to your pull-zone CDN hostname for faster global delivery."
 msgstr ""
 
-#: admin/views/tab-environment.php:138
+#: admin/views/tab-environment.php:150
 msgid "WordPress Heartbeat Control"
 msgstr ""
 
-#: admin/views/tab-environment.php:140
+#: admin/views/tab-environment.php:152
 msgid "Reduce admin-ajax.php CPU spikes by lowering or disabling Heartbeat polling per area."
 msgstr ""
 
-#: admin/views/tab-environment.php:144
+#: admin/views/tab-environment.php:156
 msgid "Post & Page Editor"
 msgstr ""
 
-#: admin/views/tab-environment.php:155
+#: admin/views/tab-environment.php:167
 msgid "WordPress Dashboard"
 msgstr ""
 
-#: admin/views/tab-environment.php:166
+#: admin/views/tab-environment.php:178
 msgid "Frontend Visitors"
 msgstr ""
 
-#: admin/views/tab-environment.php:180
+#: admin/views/tab-environment.php:192
 msgid "Database Maintenance"
 msgstr ""
 
-#: admin/views/tab-environment.php:182
+#: admin/views/tab-environment.php:194
 msgid "Run Selected Cleanup Now"
 msgstr ""
 
-#: admin/views/tab-environment.php:188
+#: admin/views/tab-environment.php:200
 msgid "Scheduled Weekly Maintenance"
 msgstr ""
 
-#: admin/views/tab-environment.php:190
+#: admin/views/tab-environment.php:202
 msgid "Automatically runs the checked cleanup tasks once a week via WP-Cron."
 msgstr ""
 
 #. translators: %s: timestamp
-#: admin/views/tab-environment.php:195
+#: admin/views/tab-environment.php:207
 msgid "Last run: %s"
 msgstr ""
 
-#: admin/views/tab-environment.php:231
+#: admin/views/tab-environment.php:243
 msgid "Save Environment Settings"
 msgstr ""
 
-#: admin/views/tab-frontend.php:18
+#: admin/views/tab-frontend.php:20
 msgid "Frontend Optimization"
 msgstr ""
 
-#: admin/views/tab-frontend.php:19
+#: admin/views/tab-frontend.php:21
 msgid "Pure-PHP HTML & CSS minification, script deferral, Google Fonts optimization, font preloading, and WordPress bloat removal."
 msgstr ""
 
-#: admin/views/tab-frontend.php:24
+#: admin/views/tab-frontend.php:26
 msgid "HTML Optimization"
 msgstr ""
 
-#: admin/views/tab-frontend.php:29
+#: admin/views/tab-frontend.php:31
 msgid "Minify HTML Output"
 msgstr ""
 
-#: admin/views/tab-frontend.php:30
+#: admin/views/tab-frontend.php:32
 msgid "Removes unnecessary whitespace and HTML comments while safely preserving pre, code, textarea, script, and style tags."
 msgstr ""
 
-#: admin/views/tab-frontend.php:39
+#: admin/views/tab-frontend.php:41
 msgid "Exclude URLs from HTML Minification (one path or keyword per line)"
 msgstr ""
 
-#: admin/views/tab-frontend.php:46
+#: admin/views/tab-frontend.php:48
 msgid "CSS Optimization"
 msgstr ""
 
-#: admin/views/tab-frontend.php:51
-msgid "Minify CSS Files"
-msgstr ""
-
-#: admin/views/tab-frontend.php:52
-msgid "Compresses local stylesheets into uploads/digitaluna-technical-seo-assistant/ while preserving calc() expressions and rebasing url() paths."
+#. translators: %s: third-party caching/minification plugin name
+#: admin/views/tab-frontend.php:54
+msgid "%s CSS minify detected — combined CSS preload auto-yields to avoid double downloads"
 msgstr ""
 
 #: admin/views/tab-frontend.php:62
-msgid "Inline Small Local CSS (<= 4 KB)"
+msgid "Minify CSS Files"
 msgstr ""
 
 #: admin/views/tab-frontend.php:63
-msgid "Inlines small local stylesheets directly via WordPress inline styles to eliminate render-blocking CSS round-trips."
+msgid "Compresses local stylesheets into uploads/digitaluna-technical-seo-assistant/ while preserving calc() expressions and rebasing url() paths."
 msgstr ""
 
 #: admin/views/tab-frontend.php:73
-msgid "Combine CSS Files"
+msgid "Inline Small Local CSS (<= 4 KB)"
 msgstr ""
 
 #: admin/views/tab-frontend.php:74
-msgid "Bundles multiple local screen/all stylesheets into a single CSS file to cut HTTP requests. Optional on HTTP/2 & HTTP/3 servers."
+msgid "Inlines small local stylesheets directly via WordPress inline styles to eliminate render-blocking CSS round-trips."
 msgstr ""
 
 #: admin/views/tab-frontend.php:84
-msgid "Preload Combined CSS"
+msgid "Combine CSS Files"
 msgstr ""
 
 #: admin/views/tab-frontend.php:85
-msgid "Emits a <link rel=\"preload\" as=\"style\"> hint for the combined stylesheet to accelerate First Contentful Paint."
+msgid "Bundles multiple local screen/all stylesheets into a single CSS file to cut HTTP requests. Optional on HTTP/2 & HTTP/3 servers."
 msgstr ""
 
 #: admin/views/tab-frontend.php:95
+msgid "Preload Combined CSS"
+msgstr ""
+
+#: admin/views/tab-frontend.php:96
+msgid "Emits a <link rel=\"preload\" as=\"style\"> hint for the combined stylesheet to accelerate First Contentful Paint."
+msgstr ""
+
+#: admin/views/tab-frontend.php:106
 msgid "Exclude Handles from CSS Minify"
 msgstr ""
 
-#: admin/views/tab-frontend.php:99
+#: admin/views/tab-frontend.php:110
 msgid "Exclude Handles/Paths from CSS Combine"
 msgstr ""
 
-#: admin/views/tab-frontend.php:107
+#: admin/views/tab-frontend.php:118
 msgid "JavaScript Optimization"
 msgstr ""
 
-#: admin/views/tab-frontend.php:112
+#: admin/views/tab-frontend.php:123
 msgid "Defer Render-Blocking JavaScript"
 msgstr ""
 
-#: admin/views/tab-frontend.php:113
+#: admin/views/tab-frontend.php:124
 msgid "Adds defer to non-excluded frontend scripts so HTML rendering finishes faster."
 msgstr ""
 
-#: admin/views/tab-frontend.php:123
+#: admin/views/tab-frontend.php:134
 msgid "Delay Non-Critical Third-Party JS Until User Interaction"
 msgstr ""
 
-#: admin/views/tab-frontend.php:124
+#: admin/views/tab-frontend.php:135
 msgid "Delays matching analytics, chat, and ad scripts until scroll/click/keydown (passive listeners, bfcache-safe) to slash TBT and main-thread work."
 msgstr ""
 
-#: admin/views/tab-frontend.php:134
+#: admin/views/tab-frontend.php:145
 msgid "Delayed Third-Party Script Keywords (one keyword per line)"
 msgstr ""
 
-#: admin/views/tab-frontend.php:138
+#: admin/views/tab-frontend.php:149
 msgid "Exclude Handles/Paths from JS Defer"
 msgstr ""
 
-#: admin/views/tab-frontend.php:146
+#: admin/views/tab-frontend.php:157
 msgid "Web Fonts, Resource Hints & Bloat Cleanup"
 msgstr ""
 
-#: admin/views/tab-frontend.php:151
+#: admin/views/tab-frontend.php:162
 msgid "Combine & Optimize Google Fonts"
 msgstr ""
 
-#: admin/views/tab-frontend.php:152
+#: admin/views/tab-frontend.php:163
 msgid "Merges multiple enqueued Google Fonts stylesheets, enforces font-display=swap, and adds clean preconnect hints via WordPress core resource hints."
 msgstr ""
 
-#: admin/views/tab-frontend.php:162
+#: admin/views/tab-frontend.php:173
 msgid "Remove Query Strings (?ver=) from Static Resources"
 msgstr ""
 
-#: admin/views/tab-frontend.php:163
+#: admin/views/tab-frontend.php:174
 msgid "Strips version query parameters from CSS and JavaScript asset URLs for cleaner CDN/proxy caching."
 msgstr ""
 
-#: admin/views/tab-frontend.php:173
+#: admin/views/tab-frontend.php:184
 msgid "Disable WordPress Core Emojis"
 msgstr ""
 
-#: admin/views/tab-frontend.php:174
+#: admin/views/tab-frontend.php:185
 msgid "Removes wp-emoji-release.min.js, inline emoji styles, and the WordPress core emoji DNS prefetch request."
 msgstr ""
 
-#: admin/views/tab-frontend.php:184
+#: admin/views/tab-frontend.php:195
 msgid "Disable WordPress oEmbed Script (wp-embed)"
 msgstr ""
 
-#: admin/views/tab-frontend.php:185
+#: admin/views/tab-frontend.php:196
 msgid "Removes oEmbed discovery links and wp-embed.min.js to keep frontend request counts low."
 msgstr ""
 
-#: admin/views/tab-frontend.php:195
+#: admin/views/tab-frontend.php:206
 msgid "Remove Dashicons CSS for Logged-Out Visitors"
 msgstr ""
 
-#: admin/views/tab-frontend.php:196
+#: admin/views/tab-frontend.php:207
 msgid "Dequeues the ~35 KB WordPress Dashicons stylesheet on public pages while keeping it active for logged-in admins."
 msgstr ""
 
-#: admin/views/tab-frontend.php:206
+#: admin/views/tab-frontend.php:217
 msgid "Clean Unnecessary WordPress Head Tags"
 msgstr ""
 
-#: admin/views/tab-frontend.php:207
+#: admin/views/tab-frontend.php:218
 msgid "Removes RSD, WLWManifest, Shortlink, WP Generator, and adjacent post links from <head> for a leaner HTML document."
 msgstr ""
 
-#: admin/views/tab-frontend.php:217
+#: admin/views/tab-frontend.php:228
 msgid "Preconnect Critical Origins (one origin per line)"
 msgstr ""
 
-#: admin/views/tab-frontend.php:222
+#: admin/views/tab-frontend.php:233
 msgid "Preload Local Font URLs (one .woff2/.woff URL per line)"
 msgstr ""
 
-#: admin/views/tab-frontend.php:227
+#: admin/views/tab-frontend.php:238
 msgid "DNS Prefetch External Domains (one domain per line)"
 msgstr ""
 
-#: admin/views/tab-frontend.php:235
+#: admin/views/tab-frontend.php:246
 msgid "Save Frontend Settings"
 msgstr ""
 
-#: admin/views/tab-media.php:22
+#: admin/views/tab-media.php:23
 msgid "Media Optimization"
 msgstr ""
 
 #. translators: %s: detected PHP image engine
-#: admin/views/tab-media.php:27
+#: admin/views/tab-media.php:28
 msgid "Native browser lazy loading with LCP protection, upload resize limits, and universal PHP (%s) compression & WebP conversion, with no external CLI binaries required."
 msgstr ""
 
-#: admin/views/tab-media.php:36
+#: admin/views/tab-media.php:37
 msgid "Native Lazy Load & LCP Hero Protection"
 msgstr ""
 
-#: admin/views/tab-media.php:41
+#: admin/views/tab-media.php:42
 msgid "Enable Native Lazy Loading"
 msgstr ""
 
-#: admin/views/tab-media.php:42
+#: admin/views/tab-media.php:43
 msgid "Uses lightweight browser-native loading=\"lazy\" and decoding=\"async\" (zero external JS bundle overhead)."
 msgstr ""
 
-#: admin/views/tab-media.php:53
+#: admin/views/tab-media.php:54
 msgid "Post & Page Content Images"
 msgstr ""
 
-#: admin/views/tab-media.php:57
+#: admin/views/tab-media.php:58
 msgid "Featured Thumbnails"
 msgstr ""
 
-#: admin/views/tab-media.php:61
+#: admin/views/tab-media.php:62
 msgid "Gravatars & Avatars"
 msgstr ""
 
-#: admin/views/tab-media.php:65
+#: admin/views/tab-media.php:66
 msgid "Sidebar & Block Widgets"
 msgstr ""
 
-#: admin/views/tab-media.php:69
+#: admin/views/tab-media.php:70
 msgid "WooCommerce Product Images"
 msgstr ""
 
-#: admin/views/tab-media.php:73
+#: admin/views/tab-media.php:74
 msgid "Embedded Iframes (YouTube, Maps)"
 msgstr ""
 
-#: admin/views/tab-media.php:77
+#: admin/views/tab-media.php:78
 msgid "HTML5 Videos (preload=\"none\")"
 msgstr ""
 
-#: admin/views/tab-media.php:83
+#: admin/views/tab-media.php:84
 msgid "Protect Above-the-Fold LCP Images (fetchpriority=\"high\")"
 msgstr ""
 
-#: admin/views/tab-media.php:85
+#: admin/views/tab-media.php:86
 msgid "0 - Lazy-load all images"
 msgstr ""
 
-#: admin/views/tab-media.php:86
+#: admin/views/tab-media.php:87
 msgid "1 - Skip first image (Recommended for LCP)"
 msgstr ""
 
-#: admin/views/tab-media.php:87
+#: admin/views/tab-media.php:88
 msgid "2 - Skip first 2 images"
 msgstr ""
 
-#: admin/views/tab-media.php:88
+#: admin/views/tab-media.php:89
 msgid "3 - Skip first 3 images"
 msgstr ""
 
-#: admin/views/tab-media.php:93
+#: admin/views/tab-media.php:94
 msgid "Exclude CSS Classes (one per line)"
 msgstr ""
 
-#: admin/views/tab-media.php:101
+#: admin/views/tab-media.php:102
 msgid "Core Web Vitals Media Boost (LCP, CLS & Third-Party Facades)"
 msgstr ""
 
-#: admin/views/tab-media.php:106
+#: admin/views/tab-media.php:107
 #: includes/class-pagespeed.php:659
 msgid "Preload Largest Contentful Paint (LCP) Image"
 msgstr ""
 
-#: admin/views/tab-media.php:107
+#: admin/views/tab-media.php:108
 msgid "Injects <link rel=\"preload\" as=\"image\" fetchpriority=\"high\"> in <head> for the primary hero image (automatically uses .webp when available)."
 msgstr ""
 
-#: admin/views/tab-media.php:117
+#: admin/views/tab-media.php:118
 msgid "Add Missing Explicit Width & Height on Images (Prevent CLS)"
 msgstr ""
 
-#: admin/views/tab-media.php:118
+#: admin/views/tab-media.php:119
 msgid "Resolves and injects missing width and height attributes on local <img> tags to eliminate Cumulative Layout Shift (0.000 CLS)."
 msgstr ""
 
-#: admin/views/tab-media.php:128
+#: admin/views/tab-media.php:129
 msgid "Lazy Load YouTube Embeds with Lightweight Facades"
 msgstr ""
 
-#: admin/views/tab-media.php:129
+#: admin/views/tab-media.php:130
 msgid "Replaces heavy YouTube <iframe> players with a fast clickable preview thumbnail, saving up to 1 MB and 500 ms TBT until clicked."
 msgstr ""
 
-#: admin/views/tab-media.php:140
+#: admin/views/tab-media.php:141
 msgid "Image Resize & Universal PHP Compression"
 msgstr ""
 
-#: admin/views/tab-media.php:142
+#: admin/views/tab-media.php:143
 msgid "optimized"
 msgstr ""
 
-#: admin/views/tab-media.php:148
+#: admin/views/tab-media.php:149
 msgid "Maximum Uploaded Image Width"
 msgstr ""
 
-#: admin/views/tab-media.php:150
+#: admin/views/tab-media.php:151
 msgid "2560px (WordPress Default)"
 msgstr ""
 
-#: admin/views/tab-media.php:152
+#: admin/views/tab-media.php:153
 msgid "1920px (Full HD, Recommended)"
 msgstr ""
 
-#: admin/views/tab-media.php:154
+#: admin/views/tab-media.php:155
 msgid "Disabled (Keep original dimensions)"
 msgstr ""
 
-#: admin/views/tab-media.php:159
+#: admin/views/tab-media.php:160
 msgid "Image Compression Quality (GD / Imagick)"
 msgstr ""
 
-#: admin/views/tab-media.php:161
-msgid "Off"
-msgstr ""
-
-#: admin/views/tab-media.php:162
+#: admin/views/tab-media.php:163
 msgid "Low - 85% quality (Near lossless)"
 msgstr ""
 
-#: admin/views/tab-media.php:163
+#: admin/views/tab-media.php:164
 msgid "Medium - 75% quality (Balanced)"
 msgstr ""
 
-#: admin/views/tab-media.php:164
+#: admin/views/tab-media.php:165
 msgid "High - 60% quality (Smallest files)"
 msgstr ""
 
-#: admin/views/tab-media.php:171
+#: admin/views/tab-media.php:172
 msgid "Compress Existing Media Library"
 msgstr ""
 
-#: admin/views/tab-media.php:182
+#: admin/views/tab-media.php:183
 msgid "Next-Gen WebP Images"
 msgstr ""
 
-#: admin/views/tab-media.php:185
+#: admin/views/tab-media.php:186
 msgid "WebP ready"
 msgstr ""
 
-#: admin/views/tab-media.php:188
+#: admin/views/tab-media.php:189
 msgid "PHP WebP encoder unavailable on this host"
 msgstr ""
 
-#: admin/views/tab-media.php:194
+#: admin/views/tab-media.php:195
 msgid "Generate WebP Copies for Uploaded Images"
 msgstr ""
 
-#: admin/views/tab-media.php:195
+#: admin/views/tab-media.php:196
 msgid "Creates smaller sidecar .webp copies via PHP GD/Imagick and automatically discards copies that are not smaller than the original."
 msgstr ""
 
-#: admin/views/tab-media.php:205
+#: admin/views/tab-media.php:206
 msgid "WebP Delivery Method"
 msgstr ""
 
-#: admin/views/tab-media.php:207
+#: admin/views/tab-media.php:208
 msgid "HTML <picture> Tags (Works on NGINX, Apache, LiteSpeed)"
 msgstr ""
 
-#: admin/views/tab-media.php:208
+#: admin/views/tab-media.php:209
 msgid ".htaccess Rewrite Rules (Apache / LiteSpeed)"
 msgstr ""
 
-#: admin/views/tab-media.php:209
+#: admin/views/tab-media.php:210
 msgid "Generate Only (CDN / Server handles delivery)"
 msgstr ""
 
-#: admin/views/tab-media.php:215
+#: admin/views/tab-media.php:216
 msgid "WebP Quality"
 msgstr ""
 
-#: admin/views/tab-media.php:233
+#: admin/views/tab-media.php:234
 msgid "Generate WebP for Existing Library"
 msgstr ""
 
-#: admin/views/tab-media.php:244
+#: admin/views/tab-media.php:245
 msgid "Save Media Settings"
 msgstr ""
 
-#: admin/views/tab-pagespeed.php:31
+#: admin/views/tab-pagespeed.php:32
 msgid "PageSpeed Insights & GTmetrix Analyzer"
 msgstr ""
 
-#: admin/views/tab-pagespeed.php:32
+#: admin/views/tab-pagespeed.php:33
 msgid "Measure GTmetrix Grade, Performance & Structure Scores, Lab Core Web Vitals, Real User CrUX Field Data (including INP), Waterfall Payload, Historical Trends, and Automated Alerts."
 msgstr ""
 
-#: admin/views/tab-pagespeed.php:37
+#: admin/views/tab-pagespeed.php:38
 msgid "Run Live Performance Analysis"
 msgstr ""
 
-#: admin/views/tab-pagespeed.php:39
+#: admin/views/tab-pagespeed.php:40
 msgid "PSI v5 + GTmetrix API v2.0 Ready"
 msgstr ""
 
-#: admin/views/tab-pagespeed.php:39
+#: admin/views/tab-pagespeed.php:40
 msgid "Google PSI v5 (Lighthouse + CrUX) Active"
 msgstr ""
 
-#: admin/views/tab-pagespeed.php:45
+#: admin/views/tab-pagespeed.php:46
 msgid "Public Page URL"
 msgstr ""
 
-#: admin/views/tab-pagespeed.php:49
+#: admin/views/tab-pagespeed.php:50
 msgid "Engine"
 msgstr ""
 
-#: admin/views/tab-pagespeed.php:51
+#: admin/views/tab-pagespeed.php:52
 msgid "PageSpeed Insights (Lighthouse + CrUX)"
 msgstr ""
 
-#: admin/views/tab-pagespeed.php:52
+#: admin/views/tab-pagespeed.php:53
 msgid "GTmetrix API v2.0 (Global Locations)"
 msgstr ""
 
-#: admin/views/tab-pagespeed.php:56
+#: admin/views/tab-pagespeed.php:57
 msgid "Device"
 msgstr ""
 
-#: admin/views/tab-pagespeed.php:58
+#: admin/views/tab-pagespeed.php:59
 msgid "Mobile"
 msgstr ""
 
-#: admin/views/tab-pagespeed.php:59
+#: admin/views/tab-pagespeed.php:60
 msgid "Desktop"
 msgstr ""
 
-#: admin/views/tab-pagespeed.php:64
+#: admin/views/tab-pagespeed.php:65
 msgid "Analyze Page"
 msgstr ""
 
-#: admin/views/tab-pagespeed.php:85
+#: admin/views/tab-pagespeed.php:86
 msgid "GRADE"
 msgstr ""
 
-#: admin/views/tab-pagespeed.php:90
+#: admin/views/tab-pagespeed.php:91
 msgid "PERF"
 msgstr ""
 
-#: admin/views/tab-pagespeed.php:94
+#: admin/views/tab-pagespeed.php:95
 msgid "STRUCT"
 msgstr ""
 
-#: admin/views/tab-pagespeed.php:114
+#: admin/views/tab-pagespeed.php:115
 msgid "Open Full External Report"
 msgstr ""
 
-#: admin/views/tab-pagespeed.php:144
+#: admin/views/tab-pagespeed.php:145
 msgid "Real User Experience (Chrome UX Report / CrUX Field Data)"
 msgstr ""
 
-#: admin/views/tab-pagespeed.php:162
+#: admin/views/tab-pagespeed.php:163
 msgid "Page Weight & Request Waterfall Summary"
 msgstr ""
 
-#: admin/views/tab-pagespeed.php:165
+#: admin/views/tab-pagespeed.php:166
 msgid "Total Page Size"
 msgstr ""
 
-#: admin/views/tab-pagespeed.php:169
+#: admin/views/tab-pagespeed.php:170
 msgid "Total HTTP Requests"
 msgstr ""
 
-#: admin/views/tab-pagespeed.php:173
+#: admin/views/tab-pagespeed.php:174
 msgid "DOM Elements"
 msgstr ""
 
-#: admin/views/tab-pagespeed.php:182
+#: admin/views/tab-pagespeed.php:183
 msgid "Resource Type"
 msgstr ""
 
-#: admin/views/tab-pagespeed.php:183
+#: admin/views/tab-pagespeed.php:184
 msgid "Requests"
 msgstr ""
 
-#: admin/views/tab-pagespeed.php:184
+#: admin/views/tab-pagespeed.php:185
 msgid "Transfer Size"
 msgstr ""
 
-#: admin/views/tab-pagespeed.php:204
+#: admin/views/tab-pagespeed.php:205
 msgid "Top Optimization Opportunities (Ranked by Impact)"
 msgstr ""
 
-#: admin/views/tab-pagespeed.php:216
+#: admin/views/tab-pagespeed.php:217
 msgid "No tests recorded yet. Enter a public URL above, choose PageSpeed Insights or GTmetrix, and click Analyze Page."
 msgstr ""
 
-#: admin/views/tab-pagespeed.php:224
+#: admin/views/tab-pagespeed.php:225
 msgid "Page Overview & Historical Performance Trend"
 msgstr ""
 
-#: admin/views/tab-pagespeed.php:229
+#: admin/views/tab-pagespeed.php:230
 msgid "Export History CSV"
 msgstr ""
 
-#: admin/views/tab-pagespeed.php:236
+#: admin/views/tab-pagespeed.php:237
 msgid "Typical (Median)"
 msgstr ""
 
-#: admin/views/tab-pagespeed.php:242
+#: admin/views/tab-pagespeed.php:243
 msgid "Best Score"
 msgstr ""
 
-#: admin/views/tab-pagespeed.php:248
+#: admin/views/tab-pagespeed.php:249
 msgid "Worst Score"
 msgstr ""
 
-#: admin/views/tab-pagespeed.php:258
+#: admin/views/tab-pagespeed.php:259
 msgid "Performance Score"
 msgstr ""
 
-#: admin/views/tab-pagespeed.php:259
+#: admin/views/tab-pagespeed.php:260
 msgid "Structure Score"
 msgstr ""
 
-#: admin/views/tab-pagespeed.php:266
+#: admin/views/tab-pagespeed.php:267
 msgid "Run at least 2 performance tests to visualize your Performance and Structure historical trend graph."
 msgstr ""
 
-#: admin/views/tab-pagespeed.php:274
+#: admin/views/tab-pagespeed.php:275
 msgid "GTmetrix & Lighthouse Recommendations Checklist"
 msgstr ""
 
-#: admin/views/tab-pagespeed.php:279
+#: admin/views/tab-pagespeed.php:280
 msgid "Live readiness checklist mapped directly to GTmetrix Lighthouse, Core Web Vitals, PageSpeed, and YSlow performance audits."
 msgstr ""
 
-#: admin/views/tab-pagespeed.php:285
+#: admin/views/tab-pagespeed.php:286
 msgid "GTmetrix Audit Recommendation"
 msgstr ""
 
-#: admin/views/tab-pagespeed.php:286
+#: admin/views/tab-pagespeed.php:287
 msgid "Category"
 msgstr ""
 
-#: admin/views/tab-pagespeed.php:287
+#: admin/views/tab-pagespeed.php:288
 msgid "Impact"
 msgstr ""
 
-#: admin/views/tab-pagespeed.php:288
+#: admin/views/tab-pagespeed.php:289
 msgid "Status"
 msgstr ""
 
-#: admin/views/tab-pagespeed.php:289
+#: admin/views/tab-pagespeed.php:290
 msgid "Action"
 msgstr ""
 
-#: admin/views/tab-pagespeed.php:304
+#: admin/views/tab-pagespeed.php:305
 msgid "Optimized"
 msgstr ""
 
-#: admin/views/tab-pagespeed.php:304
+#: admin/views/tab-pagespeed.php:305
 msgid "Recommended"
 msgstr ""
 
-#: admin/views/tab-pagespeed.php:309
+#: admin/views/tab-pagespeed.php:310
 msgid "Configure"
 msgstr ""
 
-#: admin/views/tab-pagespeed.php:325
+#: admin/views/tab-pagespeed.php:326
 msgid "API Credentials & GTmetrix Test Options (Locations, Throttling & Ad Blocking)"
 msgstr ""
 
-#: admin/views/tab-pagespeed.php:327
+#: admin/views/tab-pagespeed.php:328
 msgid "Google PageSpeed Insights works free out of the box (add a Google API key to raise quotas). Add your optional GTmetrix API v2.0 key to test from global server locations with custom throttling and ad blocking."
 msgstr ""
 
-#: admin/views/tab-pagespeed.php:331
+#: admin/views/tab-pagespeed.php:332
 msgid "Google PageSpeed Insights API Key (Optional)"
 msgstr ""
 
-#: admin/views/tab-pagespeed.php:335
+#: admin/views/tab-pagespeed.php:336
 msgid "GTmetrix REST API v2.0 Key (Optional)"
 msgstr ""
 
-#: admin/views/tab-pagespeed.php:342
+#: admin/views/tab-pagespeed.php:343
 msgid "GTmetrix Global Test Location"
 msgstr ""
 
-#: admin/views/tab-pagespeed.php:352
+#: admin/views/tab-pagespeed.php:353
 msgid "GTmetrix Connection Speed Throttling"
 msgstr ""
 
-#: admin/views/tab-pagespeed.php:365
+#: admin/views/tab-pagespeed.php:366
 msgid "Enable Ad Blocking During GTmetrix Tests"
 msgstr ""
 
-#: admin/views/tab-pagespeed.php:366
+#: admin/views/tab-pagespeed.php:367
 msgid "Blocks popular ad networks and trackers during GTmetrix test runs to isolate ad performance overhead."
 msgstr ""
 
-#: admin/views/tab-pagespeed.php:377
+#: admin/views/tab-pagespeed.php:378
 msgid "Scheduled Monitoring, Regression Alerts & Weekly Digest"
 msgstr ""
 
-#: admin/views/tab-pagespeed.php:382
+#: admin/views/tab-pagespeed.php:383
 msgid "Enable Scheduled Performance Monitoring (WP-Cron)"
 msgstr ""
 
-#: admin/views/tab-pagespeed.php:383
+#: admin/views/tab-pagespeed.php:384
 msgid "Automatically tests your monitored URLs on schedule to build historical graphs and detect speed regressions early."
 msgstr ""
 
-#: admin/views/tab-pagespeed.php:393
+#: admin/views/tab-pagespeed.php:394
 msgid "Monitoring Frequency"
 msgstr ""
 
-#: admin/views/tab-pagespeed.php:395
+#: admin/views/tab-pagespeed.php:396
 msgid "Daily"
 msgstr ""
 
-#: admin/views/tab-pagespeed.php:396
+#: admin/views/tab-pagespeed.php:397
 msgid "Weekly (Recommended)"
 msgstr ""
 
-#: admin/views/tab-pagespeed.php:397
+#: admin/views/tab-pagespeed.php:398
 msgid "Monthly"
 msgstr ""
 
-#: admin/views/tab-pagespeed.php:401
+#: admin/views/tab-pagespeed.php:402
 msgid "Monitored URLs (up to 5, defaults to Homepage)"
 msgstr ""
 
-#: admin/views/tab-pagespeed.php:408
+#: admin/views/tab-pagespeed.php:409
 msgid "Enable Performance Regression Email Alerts"
 msgstr ""
 
-#: admin/views/tab-pagespeed.php:409
+#: admin/views/tab-pagespeed.php:410
 msgid "Emails you immediately when a test drops below your score or LCP threshold (includes 6-hour repeat suppression)."
 msgstr ""
 
-#: admin/views/tab-pagespeed.php:419
+#: admin/views/tab-pagespeed.php:420
 msgid "Alert & Digest Recipient Email"
 msgstr ""
 
-#: admin/views/tab-pagespeed.php:423
+#: admin/views/tab-pagespeed.php:424
 msgid "Alert if Score Drops Below (10-99)"
 msgstr ""
 
-#: admin/views/tab-pagespeed.php:427
+#: admin/views/tab-pagespeed.php:428
 msgid "Alert if LCP Exceeds (ms, e.g. 2500)"
 msgstr ""
 
-#: admin/views/tab-pagespeed.php:434
+#: admin/views/tab-pagespeed.php:435
 msgid "Send Weekly Performance Digest Email"
 msgstr ""
 
-#: admin/views/tab-pagespeed.php:435
+#: admin/views/tab-pagespeed.php:436
 msgid "Delivers a weekly summary of grades, Performance/Structure trends, and Core Web Vitals directly to your inbox."
 msgstr ""
 
-#: admin/views/tab-pagespeed.php:446
+#: admin/views/tab-pagespeed.php:447
 msgid "Save Analyzer, Monitoring & Alert Settings"
 msgstr ""
 
-#: admin/views/tab-pagespeed.php:454
+#: admin/views/tab-pagespeed.php:455
 msgid "Recent Test History"
 msgstr ""
 
-#: admin/views/tab-pagespeed.php:455
+#: admin/views/tab-pagespeed.php:456
 msgid "runs"
 msgstr ""
 
-#: admin/views/tab-pagespeed.php:461
+#: admin/views/tab-pagespeed.php:462
 msgid "Date"
 msgstr ""
 
-#: admin/views/tab-pagespeed.php:462
-#: admin/views/tab-pagespeed.php:512
+#: admin/views/tab-pagespeed.php:463
+#: admin/views/tab-pagespeed.php:513
 msgid "URL"
 msgstr ""
 
-#: admin/views/tab-pagespeed.php:463
+#: admin/views/tab-pagespeed.php:464
 msgid "Engine / Device"
 msgstr ""
 
-#: admin/views/tab-pagespeed.php:464
+#: admin/views/tab-pagespeed.php:465
 msgid "Grade"
 msgstr ""
 
-#: admin/views/tab-pagespeed.php:465
+#: admin/views/tab-pagespeed.php:466
 msgid "Perf"
 msgstr ""
 
-#: admin/views/tab-pagespeed.php:466
+#: admin/views/tab-pagespeed.php:467
 msgid "Struct"
 msgstr ""
 
-#: admin/views/tab-pagespeed.php:469
+#: admin/views/tab-pagespeed.php:470
 msgid "Size / Reqs"
 msgstr ""
 
-#: admin/views/tab-pagespeed.php:505
+#: admin/views/tab-pagespeed.php:506
 msgid "Regression Alert Log"
 msgstr ""
 
-#: admin/views/tab-pagespeed.php:511
+#: admin/views/tab-pagespeed.php:512
 msgid "Time"
 msgstr ""
 
-#: admin/views/tab-pagespeed.php:513
+#: admin/views/tab-pagespeed.php:514
 msgid "Grade / Score"
 msgstr ""
 
-#: admin/views/tab-pagespeed.php:514
+#: admin/views/tab-pagespeed.php:515
 msgid "Trigger Reason"
 msgstr ""
 
-#: admin/views/tab-search-appearance.php:41
+#: admin/views/tab-search-appearance.php:42
 #: includes/class-admin.php:34
 msgid "Search Appearance"
 msgstr ""
 
-#: admin/views/tab-search-appearance.php:42
+#: admin/views/tab-search-appearance.php:43
 msgid "Control how your titles, meta descriptions, robots directives, Knowledge Graph Schema.org JSON-LD, and social cards appear in search results."
 msgstr ""
 
 #. translators: %s: active external SEO plugin name
-#: admin/views/tab-search-appearance.php:50
+#: admin/views/tab-search-appearance.php:51
 msgid "Auto-Yield active: %s is currently active, so Digitaluna Technical SEO Assistant is pausing duplicate meta/schema output automatically. Disable Auto-Yield below only if you intend to use Digitaluna Technical SEO Assistant exclusively."
 msgstr ""
 
-#: admin/views/tab-search-appearance.php:59
+#: admin/views/tab-search-appearance.php:60
 msgid "Global Search Appearance & Title Separator"
 msgstr ""
 
-#: admin/views/tab-search-appearance.php:61
+#: admin/views/tab-search-appearance.php:62
 msgid "Inactive / Yielding"
 msgstr ""
 
-#: admin/views/tab-search-appearance.php:67
+#: admin/views/tab-search-appearance.php:68
 msgid "Enable Search Appearance & Technical SEO"
 msgstr ""
 
-#: admin/views/tab-search-appearance.php:68
+#: admin/views/tab-search-appearance.php:69
 msgid "Manages document titles, meta descriptions, canonical URLs, robots directives, Open Graph, and Schema.org @graph JSON-LD."
 msgstr ""
 
-#: admin/views/tab-search-appearance.php:78
+#: admin/views/tab-search-appearance.php:79
 msgid "Auto-Yield to Dedicated SEO Plugins"
 msgstr ""
 
-#: admin/views/tab-search-appearance.php:79
+#: admin/views/tab-search-appearance.php:80
 msgid "Automatically pauses head meta, JSON-LD, and XML sitemap filters if Yoast SEO, Rank Math, AIOSEO, SEOPress, or The SEO Framework is active to prevent duplicate tags."
 msgstr ""
 
-#: admin/views/tab-search-appearance.php:88
+#: admin/views/tab-search-appearance.php:89
 msgid "Title Separator Character"
 msgstr ""
 
-#: admin/views/tab-search-appearance.php:102
+#: admin/views/tab-search-appearance.php:103
 msgid "Homepage Snippet & Content Type Templates"
 msgstr ""
 
-#: admin/views/tab-search-appearance.php:111
+#: admin/views/tab-search-appearance.php:112
 msgid "Homepage Search Preview"
 msgstr ""
 
-#: admin/views/tab-search-appearance.php:114
+#: admin/views/tab-search-appearance.php:115
 msgid "Set a clear homepage meta description below to control how your site appears in search results."
 msgstr ""
 
-#: admin/views/tab-search-appearance.php:118
+#: admin/views/tab-search-appearance.php:119
 msgid "Smart tags:"
 msgstr ""
 
-#: admin/views/tab-search-appearance.php:124
+#: admin/views/tab-search-appearance.php:125
 msgid "Homepage Title Format"
 msgstr ""
 
-#: admin/views/tab-search-appearance.php:128
+#: admin/views/tab-search-appearance.php:129
 msgid "Homepage Meta Description"
 msgstr ""
 
-#: admin/views/tab-search-appearance.php:132
+#: admin/views/tab-search-appearance.php:133
 msgid "Single Post Title Format"
 msgstr ""
 
-#: admin/views/tab-search-appearance.php:136
+#: admin/views/tab-search-appearance.php:137
 msgid "Single Post Description Format"
 msgstr ""
 
-#: admin/views/tab-search-appearance.php:140
+#: admin/views/tab-search-appearance.php:141
 msgid "Page Title Format"
 msgstr ""
 
-#: admin/views/tab-search-appearance.php:144
+#: admin/views/tab-search-appearance.php:145
 msgid "Page Description Format"
 msgstr ""
 
-#: admin/views/tab-search-appearance.php:148
+#: admin/views/tab-search-appearance.php:149
 msgid "Archive & Taxonomy Title Format"
 msgstr ""
 
-#: admin/views/tab-search-appearance.php:152
+#: admin/views/tab-search-appearance.php:153
 msgid "Archive Description Format"
 msgstr ""
 
-#: admin/views/tab-search-appearance.php:160
-msgid "Knowledge Graph, Schema.org @graph & Social Cards"
-msgstr ""
-
-#: admin/views/tab-search-appearance.php:165
-msgid "Output Connected Schema.org @graph JSON-LD"
+#: admin/views/tab-search-appearance.php:161
+msgid "Knowledge Graph, Schema.org @graph, Breadcrumbs & Social Cards"
 msgstr ""
 
 #: admin/views/tab-search-appearance.php:166
-msgid "Outputs Organization/Person, WebSite (with SearchAction), WebPage, BlogPosting, and BreadcrumbList structured data."
+msgid "Output Connected Schema.org @graph JSON-LD"
 msgstr ""
 
-#: admin/views/tab-search-appearance.php:176
-msgid "Entity Type"
+#: admin/views/tab-search-appearance.php:167
+msgid "Outputs Organization/Person, WebSite (with SearchAction), WebPage/CollectionPage, and BlogPosting structured data."
 msgstr ""
 
-#: admin/views/tab-search-appearance.php:178
-msgid "Organization"
+#: admin/views/tab-search-appearance.php:177
+msgid "Enable Breadcrumbs (BreadcrumbList Schema & Shortcode)"
 msgstr ""
 
 #: admin/views/tab-search-appearance.php:179
-msgid "Person"
+msgid "Outputs connected BreadcrumbList JSON-LD across posts, pages, and archives, and activates the optional"
 msgstr ""
 
-#: admin/views/tab-search-appearance.php:183
-msgid "Organization / Person Name"
+#: admin/views/tab-search-appearance.php:181
+msgid "shortcode. Disable if your active theme already renders its own breadcrumb schema to avoid duplicates."
 msgstr ""
 
-#: admin/views/tab-search-appearance.php:187
-msgid "Logo URL (defaults to Theme Logo)"
+#: admin/views/tab-search-appearance.php:192
+msgid "Entity Type"
 msgstr ""
 
 #: admin/views/tab-search-appearance.php:194
-msgid "Open Graph Meta Tags"
+msgid "Organization"
 msgstr ""
 
 #: admin/views/tab-search-appearance.php:195
+msgid "Person"
+msgstr ""
+
+#: admin/views/tab-search-appearance.php:199
+msgid "Organization / Person Name"
+msgstr ""
+
+#: admin/views/tab-search-appearance.php:203
+msgid "Logo URL (defaults to Theme Logo)"
+msgstr ""
+
+#: admin/views/tab-search-appearance.php:210
+msgid "Open Graph Meta Tags"
+msgstr ""
+
+#: admin/views/tab-search-appearance.php:211
 msgid "Generates og:title, og:description, og:url, og:type, og:image, and article timestamps for social link previews."
 msgstr ""
 
-#: admin/views/tab-search-appearance.php:205
+#: admin/views/tab-search-appearance.php:221
 msgid "Summary Card Meta Tags"
 msgstr ""
 
-#: admin/views/tab-search-appearance.php:206
+#: admin/views/tab-search-appearance.php:222
 msgid "Outputs twitter:card (summary_large_image), twitter:title, twitter:description, and twitter:image tags."
 msgstr ""
 
-#: admin/views/tab-search-appearance.php:215
+#: admin/views/tab-search-appearance.php:231
 msgid "Fallback Social Share Image URL (1200×630 recommended)"
 msgstr ""
 
-#: admin/views/tab-search-appearance.php:222
-msgid "Search Indexing Controls (Robots noindex)"
+#: admin/views/tab-search-appearance.php:238
+msgid "Archive Pagination Hygiene & Search Indexing Controls"
 msgstr ""
 
-#: admin/views/tab-search-appearance.php:224
-msgid "Check archive or content types you want to exclude from search engine indexing to avoid thin or duplicate content."
+#: admin/views/tab-search-appearance.php:243
+msgid "Omit Duplicate Meta, OG & Twitter Descriptions on Paginated Archives (Page 2+)"
 msgstr ""
 
-#: admin/views/tab-search-appearance.php:229
+#: admin/views/tab-search-appearance.php:244
+msgid "Prevents duplicate search snippets across /page/2/, /blog/page/2/, category, CPT, and author pagination while keeping index, follow and self-referencing canonical URLs intact."
+msgstr ""
+
+#: admin/views/tab-search-appearance.php:254
+msgid "Append Page Number to Paginated Titles & Hide Repeated Archive Descriptions (Page 2+)"
+msgstr ""
+
+#: admin/views/tab-search-appearance.php:255
+msgid "Adds the page number to <title> on page 2+ archives and suppresses repeated page-1 archive/author description copy via get_the_archive_description so Google differentiates paginated pages by their article lists."
+msgstr ""
+
+#: admin/views/tab-search-appearance.php:263
+msgid "Check archive or content types you want to exclude from search engine indexing (robots noindex) to avoid thin or duplicate content."
+msgstr ""
+
+#: admin/views/tab-search-appearance.php:268
 msgid "Noindex Search Results & 404 Pages (Recommended)"
 msgstr ""
 
-#: admin/views/tab-search-appearance.php:233
-msgid "Noindex Author Archives"
+#: admin/views/tab-search-appearance.php:272
+msgid "Noindex Author Archives (leave unchecked on news/multi-author sites so author profiles remain indexable)"
 msgstr ""
 
-#: admin/views/tab-search-appearance.php:237
+#: admin/views/tab-search-appearance.php:276
 msgid "Noindex Date Archives"
 msgstr ""
 
-#: admin/views/tab-search-appearance.php:241
+#: admin/views/tab-search-appearance.php:280
 msgid "Noindex Category Archives"
 msgstr ""
 
-#: admin/views/tab-search-appearance.php:245
+#: admin/views/tab-search-appearance.php:284
 msgid "Noindex Tag Archives"
 msgstr ""
 
-#: admin/views/tab-search-appearance.php:249
+#: admin/views/tab-search-appearance.php:288
 msgid "Noindex All Posts (Caution)"
 msgstr ""
 
-#: admin/views/tab-search-appearance.php:253
+#: admin/views/tab-search-appearance.php:292
 msgid "Noindex All Pages (Caution)"
 msgstr ""
 
-#: admin/views/tab-search-appearance.php:260
+#: admin/views/tab-search-appearance.php:299
 msgid "Save Search Appearance Settings"
 msgstr ""
 
-#: admin/views/tab-search-console.php:23
+#: admin/views/tab-search-console.php:32
 msgid "Connect Your Site to Google Search Console"
 msgstr ""
 
-#: admin/views/tab-search-console.php:24
-msgid "Verify site ownership via HTML meta tag in seconds, submit your XML sitemap, and optionally connect Google Search Console directly via OAuth 2.0 (zero third-party proxy servers)."
-msgstr ""
-
 #: admin/views/tab-search-console.php:33
-msgid "1. Google Search Console HTML Verification (Quick Connect)"
-msgstr ""
-
-#: admin/views/tab-search-console.php:35
-msgid "Verification Tag Active"
-msgstr ""
-
-#: admin/views/tab-search-console.php:37
-msgid "Not Verified Yet"
+msgid "Verify site ownership via HTML meta tag in seconds, submit your XML sitemap, configure dynamic robots.txt rules, and optionally connect Google Search Console directly via OAuth 2.0 (zero third-party proxy servers)."
 msgstr ""
 
 #: admin/views/tab-search-console.php:42
-msgid "In Google Search Console, choose URL Prefix → HTML Tag and paste either the full <meta> tag or just the verification code below. Digitaluna Technical SEO Assistant extracts the clean token and outputs it in your homepage <head>."
+msgid "1. Google Search Console HTML Verification (Quick Connect)"
+msgstr ""
+
+#: admin/views/tab-search-console.php:44
+msgid "Verification Tag Active"
 msgstr ""
 
 #: admin/views/tab-search-console.php:46
+msgid "Not Verified Yet"
+msgstr ""
+
+#: admin/views/tab-search-console.php:51
+msgid "In Google Search Console, choose URL Prefix → HTML Tag and paste either the full <meta> tag or just the verification code below. Digitaluna Technical SEO Assistant extracts the clean token and outputs it in your homepage <head>."
+msgstr ""
+
+#: admin/views/tab-search-console.php:55
 msgid "Google Verification Code (google-site-verification)"
 msgstr ""
 
-#: admin/views/tab-search-console.php:59
+#: admin/views/tab-search-console.php:68
 msgid "Open Google Search Console"
 msgstr ""
 
-#: admin/views/tab-search-console.php:62
+#: admin/views/tab-search-console.php:71
 msgid "Submit Sitemap in GSC"
 msgstr ""
 
-#: admin/views/tab-search-console.php:69
+#: admin/views/tab-search-console.php:78
 msgid "2. Additional Webmaster Verification Tags (Optional)"
 msgstr ""
 
-#: admin/views/tab-search-console.php:73
+#: admin/views/tab-search-console.php:82
 msgid "Bing Webmaster Tools (msvalidate.01)"
 msgstr ""
 
-#: admin/views/tab-search-console.php:77
+#: admin/views/tab-search-console.php:86
 msgid "Yandex Webmaster (yandex-verification)"
 msgstr ""
 
-#: admin/views/tab-search-console.php:81
+#: admin/views/tab-search-console.php:90
 msgid "Pinterest Verification (p:domain_verify)"
 msgstr ""
 
-#: admin/views/tab-search-console.php:85
+#: admin/views/tab-search-console.php:94
 msgid "Baidu Webmaster (baidu-site-verification)"
 msgstr ""
 
-#: admin/views/tab-search-console.php:93
+#: admin/views/tab-search-console.php:102
 msgid "3. Direct Google Search Console OAuth 2.0 API (Optional)"
 msgstr ""
 
-#: admin/views/tab-search-console.php:95
+#: admin/views/tab-search-console.php:104
 msgid "OAuth Connected"
 msgstr ""
 
-#: admin/views/tab-search-console.php:97
+#: admin/views/tab-search-console.php:106
 msgid "Disconnected"
 msgstr ""
 
-#: admin/views/tab-search-console.php:102
+#: admin/views/tab-search-console.php:111
 msgid "Connect directly using your own Google Cloud OAuth 2.0 Web Application credentials (enable Google Search Console API). Enables 1-click XML Sitemap submission and on-demand 28-day Clicks/Impressions analytics right inside WordPress."
 msgstr ""
 
-#: admin/views/tab-search-console.php:106
+#: admin/views/tab-search-console.php:115
 msgid "Authorized Redirect URI (add this to your Google Cloud OAuth Client)"
 msgstr ""
 
-#: admin/views/tab-search-console.php:110
-#: admin/views/tab-sitemap.php:74
+#: admin/views/tab-search-console.php:119
+#: admin/views/tab-sitemap.php:75
 msgid "Copy"
 msgstr ""
 
-#: admin/views/tab-search-console.php:117
+#: admin/views/tab-search-console.php:126
 msgid "Google OAuth Client ID"
 msgstr ""
 
-#: admin/views/tab-search-console.php:121
+#: admin/views/tab-search-console.php:130
 msgid "Google OAuth Client Secret"
 msgstr ""
 
-#: admin/views/tab-search-console.php:125
+#: admin/views/tab-search-console.php:134
 msgid "GSC Property URL (or sc-domain:example.com)"
 msgstr ""
 
-#: admin/views/tab-search-console.php:133
-msgid "Save Search Console Settings"
+#: admin/views/tab-search-console.php:142
+msgid "4. Dynamic robots.txt Rules (WordPress robots_txt Filter)"
 msgstr ""
 
-#: admin/views/tab-search-console.php:140
-msgid "Google Search Console Connection & Live Actions"
+#: admin/views/tab-search-console.php:146
+msgid "Default WordPress"
 msgstr ""
 
-#: admin/views/tab-search-console.php:149
-msgid "Connect to Google Search Console"
+#: admin/views/tab-search-console.php:152
+msgid "Enable Dynamic robots.txt Output"
 msgstr ""
 
-#: admin/views/tab-search-console.php:154
-msgid "Submit Sitemap Now"
-msgstr ""
-
-#: admin/views/tab-search-console.php:157
-msgid "Refresh 28-Day Search Performance"
+#: admin/views/tab-search-console.php:153
+msgid "Dynamically replaces WordPress default virtual robots.txt using the robots_txt filter with clean crawl rules and automatic domain/protocol detection via home_url() for wp-sitemap.xml and news-sitemap.xml. Automatically respects \"Discourage search engines from indexing this site\" when enabled."
 msgstr ""
 
 #: admin/views/tab-search-console.php:163
+msgid "A physical robots.txt file was detected in your WordPress root directory. Web servers serve static files directly before WordPress runs; remove or rename the physical robots.txt file for dynamic rules to take effect."
+msgstr ""
+
+#: admin/views/tab-search-console.php:169
+msgid "Search Engine Visibility is currently set to \"Discourage search engines from indexing this site\" (Settings → Reading). WordPress will serve User-agent: * / Disallow: / until indexing is allowed."
+msgstr ""
+
+#: admin/views/tab-search-console.php:174
+msgid "Live robots.txt Output Preview (Auto-Resolved Domain)"
+msgstr ""
+
+#: admin/views/tab-search-console.php:180
+msgid "Copy robots.txt Output"
+msgstr ""
+
+#: admin/views/tab-search-console.php:183
+msgid "Open /robots.txt"
+msgstr ""
+
+#: admin/views/tab-search-console.php:188
+msgid "Standalone PHP Snippet (Code Snippets / MU-Plugin)"
+msgstr ""
+
+#: admin/views/tab-search-console.php:191
+msgid "Optional: copy this standalone PHP snippet if you prefer running the same dynamic robots_txt filter in Code Snippets (omit the opening <?php tag if your snippet editor adds it automatically) or save it as wp-content/mu-plugins/dynamic-robots-txt.php."
+msgstr ""
+
+#: admin/views/tab-search-console.php:196
+msgid "Copy PHP Snippet"
+msgstr ""
+
+#: admin/views/tab-search-console.php:205
+msgid "Save Search Console Settings"
+msgstr ""
+
+#: admin/views/tab-search-console.php:212
+msgid "Google Search Console Connection & Live Actions"
+msgstr ""
+
+#: admin/views/tab-search-console.php:221
+msgid "Connect to Google Search Console"
+msgstr ""
+
+#: admin/views/tab-search-console.php:226
+msgid "Submit Sitemap Now"
+msgstr ""
+
+#: admin/views/tab-search-console.php:229
+msgid "Refresh 28-Day Search Performance"
+msgstr ""
+
+#: admin/views/tab-search-console.php:235
 msgid "Disconnect"
 msgstr ""
 
 #. translators: 1: date range, 2: timestamp
-#: admin/views/tab-search-console.php:175
+#: admin/views/tab-search-console.php:247
 msgid "Period: %1$s (updated %2$s)"
 msgstr ""
 
-#: admin/views/tab-search-console.php:182
+#: admin/views/tab-search-console.php:254
 msgid "Total Clicks"
 msgstr ""
 
-#: admin/views/tab-search-console.php:183
-#: admin/views/tab-search-console.php:194
+#: admin/views/tab-search-console.php:255
+#: admin/views/tab-search-console.php:266
 msgid "Impressions"
 msgstr ""
 
-#: admin/views/tab-search-console.php:184
+#: admin/views/tab-search-console.php:256
 msgid "Average CTR"
 msgstr ""
 
-#: admin/views/tab-search-console.php:185
+#: admin/views/tab-search-console.php:257
 msgid "Avg. Position"
 msgstr ""
 
-#: admin/views/tab-search-console.php:192
+#: admin/views/tab-search-console.php:264
 msgid "Top Query"
 msgstr ""
 
-#: admin/views/tab-search-console.php:193
+#: admin/views/tab-search-console.php:265
 msgid "Clicks"
 msgstr ""
 
-#: admin/views/tab-search-console.php:195
+#: admin/views/tab-search-console.php:267
 msgid "CTR"
 msgstr ""
 
-#: admin/views/tab-search-console.php:196
+#: admin/views/tab-search-console.php:268
 msgid "Position"
 msgstr ""
 
-#: admin/views/tab-sitemap.php:32
+#: admin/views/tab-sitemap.php:33
 msgid "XML Sitemap Controls"
 msgstr ""
 
-#: admin/views/tab-sitemap.php:33
+#: admin/views/tab-sitemap.php:34
 msgid "Enhances WordPress Core XML Sitemaps cleanly across both plain and pretty permalinks, adds lastmod dates, excludes noindex posts, and stays compatible with robots.txt and other SEO plugins."
 msgstr ""
 
 #. translators: %s: active external SEO plugin name
-#: admin/views/tab-sitemap.php:41
+#: admin/views/tab-sitemap.php:42
 msgid "Auto-Yield active: %s is active, so Digitaluna Technical SEO Assistant is not modifying XML sitemaps."
 msgstr ""
 
-#: admin/views/tab-sitemap.php:50
+#: admin/views/tab-sitemap.php:51
 msgid "WordPress Core XML Sitemap Customization"
 msgstr ""
 
-#: admin/views/tab-sitemap.php:52
+#: admin/views/tab-sitemap.php:53
 msgid "Customizations Active"
 msgstr ""
 
-#: admin/views/tab-sitemap.php:54
+#: admin/views/tab-sitemap.php:55
 msgid "Core Defaults"
 msgstr ""
 
-#: admin/views/tab-sitemap.php:60
+#: admin/views/tab-sitemap.php:61
 msgid "Enable XML Sitemap Customizations"
 msgstr ""
 
-#: admin/views/tab-sitemap.php:61
+#: admin/views/tab-sitemap.php:62
 msgid "Customizes WordPress Core XML Sitemaps with post-type/taxonomy selection, lastmod timestamps, noindex exclusions, and clean stylesheet formatting without disabling core sitemaps."
 msgstr ""
 
-#: admin/views/tab-sitemap.php:70
+#: admin/views/tab-sitemap.php:71
 msgid "Your WordPress XML Sitemap Index URL"
 msgstr ""
 
-#: admin/views/tab-sitemap.php:77
+#: admin/views/tab-sitemap.php:78
 msgid "Open Sitemap"
 msgstr ""
 
-#: admin/views/tab-sitemap.php:80
+#: admin/views/tab-sitemap.php:81
 msgid "WordPress automatically references this sitemap index URL inside your site robots.txt when search engine visibility is enabled."
 msgstr ""
 
-#: admin/views/tab-sitemap.php:85
+#: admin/views/tab-sitemap.php:86
 msgid "Include Author Archives Sitemap"
 msgstr ""
 
-#: admin/views/tab-sitemap.php:86
+#: admin/views/tab-sitemap.php:87
 msgid "Includes the users/author sitemap provider in WordPress Core sitemaps (leave off for single-author sites)."
 msgstr ""
 
-#: admin/views/tab-sitemap.php:97
+#: admin/views/tab-sitemap.php:98
 msgid "Content Included & Pagination"
 msgstr ""
 
-#: admin/views/tab-sitemap.php:102
+#: admin/views/tab-sitemap.php:103
 msgid "Post Types"
 msgstr ""
 
-#: admin/views/tab-sitemap.php:115
+#: admin/views/tab-sitemap.php:116
 msgid "Taxonomies"
 msgstr ""
 
-#: admin/views/tab-sitemap.php:130
+#: admin/views/tab-sitemap.php:131
 msgid "Links Per Sitemap File (100-5000)"
 msgstr ""
 
-#: admin/views/tab-sitemap.php:134
+#: admin/views/tab-sitemap.php:135
 msgid "Exclude Post / Page IDs (comma or newline separated)"
 msgstr ""
 
-#: admin/views/tab-sitemap.php:143
+#: admin/views/tab-sitemap.php:144
 msgid "Active Sitemap Files"
 msgstr ""
 
-#: admin/views/tab-sitemap.php:144
+#: admin/views/tab-sitemap.php:145
 msgid "file(s)"
 msgstr ""
 
-#: admin/views/tab-sitemap.php:150
+#: admin/views/tab-sitemap.php:151
 msgid "Sub-Sitemap URL"
 msgstr ""
 
-#: admin/views/tab-sitemap.php:151
+#: admin/views/tab-sitemap.php:152
 msgid "Last Modified"
 msgstr ""
 
-#: admin/views/tab-sitemap.php:169
+#: admin/views/tab-sitemap.php:170
 msgid "Save Sitemap Settings"
 msgstr ""
 
-#: admin/views/tab-tools.php:13
+#: admin/views/tab-tools.php:15
 msgid "Tools & Portability"
 msgstr ""
 
-#: admin/views/tab-tools.php:14
+#: admin/views/tab-tools.php:16
 msgid "Export or import your Digitaluna Technical SEO Assistant configuration as clean JSON, reset to defaults, or automate via WP-CLI."
 msgstr ""
 
-#: admin/views/tab-tools.php:20
+#: admin/views/tab-tools.php:22
 msgid "Export Settings"
 msgstr ""
 
-#: admin/views/tab-tools.php:22
+#: admin/views/tab-tools.php:24
 msgid "Download a portable JSON snapshot of your optimization settings (API keys are excluded automatically)."
 msgstr ""
 
-#: admin/views/tab-tools.php:28
+#: admin/views/tab-tools.php:30
 msgid "Download JSON Export"
 msgstr ""
 
-#: admin/views/tab-tools.php:35
+#: admin/views/tab-tools.php:37
 msgid "Reset Plugin Settings"
 msgstr ""
 
-#: admin/views/tab-tools.php:37
+#: admin/views/tab-tools.php:39
 msgid "Restores all options to clean defaults, removes Digitaluna Technical SEO Assistant .htaccess rule blocks, and clears generated CSS files."
 msgstr ""
 
-#: admin/views/tab-tools.php:43
+#: admin/views/tab-tools.php:45
 msgid "Reset All Settings"
 msgstr ""
 
-#: admin/views/tab-tools.php:51
+#: admin/views/tab-tools.php:53
 msgid "Import Settings (JSON)"
 msgstr ""
 
-#: admin/views/tab-tools.php:58
+#: admin/views/tab-tools.php:60
 msgid "Paste exported JSON payload below"
 msgstr ""
 
-#: admin/views/tab-tools.php:63
+#: admin/views/tab-tools.php:65
 msgid "Import Configuration"
 msgstr ""
 
-#: admin/views/tab-tools.php:70
+#: admin/views/tab-tools.php:72
 msgid "WP-CLI Commands"
 msgstr ""
 
@@ -1543,105 +1649,127 @@ msgstr ""
 msgid "Tools"
 msgstr ""
 
-#: includes/class-admin.php:72
+#: includes/class-admin.php:73
 msgid "SEO Assistant"
 msgstr ""
 
-#: includes/class-admin.php:95
+#: includes/class-admin.php:96
 msgid "Settings"
 msgstr ""
 
-#: includes/class-admin.php:147
+#: includes/class-admin.php:148
 msgid "Running..."
 msgstr ""
 
-#: includes/class-admin.php:148
+#: includes/class-admin.php:149
 msgid "Running performance analysis (15-30s)..."
 msgstr ""
 
-#: includes/class-admin.php:149
+#: includes/class-admin.php:150
 msgid "Clearing..."
 msgstr ""
 
-#: includes/class-admin.php:150
+#: includes/class-admin.php:151
 msgid "Cleaning database..."
 msgstr ""
 
-#: includes/class-admin.php:151
+#: includes/class-admin.php:152
 msgid "Processing images..."
 msgstr ""
 
-#: includes/class-admin.php:152
+#: includes/class-admin.php:153
 msgid "Completed."
 msgstr ""
 
-#: includes/class-admin.php:153
+#: includes/class-admin.php:154
 msgid "Request failed. Please try again."
 msgstr ""
 
-#: includes/class-admin.php:154
+#: includes/class-admin.php:155
 msgid "Reset all Digitaluna Technical SEO Assistant settings to defaults?"
 msgstr ""
 
-#: includes/class-admin.php:177
+#: includes/class-admin.php:156
+msgid "Applying Auto Setting Max SEO..."
+msgstr ""
+
+#: includes/class-admin.php:157
+msgid "Restoring previous SEO settings..."
+msgstr ""
+
+#: includes/class-admin.php:182
 msgid "You do not have permission to access this page."
 msgstr ""
 
-#: includes/class-admin.php:199
-#: includes/class-admin.php:222
-#: includes/class-admin.php:259
-#: includes/class-admin.php:298
-#: includes/class-admin.php:331
-#: includes/class-admin.php:351
-#: includes/class-admin.php:371
-#: includes/class-admin.php:397
-#: includes/class-search-console.php:111
-#: includes/class-search-console.php:159
-#: includes/class-search-console.php:226
-#: includes/class-search-console.php:304
-#: includes/class-search-console.php:358
+#: includes/class-admin.php:207
+#: includes/class-admin.php:230
+#: includes/class-admin.php:267
+#: includes/class-admin.php:306
+#: includes/class-admin.php:339
+#: includes/class-admin.php:359
+#: includes/class-admin.php:379
+#: includes/class-admin.php:408
+#: includes/class-admin.php:444
+#: includes/class-search-console.php:213
+#: includes/class-search-console.php:261
+#: includes/class-search-console.php:332
+#: includes/class-search-console.php:410
+#: includes/class-search-console.php:464
 msgid "Unauthorized."
 msgstr ""
 
 #. translators: %d: number of removed CSS files
-#: includes/class-admin.php:210
+#: includes/class-admin.php:218
 msgid "Cleared %d generated CSS file(s)."
 msgstr ""
 
-#: includes/class-admin.php:232
+#: includes/class-admin.php:240
 msgid "Select at least one cleanup task before running maintenance."
 msgstr ""
 
 #. translators: %d: total database items cleaned
-#: includes/class-admin.php:247
+#: includes/class-admin.php:255
 msgid "Database maintenance complete (%d item(s) cleaned/optimized)."
 msgstr ""
 
-#: includes/class-admin.php:285
+#: includes/class-admin.php:293
 msgid "GTmetrix performance analysis completed."
 msgstr ""
 
-#: includes/class-admin.php:286
+#: includes/class-admin.php:294
 msgid "PageSpeed Insights analysis completed."
 msgstr ""
 
-#: includes/class-admin.php:303
+#: includes/class-admin.php:311
 msgid "Invalid batch mode."
 msgstr ""
 
-#: includes/class-admin.php:307
+#: includes/class-admin.php:315
 msgid "WebP encoding is not supported by PHP GD/Imagick on this server."
 msgstr ""
 
-#: includes/class-admin.php:311
+#: includes/class-admin.php:319
 msgid "Select a compression level (Low, Medium, or High) and save settings first."
+msgstr ""
+
+#. translators: 1: active optimizations count, 2: total optimizations count
+#: includes/class-admin.php:466
+msgid "Auto Setting Max SEO enabled (%1$d/%2$d optimizations active). Previous settings saved — toggle off anytime to restore."
+msgstr ""
+
+#: includes/class-admin.php:472
+msgid "Auto Setting Max SEO disabled. Your previous settings have been restored."
+msgstr ""
+
+#: includes/class-admin.php:473
+msgid "Auto Setting Max SEO disabled and optimization presets reverted to defaults."
 msgstr ""
 
 #: includes/class-media.php:205
 msgid "None"
 msgstr ""
 
-#: includes/class-media.php:875
+#: includes/class-media.php:970
 msgid "Play YouTube video"
 msgstr ""
 
@@ -1785,76 +1913,98 @@ msgstr ""
 msgid "Use a Content Delivery Network (CDN) for Static Assets"
 msgstr ""
 
-#: includes/class-search-appearance.php:503
+#. translators: %d: current pagination page number (2 or higher)
+#: includes/class-search-appearance.php:209
+#: includes/class-search-appearance.php:831
+#: includes/class-search-appearance.php:1075
+msgid "Page %d"
+msgstr ""
+
+#: includes/class-search-appearance.php:686
+msgid "Home"
+msgstr ""
+
+#: includes/class-search-appearance.php:770
+msgid "Blog"
+msgstr ""
+
+#: includes/class-search-appearance.php:816
+msgid "Author"
+msgstr ""
+
+#: includes/class-search-appearance.php:878
+msgid "Breadcrumb"
+msgstr ""
+
+#: includes/class-search-appearance.php:906
 msgid "Digitaluna Technical SEO Assistant - Search Appearance"
 msgstr ""
 
-#: includes/class-search-appearance.php:537
+#: includes/class-search-appearance.php:940
 msgid "Note: Digitaluna Technical SEO Assistant Search Appearance output is currently paused (disabled or yielding to another active SEO plugin)."
 msgstr ""
 
-#: includes/class-search-appearance.php:543
+#: includes/class-search-appearance.php:946
 msgid "Search Result Preview"
 msgstr ""
 
-#: includes/class-search-appearance.php:547
+#: includes/class-search-appearance.php:950
 msgid "Add a compelling meta description to improve click-through rate in Google Search."
 msgstr ""
 
-#: includes/class-search-appearance.php:552
+#: includes/class-search-appearance.php:955
 msgid "SEO Title"
 msgstr ""
 
-#: includes/class-search-appearance.php:560
+#: includes/class-search-appearance.php:963
 msgid "Meta Description"
 msgstr ""
 
-#: includes/class-search-appearance.php:563
+#: includes/class-search-appearance.php:966
 msgid "Summarize this page in 140-160 characters..."
 msgstr ""
 
-#: includes/class-search-appearance.php:568
+#: includes/class-search-appearance.php:971
 msgid "Canonical URL (optional)"
 msgstr ""
 
-#: includes/class-search-appearance.php:576
+#: includes/class-search-appearance.php:979
 msgid "Noindex (hide from search engines & XML sitemap)"
 msgstr ""
 
-#: includes/class-search-appearance.php:580
+#: includes/class-search-appearance.php:983
 msgid "Nofollow links on this page"
 msgstr ""
 
-#: includes/class-search-console.php:255
+#: includes/class-search-console.php:361
 msgid "Google Search Console OAuth is not connected yet."
 msgstr ""
 
-#: includes/class-search-console.php:265
+#: includes/class-search-console.php:371
 msgid "Access token expired. Please reconnect Google Search Console."
 msgstr ""
 
-#: includes/class-search-console.php:282
+#: includes/class-search-console.php:388
 msgid "Failed to refresh Google OAuth token. Please reconnect."
 msgstr ""
 
-#: includes/class-search-console.php:287
+#: includes/class-search-console.php:393
 msgid "Invalid refresh response from Google."
 msgstr ""
 
 #. translators: %s: submitted sitemap URL
-#: includes/class-search-console.php:338
+#: includes/class-search-console.php:444
 msgid "Sitemap submitted to Google Search Console: %s"
 msgstr ""
 
-#: includes/class-search-console.php:346
+#: includes/class-search-console.php:452
 msgid "Google Search Console rejected the sitemap submission. Verify property URL matches GSC."
 msgstr ""
 
-#: includes/class-search-console.php:400
+#: includes/class-search-console.php:506
 msgid "Could not fetch Search Analytics from Google Search Console."
 msgstr ""
 
-#: includes/class-search-console.php:445
+#: includes/class-search-console.php:583
 msgid "Search Console metrics updated."
 msgstr ""
-

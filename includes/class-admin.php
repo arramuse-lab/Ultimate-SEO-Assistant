@@ -381,7 +381,10 @@ class Admin {
 
 		check_admin_referer( 'digitaluna_technical_seo_assistant_import_action', 'digitaluna_technical_seo_assistant_import_nonce' );
 
-		$raw_json = isset( $_POST['digitaluna_technical_seo_assistant_import_json'] ) ? sanitize_textarea_field( wp_unslash( $_POST['digitaluna_technical_seo_assistant_import_json'] ) ) : '';
+		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Raw JSON decoded and sanitized per-field inside Options::import_json() via Options::sanitize().
+		$raw_json = isset( $_POST['digitaluna_technical_seo_assistant_import_json'] ) && is_string( $_POST['digitaluna_technical_seo_assistant_import_json'] )
+			? wp_unslash( $_POST['digitaluna_technical_seo_assistant_import_json'] )
+			: '';
 		$ok       = '' !== trim( $raw_json ) && Options::import_json( $raw_json );
 
 		$redirect = add_query_arg(
