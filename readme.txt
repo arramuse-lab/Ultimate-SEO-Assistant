@@ -178,7 +178,7 @@ Generalizes the Frontmatter & Draft Metadata Guard to universal English metadata
 Adds Dashboard Auto Setting Max SEO one-click toggle (with backup & restore), Breadcrumbs Schema & shortcode toggle, Paginated Archive SEO hygiene (Page 2+ duplicate meta/description cleanup with self-canonical & index/follow intact), and Editorial Metadata Leak protection.
 
 = 1.0.1 =
-Recommended maintenance and compatibility release: fixes Jetpack Open Graph conflicts, custom logo OG image fallback, WPBakery/page-builder meta descriptions, third-party CSS minifier preload conflicts, unused delay-loader.js removal, LCP hero image detection for sliders, and adds optional .htaccess HTTP Security Headers.
+Maintenance and compatibility release: fixes Jetpack OG conflicts, custom logo OG fallback, page-builder meta descriptions, third-party CSS minifier preloads, unused delay-loader.js removal, slider LCP hero detection, and adds optional .htaccess HTTP Security Headers.
 
 == Resources ==
 
